@@ -223,14 +223,14 @@
     if(!email || password.length<8){feedback.textContent=isFa()?"ایمیل معتبر و رمز عبور حداقل ۸ کاراکتری وارد کنید.":"Enter a valid email and a password of at least 8 characters.";return;}
     feedback.textContent=isFa()?"در حال ساخت حساب…":"Creating account…";
     try{
-      const result=await authRequest("/auth/v1/signup",{email,password,options:{emailRedirectTo:window.location.origin+"/"}});
+      const result=await authRequest("/auth/v1/signup?redirect_to="+encodeURIComponent(window.location.origin+"/"),{email,password});
       if(result.access_token){saveAuthSession(result);await connectWithSession();closeSettings();toast(isFa()?"حساب ساخته و وارد شدید.":"Account created and signed in.");}
       else{feedback.textContent=isFa()?"حساب ایجاد شد. برای فعال‌سازی، لینک تأیید ارسال‌شده به ایمیل را باز کنید.":"Account created. Open the confirmation link sent to your email to activate it.";}
     }catch(error){feedback.textContent=(isFa()?"ثبت‌نام ناموفق: ":"Sign-up failed: ")+error.message;}
   }
   async function disconnectApi() {
     if(state.token){try{await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+state.token}});}catch(_){}}
-    state.token="";state.refreshToken="";state.connected=false;state.farms=[];state.activeFarmId="";
+    state.token="";state.refreshToken="";state.connected=false;state.farms=[];state.activeFarmId="";$("#disconnectApi").hidden=true;
     ["vj_token","vj_refresh_token","vj_farm_id"].forEach(key=>store.removeItem(key));
     setConnectionState(false);renderFarmSelector();clearFarmForm();
     $("#settingsFeedback").textContent=isFa()?"از حساب خارج شدید.":"You have signed out.";
@@ -251,7 +251,7 @@
   function handleAuthCallback() {
     const hash=new URLSearchParams(window.location.hash.replace(/^#/,""));
     const access=hash.get("access_token"),refresh=hash.get("refresh_token");
-    if(access&&refresh){saveAuthSession({access_token:access,refresh_token:refresh});history.replaceState(null,"",window.location.pathname+window.location.search);testConnection().then(()=>closeSettings());}
+    if(access&&refresh){saveAuthSession({access_token:access,refresh_token:refresh});history.replaceState(null,"",window.location.pathname+window.location.search);testConnection().then(()=>{if(state.connected)closeSettings();else openSettings();});}
     const error=hash.get("error_description");
     if(error){openSettings();$("#settingsFeedback").textContent=decodeURIComponent(error.replace(/\+/g," "));history.replaceState(null,"",window.location.pathname+window.location.search);}
   }
