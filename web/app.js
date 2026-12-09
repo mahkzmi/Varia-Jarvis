@@ -267,7 +267,15 @@
     $("#connectFromNotice").hidden=connected;
     $("#demoNoticeTitle").textContent=connected?t("liveNoticeTitle"):t("demoNoticeTitle");
     $("#demoNoticeBody").textContent=connected?t("liveNoticeBody"):t("demoNoticeBody");
-    if(!connected)return;
+    if(!connected){
+      $("#overviewFarmKicker").textContent=t("activeFarm");
+      $("#overviewFarmTitle").textContent=t("farmTitle");
+      $("#overviewFarmDescription").textContent=t("farmDescription");
+      $("#overviewCropTag").textContent=t("cropTag");
+      $("#overviewIrrigationTag").textContent=t("irrigationTag");
+      $("#overviewClimateTag").textContent=t("climateTag");
+      return;
+    }
     const farm=state.activeFarm,profile=farm?.profile||{},obs=state.observations[0],summary=state.historySummary||{};
     const fmt=n=>Number(n).toLocaleString(isFa()?"fa-IR":"en-US",{maximumFractionDigits:1});
     if(!farm){
