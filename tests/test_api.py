@@ -1,0 +1,69 @@
+from fastapi.testclient import TestClient
+from jarvis.api import create_app
+
+
+def make_client(tmp_path):
+    app = create_app(database_path=str(tmp_path / "api.sqlite3"), owner_resolver=lambda token: {"token-a":"alice", "token-b":"bob"}.get(token))
+    return TestClient(app)
+
+
+def auth(token="token-a"):
+    return {"Authorization": f"Bearer {token}"}
+
+
+def test_auth_required_and_health(tmp_path):
+    c = make_client(tmp_path)
+    assert c.get("/health").status_code == 200
+    assert c.get("/v1/farms").status_code == 401
+
+
+def test_owner_isolation(tmp_path):
+    c = make_client(tmp_path)
+    r = c.post("/v1/farms", headers=auth(), json={"name":"Bam orchard", "latitude":29.1, "longitude":58.3, "crop":"date palm"})
+    assert r.status_code == 201, r.text
+    farm_id = r.json()["id"]
+    assert c.get(f"/v1/farms/{farm_id}", headers=auth("token-b")).status_code == 404
+
+
+def test_farm_history_and_summary(tmp_path):
+    c = make_client(tmp_path)
+    farm = c.post("/v1/farms", headers=auth(), json={"name":"Farm"}).json()
+    fid = farm["id"]
+    event = c.post(f"/v1/farms/{fid}/irrigation-events", headers=auth(), json={"occurred_at":"2026-12-08", "volume_liters":1200})
+    assert event.status_code == 201, event.text
+    soil = c.post(f"/v1/farms/{fid}/soil-observations", headers=auth(), json={"observed_at":"2026-12-08", "theta_vwc":0.24, "ec_ds_m":1.2, "ec_basis":"ECe"})
+    assert soil.status_code == 201, soil.text
+    assert c.get(f"/v1/farms/{fid}/history-summary", headers=auth()).status_code == 200
+
+
+def test_plan_saved_and_owner_scoped(tmp_path):
+    c = make_client(tmp_path)
+    farm = c.post("/v1/farms", headers=auth(), json={"name":"Farm"}).json()
+    payload = {"start_date":"2026-12-08", "initial_depletion_mm":45, "taw_mm":100,
+      "depletion_fraction_p":0.5, "farm_area_m2":1000, "application_efficiency":0.8,
+      "effective_rainfall_fraction":0.7, "days":[{"day":"2026-12-08", "etc_mm":5, "rainfall_mm":0}],
+      "assumptions":{"kc_source":"local trial"}}
+    r = c.post(f"/v1/farms/{farm['id']}/irrigation-plans", headers=auth(), json=payload)
+    assert r.status_code == 201, r.text
+    assert r.json()["results"]["days"][0]["irrigate"] is True
+    assert c.get(f"/v1/farms/{farm['id']}/irrigation-plans", headers=auth("token-b")).status_code == 404
+
+
+def test_input_validation_and_ec_basis(tmp_path):
+    c = make_client(tmp_path)
+    farm = c.post("/v1/farms", headers=auth(), json={"name":"Farm"}).json()
+    assert c.post(f"/v1/farms/{farm['id']}/soil-observations", headers=auth(), json={"observed_at":"today", "ec_ds_m":1.1}).status_code == 422
+    assert c.post("/v1/farms", headers=auth(), json={"name":"", "latitude":500}).status_code == 422
+
+
+def test_chat_profile_update_persists_to_farm(tmp_path):
+    c = make_client(tmp_path)
+    farm = c.post("/v1/farms", headers=auth(), json={"name":"Bam orchard", "crop":"date palm"}).json()
+    r = c.post("/v1/chat", headers=auth(), json={
+        "farm_id": farm["id"], "message": "update farm profile",
+        "context": {"profile_updates": {"cultivar": "Mazafati", "theta_fc": 0.30, "theta_wp": 0.15, "root_depth_m": 1.0, "depletion_fraction_p": 0.4}}
+    })
+    assert r.status_code == 200, r.text
+    saved = c.get(f"/v1/farms/{farm['id']}", headers=auth()).json()
+    assert saved["profile"]["theta_fc"] == 0.30
+    assert saved["cultivar"] == "Mazafati"
