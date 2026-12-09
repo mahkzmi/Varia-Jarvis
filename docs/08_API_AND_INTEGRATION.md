@@ -57,7 +57,7 @@ Interactive API documentation is generated at `/docs`; OpenAPI JSON is at `/open
 - All water depths are millimetres; area is m²; volumes are litres; emitter flow is L/h.
 - Irrigation planning accepts supplied daily ETc and rainfall values. It does not silently fetch or invent forecasts or Kc values.
 - `effective_rainfall_fraction` is an explicit modelling assumption and is persisted with the request.
-- EC observations require `ec_basis` (`ECw`, `ECe`, or `unknown`). The current storage schema has one numeric EC field; basis is retained in notes until a dedicated schema migration adds a typed column. Do not mix ECw and ECe analytically.
+- EC observations require `ec_basis` (`ECw`, `ECe`, or `unknown`). The current storage schema has one numeric EC field and a dedicated `ec_basis` field. Do not mix ECw and ECe analytically.
 - Weather assessment uses the existing NASA POWER provider and FAO-56 ET0 module only when explicitly injected. NASA POWER grid data are not an on-farm sensor reading.
 - Plan status is proposed by default. No endpoint controls pumps, valves, or physical irrigation equipment.
 - Chat profile changes are persisted only when the agent returns a successful validated profile update.
