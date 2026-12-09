@@ -173,6 +173,7 @@
     if (!state.token) throw new Error("Supabase did not return an access token.");
     store.setItem("vj_token",state.token);
     if (state.refreshToken) store.setItem("vj_refresh_token",state.refreshToken);
+    else store.removeItem("vj_refresh_token");
   }
   async function refreshAuthSession() {
     if (!state.refreshToken) {
@@ -239,6 +240,7 @@
   }
   async function signUp() {
     const form=$("#settingsForm"), feedback=$("#settingsFeedback");
+    if(state.token){feedback.textContent=isFa()?"برای ساخت حساب جدید، ابتدا از حساب فعلی خارج شوید.":"Sign out before creating another account.";return;}
     const email=form.elements.email.value.trim(), password=form.elements.password.value;
     if(!email || password.length<8){feedback.textContent=isFa()?"ایمیل معتبر و رمز عبور حداقل ۸ کاراکتری وارد کنید.":"Enter a valid email and a password of at least 8 characters.";return;}
     feedback.textContent=isFa()?"در حال ساخت حساب…":"Creating account…";
