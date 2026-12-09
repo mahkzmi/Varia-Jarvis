@@ -571,8 +571,7 @@
     if(!day||day>localDateISO()){feedback.textContent=isFa()?"تاریخ باید امروز یا گذشته باشد.":"Choose today or an earlier date.";return;}
     button.disabled=true;feedback.textContent=t("weatherLoading");
     try{
-      const profile=farm.profile||{},payload={day};
-      if(profile.elevation_m!=null)payload.elevation_m=Number(profile.elevation_m);
+      const payload={day};
       const result=await apiRequest("/v1/farms/"+encodeURIComponent(state.activeFarmId)+"/weather-observations",{method:"POST",body:JSON.stringify(payload)});
       const w=result.weather||{},e=result.et0||{};
       const fmt=(value,digits=2)=>Number(value).toLocaleString(isFa()?"fa-IR":"en-US",{maximumFractionDigits:digits});
@@ -598,7 +597,6 @@
     const payload={day:weatherDay,kc:Number(profile.kc),kc_source:String(profile.kc_source).trim()};
     const soilReady=["theta_fc","theta_wp","root_depth_m","depletion_fraction_p"].every(key=>profile[key]!=null);
     if(form.elements.depletion.value!==""&&soilReady)payload.depletion_mm=Number(form.elements.depletion.value);
-    if(profile.elevation_m!=null)payload.elevation_m=Number(profile.elevation_m);
     button.disabled=true;feedback.textContent=t("fetchingWeather");
     try{
       const result=await apiRequest("/v1/farms/"+encodeURIComponent(state.activeFarmId)+"/daily-assessment",{method:"POST",body:JSON.stringify(payload)});
