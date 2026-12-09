@@ -69,7 +69,7 @@ def validate_profile_payload(updates: dict, *, base: dict | None = None) -> dict
                 raise ProfileValidationError(f"{key} is too long")
 
     fc, wp = merged.get("theta_fc"), merged.get("theta_wp")
-    if fc is not None and wp is not None and float(wp) >= float(fc):
+    if fc not in (None, "") and wp not in (None, "") and float(wp) >= float(fc):
         raise ProfileValidationError("theta_wp must be lower than theta_fc")
     return merged
 

@@ -7,7 +7,8 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from .database import Database\nfrom ..agent.validation import ProfileValidationError, validate_profile_payload
+from .database import Database
+from ..agent.validation import ProfileValidationError, validate_profile_payload
 
 class StorageNotFoundError(LookupError):
     pass
