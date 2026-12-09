@@ -1,31 +1,28 @@
-# VariaJarvis web application preview
+# VariaJarvis v1 — Drip Runtime Calculator
 
-A responsive, bilingual (Persian RTL / English LTR) web interface for the VariaJarvis irrigation decision-support application.
+A Persian-first, bilingual static micro-tool that calculates drip irrigation runtime for one irrigation zone.
 
-## Important scope notice
+## Inputs
+- Net water target per palm (L/palm), supplied by the grower's existing irrigation plan or agronomist.
+- Emitters per palm.
+- Measured emitter flow (L/h).
+- Application efficiency (%).
+- Palms operating simultaneously in the zone.
 
-- The overview dashboard still contains clearly labelled synthetic reference values.
-- Synthetic data does not represent farm measurements and must not be used as an operational irrigation recommendation.
-- New profile and observation records are saved to the backend only after successful authentication and explicit user submission.
-- The web application uses Supabase Auth email/password sign-up and sign-in; users do not paste access tokens manually.
-- Access and refresh tokens are held in browser session storage. The app attempts refresh after an API 401 response and supports sign-out.
-- The active Vercel preview origin must be present in Supabase Auth Redirect URLs and the backend CORS allowlist.
+## Outputs
+- Gross water volume per palm.
+- Total net and gross zone volumes.
+- Total zone flow.
+- Zone runtime, rounded up to the next whole minute.
+- Copyable and printable calculation summary.
 
-## Preview locally
+## Local verification
+```bash
+node --check app.js
+node --check calculator.js
+node ../tests/test_calculator.cjs
+```
 
-Open `index.html` in a browser, or serve this directory with any static file server. For local API development, configure a local SQLite database and a Supabase project URL.
+No account, API, database, external font, analytics, tracking or browser storage is required. Inputs stay in page memory.
 
-## Authentication and API connection
-
-The browser uses the Supabase publishable key only. It signs users in through Supabase Auth, then sends the returned access token to the FastAPI backend. The backend verifies the token and scopes records to the authenticated user UUID.
-
-The default API base is the hosted VariaJarvis API. The application loads the signed-in user's farms from `GET /v1/farms` after authentication. It does not accept a client-supplied owner ID as an authorization input.
-
-Live sign-up, email confirmation, sign-in, refresh, sign-out and authenticated PostgreSQL CRUD still require end-to-end verification before a public launch.
-
-## UX and accessibility
-
-- Responsive navigation and forms for mobile and desktop.
-- Keyboard-operable controls, visible focus states, skip link and live status messages.
-- Semantic landmarks, labelled form controls, RTL/LTR switching and reduced-motion support.
-- Explicit source/provenance and synthetic-data notices.
+This tool does not determine the correct irrigation target or irrigation timing. Use the net target from an existing irrigation plan or qualified agronomist.

@@ -32,7 +32,7 @@
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow"><span class="eyebrow-dot"></span><span data-fa="یک مسئله، یک پاسخ روشن" data-en="One task. One clear answer.">یک مسئله، یک پاسخ روشن</span></p>
-        <h1 data-fa="زمان آبیاری قطره‌ای را <em>دقیق‌تر حساب کن.</em>" data-en="Calculate your <em>drip irrigation runtime.</em>">زمان آبیاری قطره‌ای را <em>دقیق‌تر حساب کن.</em></h1>
+        <h1><span data-fa="زمان آبیاری قطره‌ای را" data-en="Calculate your drip irrigation">زمان آبیاری قطره‌ای را</span> <em data-fa="دقیق‌تر حساب کن." data-en="runtime with confidence.">دقیق‌تر حساب کن.</em></h1>
         <p class="hero-lead" data-fa="مقدار آب هدف هر نخل و مشخصات واقعی قطره‌چکان‌ها را وارد کن؛ زمان کارکرد و حجم آب موردنیاز زون را شفاف ببین." data-en="Enter the planned net water per palm and your measured emitter specifications. Get the runtime and total water volume for the irrigation zone.">مقدار آب هدف هر نخل و مشخصات واقعی قطره‌چکان‌ها را وارد کن؛ زمان کارکرد و حجم آب موردنیاز زون را شفاف ببین.</p>
         <div class="hero-proof">
           <span><i>✓</i><span data-fa="بدون حدس‌زدن دبی قطره‌چکان" data-en="Uses measured emitter flow">بدون حدس‌زدن دبی قطره‌چکان</span></span>
@@ -71,7 +71,7 @@
           </div>
           <label class="field" for="netLiters">
             <span data-fa="مقدار خالص آب هدف برای هر نخل" data-en="Target net water per palm">مقدار خالص آب هدف برای هر نخل</span>
-            <div class="input-wrap"><input id="netLiters" name="netLiters" type="number" min="0.1" max="100000" step="0.1" inputmode="decimal" placeholder="مثلاً ۱۲۰" required><span class="unit">لیتر / نخل</span></div>
+            <div class="input-wrap"><input id="netLiters" name="netLiters" type="text" min="0.1" max="100000" step="0.1" inputmode="decimal" data-fa-placeholder="مثلاً ۱۲۰" data-en-placeholder="e.g. 120" maxlength="12" required><span class="unit" data-fa="لیتر / نخل" data-en="L / palm">لیتر / نخل</span></div>
             <small data-fa="حجم آبی که باید به ناحیه ریشه هر نخل برسد؛ نه زمان کارکرد پمپ." data-en="The net volume intended to reach each palm's root zone, not pump runtime.">حجم آبی که باید به ناحیه ریشه هر نخل برسد؛ نه زمان کارکرد پمپ.</small>
           </label>
 
@@ -83,16 +83,16 @@
           <div class="field-pair">
             <label class="field" for="emittersPerPalm">
               <span data-fa="تعداد قطره‌چکان هر نخل" data-en="Emitters per palm">تعداد قطره‌چکان هر نخل</span>
-              <div class="input-wrap"><input id="emittersPerPalm" name="emittersPerPalm" type="number" min="1" max="100" step="1" inputmode="numeric" placeholder="مثلاً ۴" required><span class="unit">عدد</span></div>
+              <div class="input-wrap"><input id="emittersPerPalm" name="emittersPerPalm" type="text" min="1" max="100" step="1" inputmode="numeric" data-fa-placeholder="مثلاً ۴" data-en-placeholder="e.g. 4" maxlength="12" required><span class="unit" data-fa="عدد" data-en="pcs">عدد</span></div>
             </label>
             <label class="field" for="flowLph">
               <span data-fa="دبی هر قطره‌چکان" data-en="Measured flow per emitter">دبی هر قطره‌چکان</span>
-              <div class="input-wrap"><input id="flowLph" name="flowLph" type="number" min="0.01" max="1000" step="0.01" inputmode="decimal" placeholder="مثلاً ۸" required><span class="unit">لیتر / ساعت</span></div>
+              <div class="input-wrap"><input id="flowLph" name="flowLph" type="text" min="0.01" max="1000" step="0.01" inputmode="decimal" data-fa-placeholder="مثلاً ۸" data-en-placeholder="e.g. 8" maxlength="12" required><span class="unit" data-fa="لیتر / ساعت" data-en="L / hour">لیتر / ساعت</span></div>
             </label>
           </div>
           <div class="field">
             <label for="efficiency" data-fa="راندمان کاربرد آب" data-en="Application efficiency">راندمان کاربرد آب</label>
-            <div class="input-wrap"><input id="efficiency" name="efficiency" type="number" min="1" max="100" step="0.1" inputmode="decimal" placeholder="مثلاً ۹۰" required><span class="unit">درصد</span></div>
+            <div class="input-wrap"><input id="efficiency" name="efficiency" type="text" min="1" max="100" step="0.1" inputmode="decimal" data-fa-placeholder="مثلاً ۹۰" data-en-placeholder="e.g. 90" maxlength="12" required><span class="unit" data-fa="درصد" data-en="%">درصد</span></div>
             <small data-fa="اگر مقدار معتبر نداری، آن را اندازه‌گیری یا از متخصص سامانه دریافت کن؛ این ابزار عددی را به‌جای تو فرض نمی‌کند." data-en="If unknown, measure it or ask an irrigation professional. The calculator will not assume a value for you.">اگر مقدار معتبر نداری، آن را اندازه‌گیری یا از متخصص سامانه دریافت کن؛ این ابزار عددی را به‌جای تو فرض نمی‌کند.</small>
           </div>
 
@@ -103,7 +103,7 @@
           </div>
           <label class="field" for="palmCount">
             <span data-fa="تعداد نخل در این زون" data-en="Palms in this zone">تعداد نخل در این زون</span>
-            <div class="input-wrap"><input id="palmCount" name="palmCount" type="number" min="1" max="100000" step="1" value="1" inputmode="numeric" required><span class="unit">نخل</span></div>
+            <div class="input-wrap"><input id="palmCount" name="palmCount" type="text" min="1" max="100000" step="1" value="1" data-fa-placeholder="مثلاً ۱۰۰" data-en-placeholder="e.g. 100" maxlength="12" inputmode="numeric" required><span class="unit" data-fa="نخل" data-en="palms">نخل</span></div>
           </label>
 
           <p class="form-error" id="formError" role="alert" aria-live="polite"></p>
@@ -112,7 +112,7 @@
         </form>
 
         <section class="result-panel" id="resultPanel" aria-live="polite" aria-labelledby="resultTitle">
-          <div class="result-topline"><span class="step-indicator"><b>02</b><span data-fa="نتیجه محاسبه" data-en="RESULT">نتیجه محاسبه</span></span><span class="result-status" id="resultStatus" data-fa="در انتظار ورودی" data-en="AWAITING INPUT">در انتظار ورودی</span></div>
+          <div class="result-topline"><span class="step-indicator"><b>02</b><span data-fa="نتیجه محاسبه" data-en="RESULT">نتیجه محاسبه</span></span><span class="result-status" id="resultTitle" data-fa="در انتظار ورودی" data-en="AWAITING INPUT">در انتظار ورودی</span></div>
           <div class="result-empty" id="resultEmpty">
             <div class="empty-graphic" aria-hidden="true"><span>◷</span><i></i><b></b></div>
             <h3 data-fa="زمان کارکرد اینجا نمایش داده می‌شود." data-en="Your runtime will appear here.">زمان کارکرد اینجا نمایش داده می‌شود.</h3>
@@ -124,9 +124,9 @@
             <p class="runtime-exact"><span data-fa="زمان دقیق:" data-en="Exact duration:">زمان دقیق:</span> <b id="runtimeExact">—</b> <span data-fa="دقیقه" data-en="minutes">دقیقه</span></p>
             <div class="result-divider"></div>
             <div class="result-metrics">
-              <div><span data-fa="آب خالص کل زون" data-en="Total net water">آب خالص کل زون</span><strong id="totalNet">—</strong><small>لیتر</small></div>
+              <div><span data-fa="آب خالص کل زون" data-en="Total net water">آب خالص کل زون</span><strong id="totalNet">—</strong><small data-fa="لیتر" data-en="L">لیتر</small></div>
               <div><span data-fa="آب ناخالص موردنیاز زون" data-en="Total gross water">آب ناخالص موردنیاز زون</span><strong id="totalGross">—</strong><small>لیتر</small></div>
-              <div><span data-fa="دبی کل زون" data-en="Total zone flow">دبی کل زون</span><strong id="zoneFlow">—</strong><small>لیتر / ساعت</small></div>
+              <div><span data-fa="دبی کل زون" data-en="Total zone flow">دبی کل زون</span><strong id="zoneFlow">—</strong><small data-fa="لیتر / ساعت" data-en="L / hour">لیتر / ساعت</small></div>
               <div><span data-fa="آب ناخالص هر نخل" data-en="Gross water per palm">آب ناخالص هر نخل</span><strong id="grossPerPalm">—</strong><small>لیتر</small></div>
             </div>
             <div class="result-explanation"><b data-fa="این عدد چه می‌گوید؟" data-en="What this means">این عدد چه می‌گوید؟</b><p id="resultExplanation">—</p></div>

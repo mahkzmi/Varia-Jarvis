@@ -91,13 +91,20 @@
     if (error.textContent) error.textContent = messages[next].invalid;
   }
 
+  function normalizeNumericInput(value) {
+    return String(value).trim()
+      .replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+      .replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+      .replace(/[٫،,]/g, ".");
+  }
+
   function readInput() {
     return {
-      netLitersPerPalm: $("#netLiters").value,
-      emittersPerPalm: $("#emittersPerPalm").value,
-      measuredFlowLph: $("#flowLph").value,
-      efficiencyPercent: $("#efficiency").value,
-      palmsInZone: $("#palmCount").value
+      netLitersPerPalm: normalizeNumericInput($("#netLiters").value),
+      emittersPerPalm: normalizeNumericInput($("#emittersPerPalm").value),
+      measuredFlowLph: normalizeNumericInput($("#flowLph").value),
+      efficiencyPercent: normalizeNumericInput($("#efficiency").value),
+      palmsInZone: normalizeNumericInput($("#palmCount").value)
     };
   }
 
@@ -153,6 +160,13 @@
 
   form.addEventListener("input", () => {
     if (error.textContent) error.textContent = "";
+    if (latestResult) {
+      latestResult = null;
+      resultEmpty.hidden = false;
+      resultContent.hidden = true;
+      resultPanel.classList.remove("has-result");
+      $("#resultStatus").textContent = language === "fa" ? "در انتظار ورودی" : "AWAITING INPUT";
+    }
   });
 
   setLanguage("fa");
