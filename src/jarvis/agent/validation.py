@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import fields
+from math import isfinite
 
 from .models import FarmProfile
 
@@ -26,6 +27,51 @@ ALLOWED_FIELDS = {item.name for item in fields(FarmProfile)} - {"farm_id", "extr
 
 class ProfileValidationError(ValueError):
     pass
+
+
+
+TEXT_FIELDS = {
+    "language", "location_name", "crop", "cultivar",
+    "irrigation_method", "soil_texture",
+}
+
+
+def validate_profile_payload(updates: dict, *, base: dict | None = None) -> dict:
+    """Validate known scientific profile fields while preserving extension metadata."""
+    if not isinstance(updates, dict):
+        raise ProfileValidationError("profile must be an object")
+    if base is not None and not isinstance(base, dict):
+        raise ProfileValidationError("stored profile must be an object")
+    merged = dict(base or {})
+    merged.update(updates)
+
+    for key, raw in merged.items():
+        if raw is None or raw == "":
+            continue
+        if key in NUMERIC_RANGES:
+            if isinstance(raw, bool):
+                raise ProfileValidationError(f"{key} must be numeric")
+            try:
+                value = float(raw)
+            except (TypeError, ValueError):
+                raise ProfileValidationError(f"{key} must be numeric")
+            if not isfinite(value):
+                raise ProfileValidationError(f"{key} must be finite")
+            low, high = NUMERIC_RANGES[key]
+            if not low <= value <= high:
+                raise ProfileValidationError(f"{key} must be between {low} and {high}")
+            if key == "emitters_per_plant" and not value.is_integer():
+                raise ProfileValidationError("emitters_per_plant must be an integer")
+        elif key in TEXT_FIELDS:
+            if not isinstance(raw, str):
+                raise ProfileValidationError(f"{key} must be text")
+            if len(raw.strip()) > 160:
+                raise ProfileValidationError(f"{key} is too long")
+
+    fc, wp = merged.get("theta_fc"), merged.get("theta_wp")
+    if fc is not None and wp is not None and float(wp) >= float(fc):
+        raise ProfileValidationError("theta_wp must be lower than theta_fc")
+    return merged
 
 
 def apply_profile_updates(profile: FarmProfile, updates: dict) -> FarmProfile:
