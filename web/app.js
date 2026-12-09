@@ -132,6 +132,8 @@
     $("#currentCrumb").textContent = t(navKeys[page]);
     $("#todayLabel").textContent = new Intl.DateTimeFormat(isFa() ? "fa-IR" : "en-GB",{year:"numeric",month:"long",day:"numeric"}).format(new Date());
     store.setItem("vj_locale",state.locale);
+    renderOverview();
+    renderHistory();
   }
   function navigate(page) {
     if (!navKeys[page]) return;
