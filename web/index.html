@@ -320,13 +320,13 @@
 
   <div class="modal-backdrop" id="settingsModal" hidden>
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-      <div class="modal-heading"><div><span class="eyebrow" data-i18n="connection">اتصال و دسترسی</span><h2 id="settingsTitle" data-i18n="settingsTitle">تنظیم اتصال API</h2></div><button class="icon-button" type="button" data-close-modal aria-label="بستن">×</button></div>
-      <p class="muted small" data-i18n="settingsIntro">برای اتصال به بک‌اند، آدرس API و access token معتبر لازم است. توکن فقط تا پایان این نشست مرورگر نگهداری می‌شود.</p>
+      <div class="modal-heading"><div><span class="eyebrow" data-i18n="connection">حساب کاربری</span><h2 id="settingsTitle" data-i18n="settingsTitle">ورود به VariaJarvis</h2></div><button class="icon-button" type="button" data-close-modal aria-label="بستن">×</button></div>
+      <p class="muted small" data-i18n="settingsIntro">با ایمیل خود وارد شوید یا یک حساب کاربری بسازید. اتصال به مزرعه شما پس از ورود به‌صورت خودکار برقرار می‌شود.</p>
       <form id="settingsForm">
-        <label class="field"><span data-i18n="apiUrl">آدرس پایه API</span><input name="apiBase" type="url" placeholder="https://api.example.com" autocomplete="url"></label>
-        <label class="field"><span data-i18n="accessToken">Access token</span><input name="token" type="password" placeholder="Bearer token" autocomplete="off"></label>
-        <div class="security-note"><span>🔒</span><span data-i18n="tokenNote">توکن در این نسخه به سرویس ثالث ارسال نمی‌شود و در storage دائمی ذخیره نمی‌شود. از توکن آزمایشی یا کوتاه‌عمر استفاده کنید.</span></div>
-        <div class="modal-actions"><button type="button" class="button button-quiet" id="disconnectApi" data-i18n="disconnectApi">قطع اتصال</button><button type="button" class="button button-quiet" data-close-modal data-i18n="cancel">انصراف</button><button type="submit" class="button button-primary" data-i18n="testConnection">ذخیره و بررسی اتصال</button></div>
+        <label class="field"><span data-i18n="emailLabel">ایمیل</span><input name="email" type="email" required maxlength="254" autocomplete="email" placeholder="name@example.com"></label>
+        <label class="field"><span data-i18n="passwordLabel">رمز عبور</span><input name="password" type="password" required minlength="8" autocomplete="current-password" placeholder="••••••••"></label>
+        <div class="security-note"><span>🔒</span><span data-i18n="tokenNote">رمز عبور مستقیماً به Supabase Auth ارسال می‌شود؛ توکن نشست فقط در حافظه نشست همین مرورگر نگهداری می‌شود.</span></div>
+        <div class="modal-actions"><button type="button" class="button button-quiet" id="disconnectApi" data-i18n="signOut">خروج از حساب</button><button type="button" class="button button-quiet" id="signUpButton" data-i18n="signUp">ساخت حساب</button><button type="submit" class="button button-primary" data-i18n="signIn">ورود</button></div>
       </form>
       <p class="form-feedback" id="settingsFeedback" role="status" aria-live="polite"></p>
     </section>
