@@ -182,7 +182,12 @@ def create_app(
         result = repo.db.health()
         if not result["ok"]:
             raise HTTPException(status_code=503, detail="Database integrity check failed")
-        return {"status": "ok", "database": result}
+        return {
+            "status": "ok",
+            "database": result,
+            "auth_configured": owner_resolver is not None,
+            "weather_assessment_configured": weather_assessor is not None,
+        }
 
     @app.get("/v1/farms", tags=["farms"])
     def list_farms(owner: str = Depends(current_owner)):
