@@ -169,8 +169,8 @@
     return body || {};
   }
   function clearUserData(){
-    state.connected=false;state.farms=[];state.activeFarmId="";state.activeFarm=null;state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;state.lastAssessment=null;
-    store.removeItem("vj_farm_id");
+    const preferredFarmId=store.getItem("vj_farm_id")||"";
+    state.connected=false;state.farms=[];state.activeFarmId=preferredFarmId;state.activeFarm=null;state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;state.lastAssessment=null;
     setConnectionState(false);renderFarmSelector();clearFarmForm();clearPlanInputs();renderObservations();renderHistory();
   }
   function saveAuthSession(session) {
@@ -218,16 +218,21 @@
     return body;
   }
   async function connectWithSession() {
+    const preferredFarmId=state.activeFarmId||store.getItem("vj_farm_id")||"";
     const result = await apiRequest("/v1/farms");
     state.farms = Array.isArray(result?.items) ? result.items : [];
-    state.activeFarmId = "";state.activeFarm=null;
+    state.activeFarmId = state.farms.some(farm=>farm.id===preferredFarmId)
+      ? preferredFarmId : (state.farms.length===1 ? state.farms[0].id : "");
+    state.activeFarm=null;
     state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;state.lastAssessment=null;
-    store.removeItem("vj_farm_id");
+    if(state.activeFarmId)store.setItem("vj_farm_id",state.activeFarmId);
+    else store.removeItem("vj_farm_id");
     setConnectionState(true);
     renderFarmSelector();
     clearFarmForm();clearPlanInputs();
     renderObservations();
     renderHistory();
+    if(state.activeFarmId)await loadFarm(state.activeFarmId);
     return state.farms.length;
   }
   async function signIn() {
@@ -361,7 +366,13 @@
     const selector = $("#farmSelector");
     selector.hidden = !state.connected;
     selector.innerHTML = '<option value="">' + (isFa() ? "انتخاب مزرعه…" : "Select a farm…") + '</option>' +
-      state.farms.map(farm => '<option value="' + escapeHtml(farm.id) + '">' + escapeHtml(farm.name) + '</option>').join("");
+      state.farms.map(farm => {
+        const duplicateName=state.farms.some(other=>other.id!==farm.id&&String(other.name||"").trim().toLowerCase()===String(farm.name||"").trim().toLowerCase());
+        const location=farm.location_name||(farm.latitude!=null&&farm.longitude!=null?Number(farm.latitude).toFixed(3)+", "+Number(farm.longitude).toFixed(3):"");
+        const suffix=duplicateName?(location?location+" · ":"")+farm.id.slice(0,6):"";
+        const label=(farm.name||t("unnamedFarm"))+(suffix?" · "+suffix:"");
+        return '<option value="' + escapeHtml(farm.id) + '">' + escapeHtml(label) + '</option>';
+      }).join("");
     selector.value = state.activeFarmId || "";
   }
   function clearFarmForm() {
@@ -406,7 +417,7 @@
         const input = $("#farmForm").elements.namedItem(key);
         if (input && value != null && typeof value !== "object") input.value = value;
       });
-      $("#farmFeedback").textContent = isFa() ? "پروفایل مزرعه از حساب شما بارگذاری شد." : "Farm profile loaded from your account.";
+      updateFarmFeedback(farm,"loaded");
       prefillPlanInputs(farm);
       await loadFarmData(farm.id);
       prefillPlanInputs(farm);
@@ -478,6 +489,17 @@
     }
     return {name:data.name,location_name:data.location_name||null,latitude:data.latitude===""?null:Number(data.latitude),longitude:data.longitude===""?null:Number(data.longitude),crop:data.crop||null,cultivar:data.cultivar||null,profile};
   }
+  function updateFarmFeedback(farm, action) {
+    const profile=farm?.profile||{}, missing=[];
+    if(profile.elevation_m==null)missing.push(isFa()?"ارتفاع محل":"site elevation");
+    if(["theta_fc","theta_wp","root_depth_m","depletion_fraction_p"].some(key=>profile[key]==null))missing.push(isFa()?"FC، WP، عمق ریشه و p":"FC, WP, root depth and p");
+    if(profile.kc==null||!String(profile.kc_source||"").trim())missing.push(isFa()?"Kc و منبع آن":"Kc and its source");
+    if(["area_ha","planting_density_per_ha","emitters_per_plant","emitter_flow_lph"].some(key=>profile[key]==null))missing.push(isFa()?"مساحت، تراکم و مشخصات قطره‌چکان":"area, density and emitter specifications");
+    const lead=action==="saved"?(isFa()?"پروفایل ذخیره شد.":"Farm profile saved."):(isFa()?"پروفایل بارگذاری شد.":"Farm profile loaded.");
+    const gaps=missing.length?(isFa()?" داده‌های لازم برای محاسبات کامل هنوز ثبت نشده‌اند: ":" Required calculation inputs are still missing: ")+missing.join(isFa()?"، ":", ")+".":"";
+    const kcNote=profile.kc!=null?(isFa()?" Kc ثبت‌شده هنوز به‌معنای اعتبارسنجی محلی در بم نیست.":" A saved Kc is not yet locally validated for Bam."):"";
+    $("#farmFeedback").textContent=lead+gaps+kcNote;
+  }
   async function saveFarm(event) {
     event.preventDefault();
     const payload = profilePayload(event.currentTarget), feedback = $("#farmFeedback");
@@ -496,7 +518,7 @@
         renderFarmSelector();
         $("#farmSelector").value = state.activeFarmId;
         await loadFarmData(state.activeFarmId);
-        feedback.textContent = isFa() ? "پروفایل در حساب شما ذخیره شد." : "Farm profile saved to your account.";
+        updateFarmFeedback(result,"saved");
       } else {
         store.setItem("vj_demo_profile",JSON.stringify(payload));
         feedback.textContent = isFa() ? "پروفایل نمونه فقط در این نشست مرورگر ذخیره شد." : "Demo profile saved for this browser session only.";
