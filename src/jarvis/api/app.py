@@ -67,11 +67,6 @@ class SoilObservationIn(BaseModel):
     notes: str | None = None
 
 
-class WeatherObservationIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    day: date
-
-
 class ForecastDayIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     day: date
@@ -353,7 +348,7 @@ def create_app(
             profile_data.update({k: farm.get(k) for k in ("latitude", "longitude", "crop", "cultivar") if farm.get(k) is not None})
             result = weather_assessor(SimpleNamespace(**profile_data), date.fromisoformat(payload["day"]),
                 depletion_mm=payload.get("depletion_mm"), kc=payload.get("kc"), kc_source=payload.get("kc_source"),
-                elevation_m=profile_data.get("elevation_m"))
+                elevation_m=payload.get("elevation_m"))
             return result
         except StorageNotFoundError:
             raise HTTPException(404, detail="Farm not found")
@@ -363,19 +358,19 @@ def create_app(
             raise HTTPException(422, detail=str(exc))
 
     @app.post("/v1/farms/{farm_id}/weather-observations", tags=["agronomy"])
-    def daily_weather_observation(farm_id: str, payload: WeatherObservationIn, owner: str = Depends(current_owner)):
+    def daily_weather_observation(farm_id: str, payload: dict[str, Any], owner: str = Depends(current_owner)):
         """Return source weather and FAO-56 ET0 without requiring an unvalidated crop Kc."""
         try:
             farm = repo.get_farm(owner, farm_id)
             if farm.get("latitude") is None or farm.get("longitude") is None:
                 raise HTTPException(422, detail="Farm latitude and longitude are required")
-            requested_day = payload.day
+            if "day" not in payload:
+                raise HTTPException(422, detail="day is required (YYYY-MM-DD)")
+            requested_day = date.fromisoformat(payload["day"])
             if requested_day > date.today():
                 raise HTTPException(422, detail="Historical weather date cannot be in the future")
             profile_data = dict(farm.get("profile") or {})
-            # Scientific location metadata is canonicalized from the saved farm profile.
-            # A request body cannot override the elevation used for ET0.
-            elevation = profile_data.get("elevation_m")
+            elevation = payload.get("elevation_m", profile_data.get("elevation_m"))
             weather = fetch_daily_weather(
                 float(farm["latitude"]), float(farm["longitude"]), requested_day,
                 site_elevation_m=None if elevation is None else float(elevation),

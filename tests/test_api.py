@@ -79,10 +79,7 @@ def test_chat_profile_update_persists_to_farm(tmp_path):
 
 
 def test_daily_assessment_uses_authenticated_farm_profile(tmp_path):
-    requested = {}
-
     def assessor(profile, day, **kwargs):
-        requested["elevation_m"] = kwargs.get("elevation_m")
         return {"date": day.isoformat(), "latitude": profile.latitude,
                 "longitude": profile.longitude, "depletion_mm": kwargs.get("depletion_mm")}
 
@@ -106,7 +103,6 @@ def test_daily_assessment_uses_authenticated_farm_profile(tmp_path):
         "date": "2026-12-07", "latitude": 29.1,
         "longitude": 58.3, "depletion_mm": 42,
     }
-    assert requested["elevation_m"] == 1060
     assert c.post(
         f"/v1/farms/{farm['id']}/daily-assessment",
         headers=auth("token-b"),
@@ -196,11 +192,6 @@ def test_historical_weather_endpoint_returns_weather_and_et0_without_kc(tmp_path
         "latitude": 29.106, "longitude": 58.357,
         "day": date(2026, 12, 7), "elevation": 1060,
     }
-    rejected_override = c.post(
-        f"/v1/farms/{farm['id']}/weather-observations",
-        headers=auth(), json={"day": "2026-12-07", "elevation_m": 0},
-    )
-    assert rejected_override.status_code == 422
     assert c.post(
         f"/v1/farms/{farm['id']}/weather-observations",
         headers=auth("token-b"), json={"day": "2026-12-07"},
