@@ -109,7 +109,7 @@ def test_sidebar_and_main_column_share_logical_rtl_alignment():
 
 def test_frontend_uses_array_helper_for_multiple_dom_matches():
     script = (WEB / "app.js").read_text(encoding="utf-8")
-    assert '$(".nav-item").forEach' not in script
-    assert '$("input", $("#farmForm")).forEach' not in script
-    assert '$' + '$(".nav-item").forEach' in script
-    assert '$' + '$("input", $("#farmForm")).forEach' in script
+    assert '    $(".nav-item").forEach' not in script
+    assert '    $("input", $("#farmForm")).forEach' not in script
+    assert '    ' + '$$' + '(".nav-item").forEach' in script
+    assert '    ' + '$$' + '("input", $("#farmForm")).forEach' in script
