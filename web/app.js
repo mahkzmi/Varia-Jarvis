@@ -3,10 +3,14 @@
   const $ = (s, r=document) => r.querySelector(s);
   const $$ = (s, r=document) => [...r.querySelectorAll(s)];
   const store = sessionStorage;
+  const SUPABASE_URL = "https://vnqcvabaygrtneclayzo.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_jC30HZB6rfeDi3-iQAhmpg_7PaX03Tz";
+  const DEFAULT_API_BASE = "https://variajarvis-api.onrender.com";
   const state = {
     locale: store.getItem("vj_locale") || "fa",
-    apiBase: store.getItem("vj_api_base") || "",
+    apiBase: DEFAULT_API_BASE,
     token: store.getItem("vj_token") || "",
+    refreshToken: store.getItem("vj_refresh_token") || "",
     farms: [], activeFarmId: store.getItem("vj_farm_id") || "",
     observations: JSON.parse(store.getItem("vj_observations") || "[]"),
     connected: false, returnFocus: null
@@ -55,9 +59,9 @@
     chatPlaceholder:"سؤال خود را بنویسید...",contextTitle:"زمینه فعلی",contextFarm:"نخلستان مضافتی بم",contextCrop:"محصول",contextDatePalm:"خرمای مضافتی",contextMethod:"روش آبیاری",contextDrip:"قطره‌ای",contextKc:"Kc نمونه",contextSoil:"پارامتر خاک",editContext:"ویرایش اطلاعات مزرعه",
     historyEyebrow:"ردیابی و شفافیت",historyTitle:"سوابق و گزارش‌ها",historySub:"تاریخچه تصمیم‌ها، ورودی‌ها و منبع داده را دنبال کنید.",demoHistory:"نمونه تاریخی",irrigationCount:"تعداد رخداد آبیاری",events:"رخداد",soilCount:"مشاهدات خاک",records:"ثبت",planCount:"برنامه‌های ذخیره‌شده",plans:"برنامه",waterRecorded:"حجم آب ثبت‌شده",sampleHistory:"نمونه نمایشی",timeline:"خط زمانی",recentActivity:"فعالیت‌های اخیر",
     eventIrrigation:"ثبت رخداد آبیاری",eventIrrigationText:"آبیاری قطره‌ای · ۱۲ mm خالص · داده ساختگی",eventSoil:"ثبت مشاهده خاک",eventPlan:"ایجاد برنامه آبیاری",eventPlanText:"مدل سطل ناحیه ریشه · وضعیت پیشنهادی",recorded:"ثبت شده",proposed:"پیشنهادی",
-    footerDisclaimer:"ابزار پشتیبان تصمیم است؛ نه جایگزین اندازه‌گیری و قضاوت متخصص.",connection:"اتصال و دسترسی",settingsTitle:"تنظیم اتصال API",settingsIntro:"برای اتصال به بک‌اند، آدرس API و access token معتبر لازم است. توکن فقط تا پایان این نشست مرورگر نگهداری می‌شود.",
-    apiUrl:"آدرس پایه API",accessToken:"Access token",tokenNote:"توکن در این نسخه به سرویس ثالث ارسال نمی‌شود و در storage دائمی ذخیره نمی‌شود. از توکن آزمایشی یا کوتاه‌عمر استفاده کنید.",
-    cancel:"انصراف",disconnectApi:"قطع اتصال",testConnection:"ذخیره و بررسی اتصال"
+    footerDisclaimer:"ابزار پشتیبان تصمیم است؛ نه جایگزین اندازه‌گیری و قضاوت متخصص.",connection:"حساب کاربری",settingsTitle:"ورود به VariaJarvis",settingsIntro:"با ایمیل خود وارد شوید یا یک حساب کاربری بسازید. اتصال به مزرعه شما پس از ورود به‌صورت خودکار برقرار می‌شود.",
+    emailLabel:"ایمیل",passwordLabel:"رمز عبور",tokenNote:"رمز عبور مستقیماً به Supabase Auth ارسال می‌شود؛ توکن نشست فقط در حافظه نشست همین مرورگر نگهداری می‌شود.",
+    cancel:"انصراف",signIn:"ورود",signUp:"ساخت حساب",signOut:"خروج از حساب"
   };
   const en = {
     skip:"Skip to main content",brandTag:"Smart irrigation copilot",workspace:"FARM WORKSPACE",
@@ -103,9 +107,9 @@
     chatPlaceholder:"Write your question...",contextTitle:"CURRENT CONTEXT",contextFarm:"Bam Mazafati Date Farm",contextCrop:"Crop",contextDatePalm:"Mazafati date palm",contextMethod:"Irrigation method",contextDrip:"Drip",contextKc:"Sample Kc",contextSoil:"Soil parameters",editContext:"Edit farm details",
     historyEyebrow:"TRACEABILITY & TRANSPARENCY",historyTitle:"History & reports",historySub:"Track decisions, inputs and data provenance.",demoHistory:"DEMO HISTORY",irrigationCount:"Irrigation events",events:"events",soilCount:"Soil observations",records:"records",planCount:"Saved plans",plans:"plans",waterRecorded:"Recorded water volume",sampleHistory:"Illustrative only",timeline:"TIMELINE",recentActivity:"Recent activity",
     eventIrrigation:"Irrigation event recorded",eventIrrigationText:"Drip irrigation · 12 mm net · synthetic data",eventSoil:"Soil observation recorded",eventPlan:"Irrigation plan created",eventPlanText:"Root-zone bucket model · proposed status",recorded:"RECORDED",proposed:"PROPOSED",
-    footerDisclaimer:"Decision-support tool; not a substitute for measurement or professional judgement.",connection:"CONNECTION & ACCESS",settingsTitle:"API connection settings",settingsIntro:"To connect the backend, provide an API base URL and a valid access token. The token is kept only for this browser session.",
-    apiUrl:"API base URL",accessToken:"Access token",tokenNote:"This preview does not send the token to a third party or store it permanently. Use a short-lived test token.",
-    cancel:"Cancel",disconnectApi:"Disconnect API",testConnection:"Save & test connection"
+    footerDisclaimer:"Decision-support tool; not a substitute for measurement or professional judgement.",connection:"ACCOUNT",settingsTitle:"Sign in to VariaJarvis",settingsIntro:"Sign in with your email or create an account. Your farm API connection is established automatically after sign-in.",
+    emailLabel:"Email",passwordLabel:"Password",tokenNote:"Your password is sent directly to Supabase Auth; the session token stays in this browser session only.",
+    cancel:"Cancel",signIn:"Sign in",signUp:"Create account",signOut:"Sign out"
   };
   const dict = () => state.locale === "fa" ? fa : en;
   const t = key => dict()[key] || key;
@@ -139,21 +143,50 @@
   function openSettings() {
     state.returnFocus = document.activeElement;
     $("#settingsModal").hidden = false;
-    $("#settingsForm").elements.apiBase.value = state.apiBase;
-    $("#settingsForm").elements.token.value = state.token;
+    $("#settingsForm").elements.email.focus();
+    $("#disconnectApi").hidden = !state.token;
     $("#settingsFeedback").textContent = "";
-    $("#settingsForm").elements.apiBase.focus();
   }
   function closeSettings() {
     $("#settingsModal").hidden = true;
     if (state.returnFocus?.focus) state.returnFocus.focus();
   }
-  async function apiRequest(path, options={}) {
-    if (!state.apiBase || !state.token) throw new Error(isFa() ? "ابتدا آدرس API و توکن را تنظیم کنید." : "Set the API URL and access token first.");
+  async function authRequest(path, payload) {
+    const response = await fetch(SUPABASE_URL + path, {
+      method:"POST",
+      headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},
+      body:JSON.stringify(payload)
+    });
+    const body = await response.json().catch(()=>null);
+    if (!response.ok) throw new Error(body?.msg || body?.message || body?.error_description || ("Auth HTTP "+response.status));
+    return body || {};
+  }
+  function saveAuthSession(session) {
+    state.token = session.access_token || "";
+    state.refreshToken = session.refresh_token || "";
+    if (!state.token) throw new Error("Supabase did not return an access token.");
+    store.setItem("vj_token",state.token);
+    if (state.refreshToken) store.setItem("vj_refresh_token",state.refreshToken);
+  }
+  async function refreshAuthSession() {
+    if (!state.refreshToken) return false;
+    try {
+      const session = await authRequest("/auth/v1/token?grant_type=refresh_token",{refresh_token:state.refreshToken});
+      saveAuthSession(session);
+      return true;
+    } catch (_) {
+      state.token = ""; state.refreshToken = "";
+      store.removeItem("vj_token"); store.removeItem("vj_refresh_token");
+      return false;
+    }
+  }
+  async function apiRequest(path, options={}, retry=true) {
+    if (!state.token) throw new Error(isFa() ? "ابتدا وارد حساب کاربری شوید." : "Please sign in first.");
     const response = await fetch(state.apiBase.replace(/\/+$/,"")+path,{
       ...options,
       headers:{"Accept":"application/json",...(options.body?{"Content-Type":"application/json"}:{}),"Authorization":"Bearer "+state.token,...(options.headers||{})}
     });
+    if (response.status === 401 && retry && await refreshAuthSession()) return apiRequest(path,options,false);
     const body = response.status === 204 ? null : await response.json().catch(()=>null);
     if (!response.ok) {
       const detail = body?.detail || ("HTTP "+response.status);
@@ -161,19 +194,46 @@
     }
     return body;
   }
-  function disconnectApi() {
-    state.apiBase = "";
-    state.token = "";
-    state.connected = false;
-    state.farms = [];
+  async function connectWithSession() {
+    const result = await apiRequest("/v1/farms");
+    state.farms = Array.isArray(result?.items) ? result.items : [];
     state.activeFarmId = "";
-    ["vj_api_base","vj_token","vj_farm_id"].forEach(key => store.removeItem(key));
-    setConnectionState(false);
+    store.removeItem("vj_farm_id");
+    setConnectionState(true);
     renderFarmSelector();
     clearFarmForm();
-    $("#settingsForm").elements.apiBase.value = "";
-    $("#settingsForm").elements.token.value = "";
-    $("#settingsFeedback").textContent = isFa() ? "اتصال قطع شد و توکن نشست پاک شد." : "API disconnected and session token cleared.";
+    return state.farms.length;
+  }
+  async function signIn() {
+    const form=$("#settingsForm"), feedback=$("#settingsFeedback");
+    const email=form.elements.email.value.trim(), password=form.elements.password.value;
+    if(!email || password.length<8){feedback.textContent=isFa()?"ایمیل و رمز عبور معتبر وارد کنید.":"Enter a valid email and password (at least 8 characters).";return;}
+    feedback.textContent=isFa()?"در حال ورود…":"Signing in…";
+    try{
+      const session=await authRequest("/auth/v1/token?grant_type=password",{email,password});
+      saveAuthSession(session);
+      const count=await connectWithSession();
+      feedback.textContent=isFa()?"ورود موفق؛ "+count+" مزرعه در حساب شما پیدا شد.":"Signed in; "+count+" farm(s) found.";
+      toast(feedback.textContent); closeSettings();
+    }catch(error){setConnectionState(false);feedback.textContent=(isFa()?"ورود ناموفق: ":"Sign-in failed: ")+error.message;}
+  }
+  async function signUp() {
+    const form=$("#settingsForm"), feedback=$("#settingsFeedback");
+    const email=form.elements.email.value.trim(), password=form.elements.password.value;
+    if(!email || password.length<8){feedback.textContent=isFa()?"ایمیل معتبر و رمز عبور حداقل ۸ کاراکتری وارد کنید.":"Enter a valid email and a password of at least 8 characters.";return;}
+    feedback.textContent=isFa()?"در حال ساخت حساب…":"Creating account…";
+    try{
+      const result=await authRequest("/auth/v1/signup",{email,password,options:{emailRedirectTo:window.location.origin+"/"}});
+      if(result.access_token){saveAuthSession(result);await connectWithSession();closeSettings();toast(isFa()?"حساب ساخته و وارد شدید.":"Account created and signed in.");}
+      else{feedback.textContent=isFa()?"حساب ایجاد شد. برای فعال‌سازی، لینک تأیید ارسال‌شده به ایمیل را باز کنید.":"Account created. Open the confirmation link sent to your email to activate it.";}
+    }catch(error){feedback.textContent=(isFa()?"ثبت‌نام ناموفق: ":"Sign-up failed: ")+error.message;}
+  }
+  async function disconnectApi() {
+    if(state.token){try{await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+state.token}});}catch(_){}}
+    state.token="";state.refreshToken="";state.connected=false;state.farms=[];state.activeFarmId="";
+    ["vj_token","vj_refresh_token","vj_farm_id"].forEach(key=>store.removeItem(key));
+    setConnectionState(false);renderFarmSelector();clearFarmForm();
+    $("#settingsFeedback").textContent=isFa()?"از حساب خارج شدید.":"You have signed out.";
     toast($("#settingsFeedback").textContent);
   }
   function setConnectionState(connected) {
@@ -183,30 +243,17 @@
     $(".demo-pill i").style.background = connected ? "#6d9d76" : "";
   }
   async function testConnection() {
-    const form = $("#settingsForm"), feedback = $("#settingsFeedback");
-    const base = form.elements.apiBase.value.trim().replace(/\/+$/,""), token = form.elements.token.value.trim();
-    if (!(base.startsWith("https://") || base.startsWith("http://")) || !token) {
-      feedback.textContent = isFa() ? "آدرس API و توکن معتبر را وارد کنید." : "Enter a valid API URL and access token."; return;
-    }
-    state.apiBase = base; state.token = token;
-    feedback.textContent = isFa() ? "در حال بررسی اتصال…" : "Checking connection…";
-    try {
-      const result = await apiRequest("/v1/farms");
-      state.farms = Array.isArray(result?.items) ? result.items : [];
-      state.activeFarmId = "";
-      store.removeItem("vj_farm_id");
-      store.setItem("vj_api_base",state.apiBase); store.setItem("vj_token",state.token);
-      setConnectionState(true);
-      renderFarmSelector();
-      clearFarmForm();
-      feedback.textContent = isFa()
-        ? "اتصال موفق؛ "+state.farms.length+" مزرعه پیدا شد. شاخص‌های نمایشی صفحه اصلی همچنان داده نمونه‌اند."
-        : "Connected; "+state.farms.length+" farm(s) found. Overview metrics remain demo values until live assessment is integrated.";
-      toast(isFa() ? "اتصال API برقرار شد." : "API connection established.");
-    } catch(error) {
-      setConnectionState(false);
-      feedback.textContent = (isFa() ? "اتصال ناموفق: " : "Connection failed: ")+error.message;
-    }
+    const feedback=$("#settingsFeedback");
+    feedback.textContent=isFa()?"در حال بررسی اتصال…":"Checking connection…";
+    try{const count=await connectWithSession();feedback.textContent=isFa()?"اتصال موفق؛ "+count+" مزرعه پیدا شد.":"Connected; "+count+" farm(s) found.";}
+    catch(error){setConnectionState(false);feedback.textContent=(isFa()?"اتصال ناموفق: ":"Connection failed: ")+error.message;}
+  }
+  function handleAuthCallback() {
+    const hash=new URLSearchParams(window.location.hash.replace(/^#/,""));
+    const access=hash.get("access_token"),refresh=hash.get("refresh_token");
+    if(access&&refresh){saveAuthSession({access_token:access,refresh_token:refresh});history.replaceState(null,"",window.location.pathname+window.location.search);testConnection().then(()=>closeSettings());}
+    const error=hash.get("error_description");
+    if(error){openSettings();$("#settingsFeedback").textContent=decodeURIComponent(error.replace(/\+/g," "));history.replaceState(null,"",window.location.pathname+window.location.search);}
   }
   function renderFarmSelector() {
     const selector = $("#farmSelector");
@@ -405,7 +452,8 @@
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     }
   });
-  $("#settingsForm").addEventListener("submit",event=>{event.preventDefault();testConnection();});
+  $("#settingsForm").addEventListener("submit",event=>{event.preventDefault();signIn();});
+  $("#signUpButton").addEventListener("click",signUp);
   $("#disconnectApi").addEventListener("click",disconnectApi);
   $("#farmForm").addEventListener("submit",saveFarm);
   $("#farmSelector").addEventListener("change",event => loadFarm(event.target.value));
@@ -420,9 +468,11 @@
   $("#mobileScrim").addEventListener("click",closeMobileMenu);
 
   applyLocale();renderObservations();setConnectionState(false);
-  if(state.apiBase&&state.token){
-    apiRequest("/v1/farms").then(result=>{
-      state.farms=result.items||[];state.activeFarmId="";setConnectionState(true);renderFarmSelector();clearFarmForm();
-    }).catch(()=>setConnectionState(false));
+  handleAuthCallback();
+  if(state.token){
+    connectWithSession().catch(async()=>{
+      if(await refreshAuthSession()) connectWithSession().catch(()=>setConnectionState(false));
+      else setConnectionState(false);
+    });
   }
 })();
