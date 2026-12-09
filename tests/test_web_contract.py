@@ -106,3 +106,9 @@ def test_sidebar_and_main_column_share_logical_rtl_alignment():
     assert ".sidebar{inset-inline-start:0" in css
     assert "[dir=rtl] .sidebar{inset-inline-start:auto;inset-inline-end:0}" not in css
     assert ".main-column{margin-inline-start:var(--sidebar)" in css
+
+def test_frontend_uses_array_helper_for_multiple_dom_matches():
+    script = (WEB / "app.js").read_text(encoding="utf-8")
+    assert '$(".nav-item").forEach' not in script
+    assert '$("#farmForm input").forEach' not in script
+    assert '$("button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[href]", $("#settingsModal")).filter' not in script
