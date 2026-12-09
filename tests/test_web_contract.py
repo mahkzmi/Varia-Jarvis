@@ -45,7 +45,7 @@ def test_web_document_has_unique_ids_and_valid_page_targets():
     parser = parse_document()
     assert len(parser.ids) == len(set(parser.ids))
     assert set(parser.page_links) <= set(parser.views)
-    assert {"overview", "farm", "irrigation", "observations", "assistant", "history"} <= set(parser.views)
+    assert {"overview", "farm", "irrigation", "observations", "assistant", "history", "weather"} <= set(parser.views)
 
 
 def test_web_assets_exist_and_no_external_font_dependency():
@@ -63,6 +63,7 @@ def test_web_has_accessible_application_landmarks_and_forms():
         "main", "sidebar", "menuToggle", "settingsModal", "farmForm",
         "planForm", "observationForm", "chatForm", "farmSelector", "disconnectApi",
         "signUpButton", "irrigationEventForm", "historyTimeline", "fetchWeatherAssessment",
+        "weatherForm", "weatherDay", "weatherDataPanel", "loadDailyWeather",
     }
     assert required_ids <= set(parser.ids)
     html = (WEB / "index.html").read_text(encoding="utf-8")
@@ -113,3 +114,13 @@ def test_frontend_uses_array_helper_for_multiple_dom_matches():
     assert '    $("input", $("#farmForm")).forEach' not in script
     assert '    ' + '$$' + '(".nav-item").forEach' in script
     assert '    ' + '$$' + '("input", $("#farmForm")).forEach' in script
+
+def test_historical_weather_screen_is_navigable_and_calls_weather_api():
+    parser = parse_document()
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    script = (WEB / "app.js").read_text(encoding="utf-8")
+    assert "weather" in parser.page_links
+    assert "weather" in parser.views
+    assert 'id="weatherForm"' in html
+    assert "/weather-observations" in script
+    assert "weatherNoKcNeeded" in script

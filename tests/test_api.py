@@ -150,3 +150,59 @@ def test_weather_assessment_can_be_enabled_for_render_factory(tmp_path, monkeypa
         owner_resolver=lambda token: "alice" if token == "token-a" else None,
     )
     assert app.state.weather_assessor is assess_farm_day
+
+def test_historical_weather_endpoint_returns_weather_and_et0_without_kc(tmp_path, monkeypatch):
+    from datetime import date
+    from jarvis.weather.models import DailyWeather
+    import jarvis.api.app as api_module
+
+    requested = {}
+
+    def fake_weather(latitude, longitude, day, *, site_elevation_m=None):
+        requested.update(latitude=latitude, longitude=longitude, day=day, elevation=site_elevation_m)
+        return DailyWeather(
+            date=day, latitude=latitude, longitude=longitude,
+            tmean_c=25.0, tmax_c=32.0, tmin_c=18.0,
+            relative_humidity_mean_pct=35.0, wind_speed_2m_m_s=2.1,
+            solar_radiation_mj_m2_day=20.0, precipitation_mm_day=0.0,
+            surface_pressure_kpa=90.0, retrieved_at="2026-12-09T00:00:00+00:00",
+        )
+
+    monkeypatch.setattr(api_module, "fetch_daily_weather", fake_weather)
+    app = create_app(
+        database_path=str(tmp_path / "weather-data.sqlite3"),
+        owner_resolver=lambda token: "alice" if token == "token-a" else None,
+    )
+    c = TestClient(app)
+    farm = c.post("/v1/farms", headers=auth(), json={
+        "name": "Bam Mazafati", "latitude": 29.106, "longitude": 58.357,
+        "profile": {"elevation_m": 1060},
+    }).json()
+
+    response = c.post(
+        f"/v1/farms/{farm['id']}/weather-observations",
+        headers=auth(), json={"day": "2026-12-07"},
+    )
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["weather"]["source"] == "NASA POWER Daily API"
+    assert data["et0"]["et0_mm_day"] >= 0
+    assert "etc" not in data
+    assert requested == {
+        "latitude": 29.106, "longitude": 58.357,
+        "day": date(2026, 12, 7), "elevation": 1060,
+    }
+    assert c.post(
+        f"/v1/farms/{farm['id']}/weather-observations",
+        headers=auth("token-b"), json={"day": "2026-12-07"},
+    ).status_code == 404
+
+
+def test_historical_weather_endpoint_requires_farm_coordinates(tmp_path):
+    c = make_client(tmp_path)
+    farm = c.post("/v1/farms", headers=auth(), json={"name": "No coordinates"}).json()
+    response = c.post(
+        f"/v1/farms/{farm['id']}/weather-observations",
+        headers=auth(), json={"day": "2026-12-07"},
+    )
+    assert response.status_code == 422
