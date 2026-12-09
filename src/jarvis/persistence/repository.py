@@ -241,5 +241,5 @@ class FarmRepository:
 
     @staticmethod
     def _audit(conn, owner_id, farm_id, event_type, entity_id, details):
-        conn.execute('INSERT INTO audit_events(owner_id,farm_id,event_type,entity_id,details_json,occurred_at) VALUES(?,?,?,?,?,?::jsonb)',
+        conn.execute('INSERT INTO audit_events(owner_id,farm_id,event_type,entity_id,details_json,occurred_at) VALUES(?,?,?,?,?::jsonb,?)',
                      (owner_id,farm_id,event_type,entity_id,_json(details),_now()))
