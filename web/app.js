@@ -11,7 +11,7 @@
     apiBase: DEFAULT_API_BASE,
     token: store.getItem("vj_token") || "",
     refreshToken: store.getItem("vj_refresh_token") || "",
-    farms: [], activeFarmId: store.getItem("vj_farm_id") || "",
+    farms: [], activeFarmId: store.getItem("vj_farm_id") || "", activeFarm: null,
     observations: JSON.parse(store.getItem("vj_observations") || "[]"),
     irrigationEvents: [], irrigationPlans: [], historySummary: null,
     connected: false, returnFocus: null
@@ -198,7 +198,7 @@
   async function connectWithSession() {
     const result = await apiRequest("/v1/farms");
     state.farms = Array.isArray(result?.items) ? result.items : [];
-    state.activeFarmId = "";
+    state.activeFarmId = "";state.activeFarm=null;
     store.removeItem("vj_farm_id");
     setConnectionState(true);
     renderFarmSelector();
@@ -234,7 +234,7 @@
   }
   async function disconnectApi() {
     if(state.token){try{await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+state.token}});}catch(_){}}
-    state.token="";state.refreshToken="";state.connected=false;state.farms=[];state.activeFarmId="";state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;$("#disconnectApi").hidden=true;
+    state.token="";state.refreshToken="";state.connected=false;state.farms=[];state.activeFarmId="";state.activeFarm=null;state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;$("#disconnectApi").hidden=true;
     ["vj_token","vj_refresh_token","vj_farm_id","vj_observations","vj_demo_profile"].forEach(key=>store.removeItem(key));
     setConnectionState(false);renderFarmSelector();clearFarmForm();renderObservations();renderHistory();
     $("#settingsFeedback").textContent=isFa()?"از حساب خارج شدید.":"You have signed out.";
@@ -270,11 +270,34 @@
     $("#farmForm input").forEach(input => { input.value = ""; });
     $("#farmFeedback").textContent = isFa() ? "برای ایجاد مزرعه، اطلاعات واقعی را وارد کنید؛ مقادیر نمونه پاک شده‌اند." : "Enter real farm details to create a farm; demo defaults have been cleared.";
   }
+  function clearPlanInputs(){
+    const form=$("#planForm");
+    ["depletion","etc","rain","area","efficiency","rainFraction","taw","p","margin"].forEach(name=>{form.elements[name].value="";});
+    form.elements.start.value=localDateISO();
+  }
+  function localDateISO(){
+    const now=new Date(),local=new Date(now.getTime()-now.getTimezoneOffset()*60000);
+    return local.toISOString().slice(0,10);
+  }
+  function prefillPlanInputs(farm){
+    const form=$("#planForm"),profile=farm?.profile||{};
+    clearPlanInputs();
+    if(profile.theta_fc!=null&&profile.theta_wp!=null&&profile.root_depth_m!=null&&Number(profile.theta_fc)>Number(profile.theta_wp)){
+      form.elements.taw.value=(1000*(Number(profile.theta_fc)-Number(profile.theta_wp))*Number(profile.root_depth_m)).toFixed(1);
+    }
+    if(profile.depletion_fraction_p!=null)form.elements.p.value=profile.depletion_fraction_p;
+    if(profile.area_ha!=null)form.elements.area.value=(Number(profile.area_ha)*10000).toFixed(1);
+    if(profile.irrigation_efficiency!=null)form.elements.efficiency.value=profile.irrigation_efficiency;
+    if(state.observations[0]?.depletion_mm!=null)form.elements.depletion.value=state.observations[0].depletion_mm;
+    const complete=["depletion","etc","area","efficiency","rainFraction","taw","p"].every(name=>form.elements[name].value!=="");
+    $("#planFeedback").textContent=complete?(isFa()?"ورودی‌های موجود از پروفایل و آخرین مشاهده بارگذاری شدند؛ ETc و بارش را با منبع معتبر وارد کنید.":"Available profile inputs loaded. Enter ETc and rainfall from a documented source."):(isFa()?"فقط داده‌های موجود از پروفایل بارگذاری شدند؛ خانه‌های خالی را با اندازه‌گیری یا منبع معتبر تکمیل کنید.":"Only available profile inputs were loaded; fill blank fields using measurements or documented sources.");
+  }
   async function loadFarm(farmId) {
-    if (!farmId) { state.activeFarmId = ""; clearFarmForm(); state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;renderObservations();renderHistory();return; }
+    if (!farmId) { state.activeFarmId = "";state.activeFarm=null;clearFarmForm();clearPlanInputs();state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;renderObservations();renderHistory();return; }
     try {
       const farm = await apiRequest("/v1/farms/" + encodeURIComponent(farmId));
       state.activeFarmId = farm.id;
+      state.activeFarm = farm;
       store.setItem("vj_farm_id", farm.id);
       const values = {...(farm.profile || {}), ...farm};
       Object.entries(values).forEach(([key,value]) => {
@@ -282,7 +305,9 @@
         if (input && value != null && typeof value !== "object") input.value = value;
       });
       $("#farmFeedback").textContent = isFa() ? "پروفایل مزرعه از حساب شما بارگذاری شد." : "Farm profile loaded from your account.";
+      prefillPlanInputs(farm);
       await loadFarmData(farm.id);
+      prefillPlanInputs(farm);
     } catch(error) {
       $("#farmFeedback").textContent = (isFa() ? "بارگذاری ناموفق: " : "Could not load farm: ") + error.message;
     }
@@ -305,6 +330,7 @@
       state.irrigationPlans=plans.items||[];
       state.historySummary=summary;
       renderObservations();renderHistory();
+      prefillPlanInputs(state.activeFarm);
       feedback.textContent="";
     }catch(error){feedback.textContent=t("loadHistoryFailed")+error.message;}
   }
@@ -360,7 +386,7 @@
       if (state.connected) {
         const path = state.activeFarmId ? "/v1/farms/"+encodeURIComponent(state.activeFarmId) : "/v1/farms";
         const result = await apiRequest(path,{method:state.activeFarmId?"PATCH":"POST",body:JSON.stringify(payload)});
-        state.activeFarmId = result.id; store.setItem("vj_farm_id",state.activeFarmId);
+        state.activeFarmId = result.id;state.activeFarm=result;store.setItem("vj_farm_id",state.activeFarmId);
         const index = state.farms.findIndex(item => item.id === result.id);
         if (index >= 0) state.farms[index] = result; else state.farms.push(result);
         renderFarmSelector();
@@ -436,6 +462,8 @@
     event.preventDefault();
     const form=event.currentTarget,d=Object.fromEntries(new FormData(form).entries()),v={};
     for(const [key,value] of Object.entries(d))v[key]=value===""?0:Number(value);
+    const required=["depletion","etc","rain","area","efficiency","rainFraction","taw","p"];
+    if(required.some(key=>d[key]==="")){$("#planFeedback").textContent=isFa()?"همه ورودی‌های محاسبه، از جمله ETc و بارش، باید با داده معتبر تکمیل شوند.":"Complete every required input, including ETc and rainfall, using valid data.";return;}
     if(v.depletion>v.taw){$("#planFeedback").textContent=isFa()?"تخلیه اولیه نمی‌تواند از TAW بیشتر باشد.":"Initial depletion cannot exceed TAW.";return;}
     if(v.efficiency<=0||v.efficiency>1||v.rainFraction<0||v.rainFraction>1||v.p<=0||v.p>1){$("#planFeedback").textContent=isFa()?"مقادیر راندمان، بارش مؤثر یا p خارج از محدوده‌اند.":"Efficiency, effective rainfall fraction or p is out of range.";return;}
     const raw=v.taw*v.p;
@@ -447,6 +475,8 @@
       if(state.connected){
         if(!state.activeFarmId)throw new Error(isFa()?"ابتدا یک مزرعه متصل ایجاد کنید.":"Create a farm in the connected account first.");
         const payload={start_date:d.start,initial_depletion_mm:v.depletion,taw_mm:v.taw,depletion_fraction_p:v.p,farm_area_m2:v.area,application_efficiency:v.efficiency,effective_rainfall_fraction:v.rainFraction,safety_margin_mm:v.margin,days:[{day:d.start,etc_mm:v.etc,rainfall_mm:v.rain,source:"user_supplied"}],assumptions:{data_mode:"user_supplied",ui_preview:true}};
+        const profile=state.activeFarm?.profile||{},areaHa=Number(profile.area_ha)||0,density=Number(profile.planting_density_per_ha)||0,emittersPerPlant=Number(profile.emitters_per_plant)||0,emitterFlow=Number(profile.emitter_flow_lph)||0;
+        if(areaHa>0&&density>0&&emittersPerPlant>0&&emitterFlow>0){payload.emitter_count=Math.round(areaHa*density*emittersPerPlant);payload.emitter_flow_lph=emitterFlow;}
         const saved=await apiRequest("/v1/farms/"+encodeURIComponent(state.activeFarmId)+"/irrigation-plans",{method:"POST",body:JSON.stringify(payload)});
         renderPlanResult(saved.results.days[0],"api");
         await loadFarmData(state.activeFarmId);
