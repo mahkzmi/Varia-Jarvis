@@ -13,6 +13,7 @@
     refreshToken: store.getItem("vj_refresh_token") || "",
     farms: [], activeFarmId: store.getItem("vj_farm_id") || "",
     observations: JSON.parse(store.getItem("vj_observations") || "[]"),
+    irrigationEvents: [], irrigationPlans: [], historySummary: null,
     connected: false, returnFocus: null
   };
   const fa = {
@@ -230,9 +231,9 @@
   }
   async function disconnectApi() {
     if(state.token){try{await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+state.token}});}catch(_){}}
-    state.token="";state.refreshToken="";state.connected=false;state.farms=[];state.activeFarmId="";$("#disconnectApi").hidden=true;
+    state.token="";state.refreshToken="";state.connected=false;state.farms=[];state.activeFarmId="";state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;$("#disconnectApi").hidden=true;
     ["vj_token","vj_refresh_token","vj_farm_id"].forEach(key=>store.removeItem(key));
-    setConnectionState(false);renderFarmSelector();clearFarmForm();
+    setConnectionState(false);renderFarmSelector();clearFarmForm();renderObservations();renderHistory();
     $("#settingsFeedback").textContent=isFa()?"از حساب خارج شدید.":"You have signed out.";
     toast($("#settingsFeedback").textContent);
   }
@@ -267,7 +268,7 @@
     $("#farmFeedback").textContent = isFa() ? "برای ایجاد مزرعه، اطلاعات واقعی را وارد کنید؛ مقادیر نمونه پاک شده‌اند." : "Enter real farm details to create a farm; demo defaults have been cleared.";
   }
   async function loadFarm(farmId) {
-    if (!farmId) { state.activeFarmId = ""; clearFarmForm(); return; }
+    if (!farmId) { state.activeFarmId = ""; clearFarmForm(); state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;renderObservations();renderHistory();return; }
     try {
       const farm = await apiRequest("/v1/farms/" + encodeURIComponent(farmId));
       state.activeFarmId = farm.id;
@@ -278,9 +279,64 @@
         if (input && value != null && typeof value !== "object") input.value = value;
       });
       $("#farmFeedback").textContent = isFa() ? "پروفایل مزرعه از حساب شما بارگذاری شد." : "Farm profile loaded from your account.";
+      await loadFarmData(farm.id);
     } catch(error) {
       $("#farmFeedback").textContent = (isFa() ? "بارگذاری ناموفق: " : "Could not load farm: ") + error.message;
     }
+  }
+  async function loadFarmData(farmId) {
+    if(!state.connected || !farmId){renderHistory();return;}
+    const feedback=$("#historyFeedback");
+    feedback.textContent=isFa()?"در حال دریافت سوابق مزرعه…":"Loading farm records…";
+    try{
+      const base="/v1/farms/"+encodeURIComponent(farmId);
+      const [events,observations,plans,summary]=await Promise.all([
+        apiRequest(base+"/irrigation-events"),
+        apiRequest(base+"/soil-observations"),
+        apiRequest(base+"/irrigation-plans"),
+        apiRequest(base+"/history-summary")
+      ]);
+      if(state.activeFarmId!==farmId)return;
+      state.irrigationEvents=events.items||[];
+      state.observations=observations.items||[];
+      state.irrigationPlans=plans.items||[];
+      state.historySummary=summary;
+      renderObservations();renderHistory();
+      feedback.textContent="";
+    }catch(error){feedback.textContent=(isFa()?"دریافت سوابق ناموفق: ":"Could not load farm history: ")+error.message;}
+  }
+  function formatRecordDate(value){
+    if(!value)return "—";
+    const date=new Date(value);
+    if(Number.isNaN(date.getTime()))return String(value);
+    return new Intl.DateTimeFormat(isFa()?"fa-IR":"en-GB",{dateStyle:"medium"}).format(date);
+  }
+  function renderHistory(){
+    const summary=state.historySummary||{};
+    const fmt=n=>Number(n||0).toLocaleString(isFa()?"fa-IR":"en-US",{maximumFractionDigits:1});
+    $("#irrigationCountValue").textContent=fmt(summary.irrigation_event_count);
+    $("#soilCountValue").textContent=fmt(summary.soil_observation_count);
+    $("#planCountValue").textContent=fmt(summary.irrigation_plan_count);
+    $("#waterRecordedValue").textContent=fmt((Number(summary.recorded_irrigation_volume_liters)||0)/1000);
+    const live=Boolean(state.connected&&state.activeFarmId);
+    $("#historySourceBadge").textContent=live?(isFa()?"داده واقعی حساب":"ACCOUNT DATA"):(isFa()?"مزرعه انتخاب نشده":"NO FARM SELECTED");
+    $("#historySourceLabel").textContent=live?(isFa()?"دریافت‌شده از API":"LOADED FROM API"):(isFa()?"در انتظار انتخاب مزرعه":"AWAITING FARM");
+    const items=[
+      ...state.irrigationEvents.map(x=>({kind:"irrigation",date:x.occurred_at,title:isFa()?"رخداد آبیاری":"Irrigation event",description:[x.method,x.net_depth_mm!=null?x.net_depth_mm+" mm net":null,x.volume_liters!=null?fmt(x.volume_liters)+" L":null,x.duration_minutes!=null?fmt(x.duration_minutes)+" min":null].filter(Boolean).join(" · ")||x.notes||"—",status:isFa()?"ثبت شده":"RECORDED"})),
+      ...state.observations.map(x=>({kind:"soil",date:x.observed_at,title:isFa()?"مشاهده خاک":"Soil observation",description:[x.theta_vwc!=null?"VWC "+x.theta_vwc:null,x.depletion_mm!=null?x.depletion_mm+" mm depletion":null,x.ec_ds_m!=null?"EC "+x.ec_ds_m+" dS/m ("+(x.ec_basis||"?")+")":null,x.measurement_depth_cm!=null?x.measurement_depth_cm+" cm":null].filter(Boolean).join(" · ")||x.notes||"—",status:isFa()?"ثبت شده":"RECORDED"})),
+      ...state.irrigationPlans.map(x=>({kind:"plan",date:x.created_at||x.start_date,title:isFa()?"برنامه آبیاری":"Irrigation plan",description:(x.start_date||"")+" → "+(x.end_date||"")+" · "+(x.status||"proposed"),status:x.status||"proposed"}))
+    ].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)).slice(0,30);
+    const timeline=$("#historyTimeline");
+    if(!live||!items.length){
+      timeline.className="timeline empty-state";
+      timeline.textContent=!live?(isFa()?"برای مشاهده سوابق، وارد حساب شوید و یک مزرعه انتخاب کنید.":"Sign in and select a farm to view its records."):(isFa()?"هنوز سابقه‌ای برای این مزرعه ثبت نشده است.":"No records have been saved for this farm yet.");
+      return;
+    }
+    timeline.className="timeline";
+    timeline.innerHTML=items.map(x=>{
+      const mark=x.kind==="irrigation"?"mark-green":x.kind==="soil"?"mark-blue":"mark-amber";
+      return '<div class="timeline-item"><span class="timeline-mark '+mark+'"></span><div><strong>'+escapeHtml(x.title)+'</strong><p>'+escapeHtml(x.description)+'</p><small>'+escapeHtml(formatRecordDate(x.date))+'</small></div><span class="timeline-tag">'+escapeHtml(x.status)+'</span></div>';
+    }).join("");
   }
   function profilePayload(form) {
     const data = Object.fromEntries(new FormData(form).entries()), profile = {};
@@ -340,6 +396,7 @@
       if(state.connected){
         if(!state.activeFarmId)throw new Error(isFa()?"ابتدا یک مزرعه در حساب متصل ایجاد کنید.":"Create a farm in the connected account first.");
         await apiRequest("/v1/farms/"+encodeURIComponent(state.activeFarmId)+"/soil-observations",{method:"POST",body:JSON.stringify(payload)});
+        await loadFarmData(state.activeFarmId);
         $("#observationFeedback").textContent=isFa()?"مشاهده در حساب شما ذخیره شد.":"Observation saved to your account.";
       }else{
         state.observations.unshift({...payload,created_at:new Date().toISOString(),demo:true});
@@ -388,12 +445,26 @@
         const payload={start_date:d.start,initial_depletion_mm:v.depletion,taw_mm:v.taw,depletion_fraction_p:v.p,farm_area_m2:v.area,application_efficiency:v.efficiency,effective_rainfall_fraction:v.rainFraction,safety_margin_mm:v.margin,days:[{day:d.start,etc_mm:v.etc,rainfall_mm:v.rain,source:"user_supplied"}],assumptions:{data_mode:"user_supplied",ui_preview:true}};
         const saved=await apiRequest("/v1/farms/"+encodeURIComponent(state.activeFarmId)+"/irrigation-plans",{method:"POST",body:JSON.stringify(payload)});
         renderPlanResult(saved.results.days[0],"api");
+        await loadFarmData(state.activeFarmId);
         $("#planFeedback").textContent=isFa()?"برنامه در حساب شما ذخیره شد.":"Plan saved to your account.";
       }else{
         renderPlanResult(demo,"demo");
         $("#planFeedback").textContent=isFa()?"محاسبه محلی نمونه انجام شد؛ چیزی به سرور ارسال نشده است.":"Local demo calculation complete; nothing was sent to a server.";
       }
     }catch(error){$("#planFeedback").textContent=(isFa()?"محاسبه/ذخیره ناموفق: ":"Calculation/save failed: ")+error.message;}
+  }
+  async function saveIrrigationEvent(event){
+    event.preventDefault();
+    const form=event.currentTarget,feedback=$("#irrigationEventFeedback");
+    if(!state.connected||!state.activeFarmId){feedback.textContent=isFa()?"ابتدا وارد حساب شوید و یک مزرعه انتخاب کنید.":"Sign in and select a farm first.";return;}
+    const raw=Object.fromEntries(new FormData(form).entries()),payload={};
+    for(const [key,value] of Object.entries(raw)){if(value==="")continue;payload[key]=["net_depth_mm","gross_depth_mm","volume_liters","duration_minutes"].includes(key)?Number(value):value;}
+    feedback.textContent=isFa()?"در حال ذخیره رخداد…":"Saving irrigation event…";
+    try{
+      await apiRequest("/v1/farms/"+encodeURIComponent(state.activeFarmId)+"/irrigation-events",{method:"POST",body:JSON.stringify(payload)});
+      await loadFarmData(state.activeFarmId);form.reset();form.elements.occurred_at.value=new Date().toISOString().slice(0,10);
+      feedback.textContent=isFa()?"رخداد آبیاری در سوابق مزرعه ذخیره شد.":"Irrigation event saved to farm history.";
+    }catch(error){feedback.textContent=(isFa()?"ذخیره ناموفق: ":"Save failed: ")+error.message;}
   }
   const answers={
     etc:{
@@ -458,6 +529,7 @@
   $("#farmForm").addEventListener("submit",saveFarm);
   $("#farmSelector").addEventListener("change",event => loadFarm(event.target.value));
   $("#observationForm").addEventListener("submit",saveObservation);
+  $("#irrigationEventForm").addEventListener("submit",saveIrrigationEvent);
   $("#planForm").addEventListener("submit",calculatePlan);
   $("#focusObservation").addEventListener("click",()=>$("#observationForm").elements.observed_at.focus());
   $("#chatForm").addEventListener("submit",event=>{event.preventDefault();sendChat($("#chatInput").value);});
