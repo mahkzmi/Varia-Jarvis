@@ -99,6 +99,10 @@ CREATE INDEX IF NOT EXISTS idx_audit_owner_time ON audit_events(owner_id, occurr
 """
 
 class _ClosingConnection(sqlite3.Connection):
+    def execute(self, sql, parameters=()):
+        # PostgreSQL JSONB casts are ignored by SQLite in the shared repository SQL.
+        return super().execute(sql.replace("?::jsonb", "?"), parameters)
+
     def __exit__(self, exc_type, exc, tb):
         try:
             return super().__exit__(exc_type, exc, tb)
