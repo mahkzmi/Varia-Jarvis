@@ -128,6 +128,9 @@ def create_app(
         repo = FarmRepository(Database(path))
     if owner_resolver is None:
         owner_resolver = owner_resolver_from_env()
+    if weather_assessor is None and os.getenv("VARIAJARVIS_ENABLE_WEATHER_ASSESSMENT", "").lower() in {"1", "true", "yes"}:
+        from ..weather import assess_farm_day
+        weather_assessor = assess_farm_day
     app = FastAPI(title="VariaJarvis API", version="0.9.0", description="Agricultural irrigation decision support API")
     origins = cors_origins if cors_origins is not None else [
         item.strip() for item in os.getenv("VARIAJARVIS_CORS_ORIGINS", "").split(",") if item.strip()
