@@ -16,6 +16,7 @@ def test_auth_required_and_health(tmp_path):
     root = c.get("/")
     assert root.status_code == 200
     assert root.json()["service"] == "VariaJarvis API"
+    assert c.head("/").status_code == 200
     health = c.get("/health")
     assert health.status_code == 200
     assert health.json()["auth_configured"] is True
