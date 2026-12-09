@@ -284,3 +284,15 @@ h3{font-size:14px;margin:0 0 8px}
 @media(max-width:600px){.farm-selector{max-width:115px;min-width:90px;font-size:8px}.result-metrics strong{font-size:14px}}
 
 @media(min-width:901px){.farm-selector{max-width:210px}}
+
+
+/* Account-backed overview replaces the illustrative dashboard after sign-in. */
+#overviewDemoMetrics[hidden],
+#overviewDemoDashboard[hidden],
+#overviewDemoBottom[hidden],
+#overviewLivePanel[hidden] { display: none !important; }
+.live-overview-panel { display: grid; gap: 20px; }
+.live-overview-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.live-overview-details > div { display: grid; gap: 8px; padding: 18px; border: 1px solid var(--line, #e5e7eb); border-radius: 14px; background: var(--surface-soft, #f8faf8); }
+.live-overview-details strong { font-size: 1.05rem; }
+@media (max-width: 700px) { .live-overview-details { grid-template-columns: 1fr; } }
