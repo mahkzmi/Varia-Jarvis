@@ -79,8 +79,8 @@ class FarmRepository:
             rows = conn.execute(sql, (owner_id,)).fetchall()
         return [self._farm_dict(r) for r in rows]
 
-    def update_farm_profile(self, owner_id: str, farm_id: str, profile: dict, **fields) -> dict:
-        if not isinstance(profile, dict):
+    def update_farm_profile(self, owner_id: str, farm_id: str, profile: dict | None = None, **fields) -> dict:
+        if profile is not None and not isinstance(profile, dict):
             raise StorageValidationError('profile must be an object')
         allowed = {'name','location_name','latitude','longitude','crop','cultivar'}
         unknown = set(fields) - allowed
@@ -92,10 +92,22 @@ class FarmRepository:
             fields['latitude'] = _optional_number(fields['latitude'], 'latitude', -90, 90)
         if 'longitude' in fields:
             fields['longitude'] = _optional_number(fields['longitude'], 'longitude', -180, 180)
-        assignments = ['profile_json=?', 'updated_at=?'] + [f'{key}=?' for key in fields]
-        values = [_json(profile), _now(), *fields.values(), owner_id, farm_id]
         with self.db.connect() as conn:
-            cur = conn.execute(f"UPDATE farms SET {','.join(assignments)} WHERE owner_id=? AND id=? AND archived_at IS NULL", values)
+            row = conn.execute(
+                'SELECT profile_json FROM farms WHERE owner_id=? AND id=? AND archived_at IS NULL',
+                (owner_id, farm_id),
+            ).fetchone()
+            if row is None:
+                raise StorageNotFoundError('Farm not found')
+            merged_profile = json.loads(row['profile_json'])
+            if profile is not None:
+                merged_profile.update(profile)
+            assignments = ['profile_json=?', 'updated_at=?'] + [f'{key}=?' for key in fields]
+            values = [_json(merged_profile), _now(), *fields.values(), owner_id, farm_id]
+            cur = conn.execute(
+                f"UPDATE farms SET {','.join(assignments)} WHERE owner_id=? AND id=? AND archived_at IS NULL",
+                values,
+            )
             if cur.rowcount != 1:
                 raise StorageNotFoundError('Farm not found')
             self._audit(conn, owner_id, farm_id, 'farm.profile_updated', farm_id, {'fields': sorted(fields)})

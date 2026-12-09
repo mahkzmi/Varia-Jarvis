@@ -34,7 +34,7 @@ class FarmUpdate(BaseModel):
     longitude: float | None = Field(default=None, ge=-180, le=180)
     crop: str | None = Field(default=None, max_length=100)
     cultivar: str | None = Field(default=None, max_length=100)
-    profile: dict[str, Any] = Field(default_factory=dict)
+    profile: dict[str, Any] | None = None
 
 
 class IrrigationEventIn(BaseModel):
@@ -165,7 +165,7 @@ def create_app(
     @app.patch("/v1/farms/{farm_id}", tags=["farms"])
     def update_farm(farm_id: str, body: FarmUpdate, owner: str = Depends(current_owner)):
         data = body.model_dump(exclude_unset=True)
-        profile = data.pop("profile", {})
+        profile = data.pop("profile", None)
         try:
             return repo.update_farm_profile(owner, farm_id, profile, **data)
         except (StorageNotFoundError, StorageValidationError) as exc:
