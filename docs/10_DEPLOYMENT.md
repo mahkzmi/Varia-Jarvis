@@ -42,7 +42,7 @@ Tables:
 - `irrigation_plans`
 - `audit_events`
 
-All five tables have RLS enabled and owner-scoped policies based on `auth.uid() = owner_id`. Each policy applies the same ownership predicate in both `USING` and `WITH CHECK`. Foreign keys enforce ownership-consistent farm relationships. The schema preserves typed `ec_basis` values. Direct table privileges for `anon` are revoked; authenticated users have only row-governed DML on the four user-data tables, while `audit_events` is server-only and `TRUNCATE` is not granted. Current Supabase security and health advisors report no lints.
+All five tables have RLS enabled and owner-scoped policies based on `auth.uid() = owner_id`. Each policy applies the same ownership predicate in both `USING` and `WITH CHECK`. Foreign keys enforce ownership-consistent farm relationships. The schema preserves typed `ec_basis` values. Direct table privileges are revoked from both `anon` and `authenticated` on all five tables; end-user data access goes through the authenticated FastAPI API only. RLS owner policies remain enabled as defence in depth, and the backend database role is the only application data-access path. Current Supabase security and health advisors report no lints.
 
 The browser uses only the Supabase publishable key. Never expose a Supabase secret/service-role key to the browser or store credentials in Git.
 
