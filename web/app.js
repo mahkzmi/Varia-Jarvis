@@ -193,8 +193,10 @@
     });
     if (response.status === 401 && retry) {
       if (await refreshAuthSession()) return apiRequest(path,options,false);
+      state.activeFarmId="";state.activeFarm=null;state.farms=[];state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;
+      store.removeItem("vj_farm_id");
       setConnectionState(false);
-      renderFarmSelector();
+      renderFarmSelector();renderObservations();renderHistory();clearFarmForm();
     }
     const body = response.status === 204 ? null : await response.json().catch(()=>null);
     if (!response.ok) {
@@ -207,11 +209,11 @@
     const result = await apiRequest("/v1/farms");
     state.farms = Array.isArray(result?.items) ? result.items : [];
     state.activeFarmId = "";state.activeFarm=null;
+    state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;
     store.removeItem("vj_farm_id");
     setConnectionState(true);
     renderFarmSelector();
-    clearFarmForm();
-    state.observations=[];
+    clearFarmForm();clearPlanInputs();
     renderObservations();
     renderHistory();
     return state.farms.length;
