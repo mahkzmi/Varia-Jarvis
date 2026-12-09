@@ -2,18 +2,18 @@
 
 **A transparent irrigation decision-support copilot for arid and semi-arid agriculture.**
 
-VariaJarvis helps growers organize farm data, understand crop water demand, assess root-zone depletion and review irrigation scenarios. Its agronomic arithmetic is deterministic and inspectable; the conversational layer does not invent missing measurements or replace field judgement.
+VariaJarvis helps growers organize farm data, understand crop water demand, assess root-zone depletion and review irrigation scenarios. Agronomic arithmetic is deterministic and inspectable; the conversational layer does not invent missing measurements or replace field judgement.
 
 The initial scientific reference scenario is a mature, fruit-bearing Mazafati date-palm farm in Bam, Kerman, Iran, using drip irrigation under hot-arid conditions. This is a validation starting point, not a crop or geographic limit for the eventual product.
 
-## Current repository
+## Repository map
 
-- `src/jarvis/` — Python agronomy engines, weather adapter, agent and FastAPI API.
-- `tests/` — regression tests for the calculation engines, weather workflow, persistence and API.
+- `src/jarvis/` — Python agronomy engines, NASA POWER weather adapter, Supabase-compatible JWT resolver, agent and FastAPI API.
+- `tests/` — calculation, weather, persistence, API, auth/security and web-contract tests.
 - `web/` — responsive Persian RTL / English LTR product preview.
-- `docs/` — API contract and product-readiness notes.
+- `docs/` — API contract and product/launch-readiness notes.
 
-## Run the test suite
+## Run tests
 
 Python 3.12+ is recommended.
 
@@ -34,20 +34,30 @@ PYTHONPATH=src python -m uvicorn jarvis.main:app --reload
 - API documentation: `http://127.0.0.1:8000/docs`
 - Health check: `http://127.0.0.1:8000/health`
 
-The default application intentionally has no permissive authentication resolver. Protected `/v1/*` routes return 401 until a real identity-provider token validator is injected into `create_app(owner_resolver=...)`. Do not add a fixed production token or accept an owner ID from the request body.
+### Authentication and CORS configuration
+
+The API fails closed when no owner resolver is configured. A Supabase-compatible resolver is included:
+
+- Set `SUPABASE_URL` to the project URL.
+- For modern asymmetric signing, the resolver reads the project's JWKS endpoint automatically.
+- For legacy HS256 projects only, set `SUPABASE_JWT_SECRET` as a secret environment variable.
+- Set `VARIAJARVIS_CORS_ORIGINS` to a comma-separated allowlist of exact frontend origins.
+
+The resolver validates signature, issuer, audience, expiry and required claims, and scopes records to the JWT `sub`. Never accept an owner ID from request payloads or commit secrets.
 
 ## Web preview
 
-Open `web/index.html` through a static file server. The preview is bilingual, responsive and supports:
+Open `web/index.html` through a static file server. The preview includes:
 - Farm profile entry and validation.
 - A deterministic one-day irrigation scenario calculator.
 - Soil observation entry.
 - An educational rule-based agronomy helper.
-- A session-only demo mode and an optional bearer-token API connection.
+- Persian RTL / English LTR, responsive navigation and explicit data provenance.
+- Session-only demo mode and optional bearer-token API connection.
 
-**Demo data is synthetic.** The preview clearly labels it as such. Demo entries stay in browser session storage; they are not sent to the backend. When an API is connected, farm selection is explicit so sample values are not silently written over a real farm.
+**Demo data is synthetic.** Demo entries stay in browser session storage; they are not sent to the backend. When an API is connected, farm selection is explicit so sample values are not silently written over a real farm.
 
-See [web/README.md](web/README.md) for the preview boundary and [docs/09_PRODUCT_READINESS.md](docs/09_PRODUCT_READINESS.md) for the launch-readiness assessment.
+See [web/README.md](web/README.md), [docs/09_PRODUCT_READINESS.md](docs/09_PRODUCT_READINESS.md) and [docs/10_DEPLOYMENT.md](docs/10_DEPLOYMENT.md).
 
 ## Scientific and product boundaries
 
@@ -56,9 +66,9 @@ See [web/README.md](web/README.md) for the preview boundary and [docs/09_PRODUCT
 - The irrigation planner uses a uniform root-zone bucket. It does not represent the three-dimensional drip wetting pattern, layered soil, runoff, capillary rise or dynamic crop stress.
 - Forecast ETc and rainfall must be supplied with provenance; the planner does not invent forecasts.
 - The API does not control pumps, valves or irrigation hardware.
-- The current persistence layer is SQLite. It is suitable for local development and tests, not a multi-instance production deployment without a durable database migration.
+- The current persistence layer is SQLite. It is suitable for local development and tests, not a multi-instance production deployment.
 - Chat session history is not durable yet.
 
 ## Production status
 
-This repository is an engineering MVP and interactive preview, **not yet a market-ready production service**. Production authentication, durable managed storage, deployment configuration, CORS allowlisting, operational monitoring, backup/restore, scientific calibration and a real farm pilot remain release gates. Do not use the sample scenario to operate irrigation equipment.
+This repository is an engineering MVP and interactive preview, **not yet a market-ready production service**. A Supabase-compatible auth resolver and CORS/security middleware exist, but no production Supabase project is configured. Durable managed storage, deployment of the API, local agronomic calibration, browser E2E testing and a real farm pilot remain release gates. Do not use sample outputs to operate irrigation equipment.

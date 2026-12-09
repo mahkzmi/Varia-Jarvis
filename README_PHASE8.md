@@ -1,6 +1,6 @@
 # VariaJarvis — Phase 08 API & Integration Layer
 
-This repository contains the integrated Phase 03–08 backend and the first bilingual web preview. For the product overview and local setup, see [README.md](README.md).
+This repository contains the integrated Phase 03–08 backend and the first bilingual web preview. For product overview and local setup, see [README.md](README.md).
 
 ## API factory
 
@@ -10,12 +10,12 @@ from jarvis.weather.workflow import assess_farm_day
 
 app = create_app(
     database_path="data/variajarvis.sqlite3",
-    owner_resolver=your_real_identity_provider_token_validator,
+    owner_resolver=your_identity_provider_token_validator,
     weather_assessor=assess_farm_day,
 )
 ```
 
-The token resolver must validate the access token with the actual identity provider and return a stable account ID. Protected endpoints fail closed if no resolver is configured.
+If `owner_resolver` is omitted, the API loads the Supabase-compatible resolver when `SUPABASE_URL` is configured. Modern asymmetric JWT keys are read from JWKS; legacy HS256 projects may use `SUPABASE_JWT_SECRET`. Configure exact frontend origins through `VARIAJARVIS_CORS_ORIGINS`.
 
 ## API capabilities
 
@@ -24,17 +24,17 @@ The token resolver must validate the access token with the actual identity provi
 - Deterministic irrigation-plan creation and lifecycle status.
 - Rule-based agent responses and validated farm-profile updates.
 - Optional NASA POWER → FAO-56 ET₀ → ETc daily assessment.
-- Generated OpenAPI documentation at `/docs`.
+- Security headers, allowlisted CORS and generated OpenAPI docs at `/docs`.
 
 ## Validation
 
-The latest GitHub Actions run for `feat/market-ready-mvp` completed successfully:
-- **70 Python tests passed**.
+The latest successful GitHub Actions run before the newest web accessibility follow-up:
+- **74 Python tests passed**.
 - Frontend JavaScript syntax check passed.
-- One dependency deprecation warning remains in the Starlette/httpx test-client stack; it does not fail the suite.
+- One Starlette/httpx test-client deprecation warning remains.
 
-Tests use temporary SQLite databases and mocked identity resolution. Live NASA POWER access, a production identity provider, managed database deployment and a real field pilot are not certified by this test run.
+The suite uses temporary SQLite databases and mocked identity resolution. It does not certify a production Supabase project, managed database deployment, browser E2E, live weather quality or a real field pilot.
 
 ## Production boundary
 
-The current SQLite adapter, missing production identity-provider configuration, non-durable chat sessions and unvalidated local crop coefficients prevent production launch. See [docs/09_PRODUCT_READINESS.md](docs/09_PRODUCT_READINESS.md).
+The current SQLite adapter, unconfigured production auth project, non-durable chat sessions and unvalidated local crop coefficients prevent production launch. See [docs/09_PRODUCT_READINESS.md](docs/09_PRODUCT_READINESS.md).
