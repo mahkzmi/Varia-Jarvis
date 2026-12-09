@@ -57,7 +57,7 @@ Open `web/index.html` through a static file server. The preview includes:
 
 **Demo data is synthetic.** Demo entries stay in browser session storage; they are not sent to the backend. When an API is connected, farm selection is explicit so sample values are not silently written over a real farm.
 
-See [web/README.md](web/README.md), [docs/09_PRODUCT_READINESS.md](docs/09_PRODUCT_READINESS.md) and [docs/10_DEPLOYMENT.md](docs/10_DEPLOYMENT.md).
+See [web/README.md](web/README.md), [docs/09_PRODUCT_READINESS.md](docs/09_PRODUCT_READINESS.md), [docs/10_DEPLOYMENT.md](docs/10_DEPLOYMENT.md) and [docs/11_BAM_VALIDATION_PROTOCOL.md](docs/11_BAM_VALIDATION_PROTOCOL.md).
 
 ## Scientific and product boundaries
 
