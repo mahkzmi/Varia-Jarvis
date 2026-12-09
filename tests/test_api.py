@@ -69,3 +69,66 @@ def test_chat_profile_update_persists_to_farm(tmp_path):
     saved = c.get(f"/v1/farms/{farm['id']}", headers=auth()).json()
     assert saved["profile"]["theta_fc"] == 0.30
     assert saved["cultivar"] == "Mazafati"
+
+
+def test_daily_assessment_uses_authenticated_farm_profile(tmp_path):
+    def assessor(profile, day, **kwargs):
+        return {"date": day.isoformat(), "latitude": profile.latitude,
+                "longitude": profile.longitude, "depletion_mm": kwargs.get("depletion_mm")}
+
+    app = create_app(
+        database_path=str(tmp_path / "weather.sqlite3"),
+        owner_resolver=lambda token: "alice" if token == "token-a" else None,
+        weather_assessor=assessor,
+    )
+    c = TestClient(app)
+    farm = c.post("/v1/farms", headers=auth(), json={
+        "name": "Bam Mazafati", "latitude": 29.1, "longitude": 58.3,
+        "profile": {"kc": 0.9, "kc_source": "farm record", "elevation_m": 1060},
+    }).json()
+    response = c.post(
+        f"/v1/farms/{farm['id']}/daily-assessment",
+        headers=auth(),
+        json={"day": "2026-12-07", "depletion_mm": 42},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json() == {
+        "date": "2026-12-07", "latitude": 29.1,
+        "longitude": 58.3, "depletion_mm": 42,
+    }
+    assert c.post(
+        f"/v1/farms/{farm['id']}/daily-assessment",
+        headers=auth("token-b"),
+        json={"day": "2026-12-07"},
+    ).status_code == 401
+
+
+def test_daily_assessment_returns_gateway_error_when_weather_provider_fails(tmp_path):
+    from jarvis.weather.nasa_power import WeatherProviderError
+
+    def assessor(*args, **kwargs):
+        raise WeatherProviderError("upstream unavailable")
+
+    app = create_app(
+        database_path=str(tmp_path / "weather-error.sqlite3"),
+        owner_resolver=lambda token: "alice" if token == "token-a" else None,
+        weather_assessor=assessor,
+    )
+    c = TestClient(app)
+    farm = c.post("/v1/farms", headers=auth(), json={
+        "name": "Bam orchard", "latitude": 29.1, "longitude": 58.3,
+    }).json()
+    response = c.post(
+        f"/v1/farms/{farm['id']}/daily-assessment",
+        headers=auth(),
+        json={"day": "2026-12-07"},
+    )
+    assert response.status_code == 502
+    assert "Weather provider unavailable" in response.text
+
+
+def test_production_entrypoint_wires_weather_assessor():
+    from jarvis.main import app as production_app
+    from jarvis.weather import assess_farm_day
+
+    assert production_app.state.weather_assessor is assess_farm_day
