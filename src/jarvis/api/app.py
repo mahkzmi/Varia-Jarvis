@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from ..persistence import Database, FarmRepository, StorageNotFoundError, StorageValidationError
+from ..persistence import Database, PostgresDatabase, FarmRepository, StorageNotFoundError, StorageValidationError
 from ..agent.engine import VariaJarvisAgent
 from ..agent.models import AgentRequest, FarmProfile
 from ..agent.profile_store import InMemoryFarmProfileStore
@@ -116,8 +116,12 @@ def create_app(
     cors_origins: list[str] | None = None,
 ) -> FastAPI:
     """Create the API. Production MUST inject an owner_resolver that validates bearer tokens."""
-    path = database_path or os.getenv("VARIAJARVIS_DB_PATH", "data/variajarvis.sqlite3")
-    repo = FarmRepository(Database(path))
+    database_url = os.getenv("DATABASE_URL", "").strip()
+    if database_url:
+        repo = FarmRepository(PostgresDatabase(database_url))
+    else:
+        path = database_path or os.getenv("VARIAJARVIS_DB_PATH", "data/variajarvis.sqlite3")
+        repo = FarmRepository(Database(path))
     if owner_resolver is None:
         owner_resolver = owner_resolver_from_env()
     app = FastAPI(title="VariaJarvis API", version="0.9.0", description="Agricultural irrigation decision support API")
