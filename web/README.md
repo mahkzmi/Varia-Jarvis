@@ -1,22 +1,27 @@
-# VariaJarvis web preview
+# VariaJarvis web application preview
 
-A responsive, bilingual (Persian RTL / English LTR) product UI preview for the VariaJarvis irrigation decision-support application.
+A responsive, bilingual (Persian RTL / English LTR) web interface for the VariaJarvis irrigation decision-support application.
 
 ## Important scope notice
 
-- The default screen is a **demo experience**. Its farm, weather, soil, history and irrigation values are illustrative synthetic data.
-- The demo does not issue operational irrigation recommendations or control equipment.
-- Observation and profile form entries are held in browser session storage only in demo mode.
-- Live API connection requires a deployed API, an allowlisted CORS origin, and a valid short-lived bearer token issued by a configured identity provider.
-- The API currently requires a real owner resolver; this preview does not create user accounts or replace identity-provider authentication.
+- The overview dashboard still contains clearly labelled synthetic reference values.
+- Synthetic data does not represent farm measurements and must not be used as an operational irrigation recommendation.
+- New profile and observation records are saved to the backend only after successful authentication and explicit user submission.
+- The web application uses Supabase Auth email/password sign-up and sign-in; users do not paste access tokens manually.
+- Access and refresh tokens are held in browser session storage. The app attempts refresh after an API 401 response and supports sign-out.
+- The active Vercel preview origin must be present in Supabase Auth Redirect URLs and the backend CORS allowlist.
 
 ## Preview locally
 
-Open `index.html` in a browser, or serve this directory with any static file server.
+Open `index.html` in a browser, or serve this directory with any static file server. For local API development, configure a local SQLite database and a Supabase project URL.
 
-## API connection
+## Authentication and API connection
 
-Use the settings control to provide the API base URL and a short-lived access token. The app attempts to load the authenticated user's farms from `GET /v1/farms`. It never falls back to demo data silently after an API authentication or network error.
+The browser uses the Supabase publishable key only. It signs users in through Supabase Auth, then sends the returned access token to the FastAPI backend. The backend verifies the token and scopes records to the authenticated user UUID.
+
+The default API base is the hosted VariaJarvis API. The application loads the signed-in user's farms from `GET /v1/farms` after authentication. It does not accept a client-supplied owner ID as an authorization input.
+
+Live sign-up, email confirmation, sign-in, refresh, sign-out and authenticated PostgreSQL CRUD still require end-to-end verification before a public launch.
 
 ## UX and accessibility
 
