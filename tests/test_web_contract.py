@@ -97,3 +97,12 @@ def test_live_web_contract_uses_supabase_auth_and_farm_history_api():
     assert "/history-summary" in script
     assert "/daily-assessment" in script
     assert "sessionStorage" in script
+
+def test_sidebar_and_main_column_share_logical_rtl_alignment():
+    css = (WEB / "styles.css").read_text(encoding="utf-8")
+    # The sidebar belongs at inline-start: right in RTL and left in LTR.
+    # A physical/logical override here previously put it on the left in RTL
+    # while the main column kept its right-side offset, shrinking the content.
+    assert ".sidebar{inset-inline-start:0" in css
+    assert "[dir=rtl] .sidebar{inset-inline-start:auto;inset-inline-end:0}" not in css
+    assert ".main-column{margin-inline-start:var(--sidebar)" in css
