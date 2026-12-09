@@ -330,8 +330,8 @@
       $("#overviewDecisionNote").textContent=t("addSoilData");
     }
     if(state.lastAssessment){
-      const assessment=state.lastAssessment,et0=Number(assessment.et0?.et0_mm_day),etc=Number(assessment.etc?.etc_mm_day);
-      $("#overviewWeather").textContent="ET₀ "+fmt(et0)+" · ETc "+fmt(etc)+" mm/day";
+      const assessment=state.lastAssessment,et0=Number(assessment.et0?.et0_mm_day),etc=assessment.etc?.etc_mm_day;
+      $("#overviewWeather").textContent=Number.isFinite(et0)?(etc==null?"ET₀ "+fmt(et0)+" mm/day":"ET₀ "+fmt(et0)+" · ETc "+fmt(Number(etc))+" mm/day"):"—";
       $("#overviewWeatherNote").textContent=assessment.date+" · "+(assessment.weather?.source||"NASA POWER")+" · "+(isFa()?"داده تاریخی، نه پیش‌بینی":"Historical data, not a forecast");
     }else{
       $("#overviewWeather").textContent="—";$("#overviewWeatherNote").textContent=t("noWeatherAssessment");
@@ -581,6 +581,8 @@
       $("#weatherResultDate").textContent=result.date;
       $("#weatherWarnings").textContent=t("weatherCaveat")+" "+(result.warnings||[]).join(" ");
       $("#weatherProvenance").textContent=t("weatherRetrieved")+": "+(w.retrieved_at||"—")+" · "+(result.provenance?.latitude??"—")+", "+(result.provenance?.longitude??"—");
+      state.lastAssessment={date:result.date,weather:w,et0:e};
+      renderOverview();
       $("#dailyWeatherResult").hidden=true;$("#weatherDataPanel").hidden=false;
       feedback.textContent=t("weatherSuccess");
     }catch(error){feedback.textContent=t("weatherError")+error.message;}
