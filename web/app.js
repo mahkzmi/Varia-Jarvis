@@ -62,7 +62,7 @@
     eventIrrigation:"ثبت رخداد آبیاری",eventIrrigationText:"آبیاری قطره‌ای · ۱۲ mm خالص · داده ساختگی",eventSoil:"ثبت مشاهده خاک",eventPlan:"ایجاد برنامه آبیاری",eventPlanText:"مدل سطل ناحیه ریشه · وضعیت پیشنهادی",recorded:"ثبت شده",proposed:"پیشنهادی",
     footerDisclaimer:"ابزار پشتیبان تصمیم است؛ نه جایگزین اندازه‌گیری و قضاوت متخصص.",connection:"حساب کاربری",settingsTitle:"ورود به VariaJarvis",settingsIntro:"با ایمیل خود وارد شوید یا یک حساب کاربری بسازید. اتصال به مزرعه شما پس از ورود به‌صورت خودکار برقرار می‌شود.",
     emailLabel:"ایمیل",passwordLabel:"رمز عبور",tokenNote:"رمز عبور مستقیماً به Supabase Auth ارسال می‌شود؛ توکن نشست فقط در حافظه نشست همین مرورگر نگهداری می‌شود.",
-    realDataLabel:"ثبت داده واقعی",recordIrrigationTitle:"ثبت رخداد آبیاری",eventDate:"تاریخ آبیاری",netDepth:"عمق خالص (mm)",grossDepth:"عمق ناخالص (mm)",volumeLiters:"حجم آب (L)",durationMinutes:"مدت آبیاری (دقیقه)",irrigationMethod:"روش آبیاری",selectMethod:"انتخاب کنید",dripMethod:"قطره‌ای",surfaceMethod:"سطحی",sprinklerMethod:"بارانی",otherMethod:"سایر",notes:"یادداشت",saveEvent:"ذخیره رخداد",farmOnlyNote:"اطلاعات فقط برای مزرعه انتخاب‌شده ذخیره می‌شود.",accountData:"داده حساب کاربری",basedOnEvents:"بر اساس رخدادهای ثبت‌شده",selectFarm:"مزرعه را انتخاب کنید",signInSelectFarm:"برای مشاهده سوابق، وارد حساب شوید و یک مزرعه انتخاب کنید.",noFarmHistory:"هنوز سابقه‌ای برای این مزرعه ثبت نشده است.",loadingFarmRecords:"در حال دریافت سوابق مزرعه…",loadHistoryFailed:"دریافت سوابق ناموفق: ",savingEvent:"در حال ذخیره رخداد…",eventSaved:"رخداد آبیاری در سوابق مزرعه ذخیره شد.",saveFailed:"ذخیره ناموفق: ",irrigationEventTitle:"رخداد آبیاری",soilObservationTitle:"مشاهده خاک",irrigationPlanTitle:"برنامه آبیاری",accountDataBadge:"داده واقعی حساب",historyFromApi:"دریافت‌شده از API",awaitingFarm:"در انتظار انتخاب مزرعه",cancel:"انصراف",signIn:"ورود",signUp:"ساخت حساب",signOut:"خروج از حساب"
+    fetchWeather:"دریافت ET₀ و ETc از NASA POWER",fetchingWeather:"در حال دریافت داده‌های NASA POWER…",weatherLoaded:"هواشناسی دریافت شد؛ ET₀ و ETc در برنامه وارد شدند.",weatherNeedsFarm:"ابتدا وارد حساب شوید و مزرعه را انتخاب کنید.",weatherNeedsKc:"برای محاسبه ETc، مقدار Kc و منبع آن را در پروفایل مزرعه تکمیل کنید.",weatherFailed:"دریافت هواشناسی ناموفق: ",weatherSource:"منبع: NASA POWER؛ Kc از پروفایل مزرعه.",realDataLabel:"ثبت داده واقعی",recordIrrigationTitle:"ثبت رخداد آبیاری",eventDate:"تاریخ آبیاری",netDepth:"عمق خالص (mm)",grossDepth:"عمق ناخالص (mm)",volumeLiters:"حجم آب (L)",durationMinutes:"مدت آبیاری (دقیقه)",irrigationMethod:"روش آبیاری",selectMethod:"انتخاب کنید",dripMethod:"قطره‌ای",surfaceMethod:"سطحی",sprinklerMethod:"بارانی",otherMethod:"سایر",notes:"یادداشت",saveEvent:"ذخیره رخداد",farmOnlyNote:"اطلاعات فقط برای مزرعه انتخاب‌شده ذخیره می‌شود.",accountData:"داده حساب کاربری",basedOnEvents:"بر اساس رخدادهای ثبت‌شده",selectFarm:"مزرعه را انتخاب کنید",signInSelectFarm:"برای مشاهده سوابق، وارد حساب شوید و یک مزرعه انتخاب کنید.",noFarmHistory:"هنوز سابقه‌ای برای این مزرعه ثبت نشده است.",loadingFarmRecords:"در حال دریافت سوابق مزرعه…",loadHistoryFailed:"دریافت سوابق ناموفق: ",savingEvent:"در حال ذخیره رخداد…",eventSaved:"رخداد آبیاری در سوابق مزرعه ذخیره شد.",saveFailed:"ذخیره ناموفق: ",irrigationEventTitle:"رخداد آبیاری",soilObservationTitle:"مشاهده خاک",irrigationPlanTitle:"برنامه آبیاری",accountDataBadge:"داده واقعی حساب",historyFromApi:"دریافت‌شده از API",awaitingFarm:"در انتظار انتخاب مزرعه",cancel:"انصراف",signIn:"ورود",signUp:"ساخت حساب",signOut:"خروج از حساب"
   };
   const en = {
     skip:"Skip to main content",brandTag:"Smart irrigation copilot",workspace:"FARM WORKSPACE",
@@ -110,7 +110,7 @@
     eventIrrigation:"Irrigation event recorded",eventIrrigationText:"Drip irrigation · 12 mm net · synthetic data",eventSoil:"Soil observation recorded",eventPlan:"Irrigation plan created",eventPlanText:"Root-zone bucket model · proposed status",recorded:"RECORDED",proposed:"PROPOSED",
     footerDisclaimer:"Decision-support tool; not a substitute for measurement or professional judgement.",connection:"ACCOUNT",settingsTitle:"Sign in to VariaJarvis",settingsIntro:"Sign in with your email or create an account. Your farm API connection is established automatically after sign-in.",
     emailLabel:"Email",passwordLabel:"Password",tokenNote:"Your password is sent directly to Supabase Auth; the session token stays in this browser session only.",
-    realDataLabel:"LIVE RECORD",recordIrrigationTitle:"Record irrigation event",eventDate:"Irrigation date",netDepth:"Net depth (mm)",grossDepth:"Gross depth (mm)",volumeLiters:"Water volume (L)",durationMinutes:"Duration (minutes)",irrigationMethod:"Irrigation method",selectMethod:"Select",dripMethod:"Drip",surfaceMethod:"Surface",sprinklerMethod:"Sprinkler",otherMethod:"Other",notes:"Notes",saveEvent:"Save event",farmOnlyNote:"This record is saved only to the selected farm.",accountData:"Account data",basedOnEvents:"From saved irrigation events",selectFarm:"Select a farm",signInSelectFarm:"Sign in and select a farm to view records.",noFarmHistory:"No records have been saved for this farm yet.",loadingFarmRecords:"Loading farm records…",loadHistoryFailed:"Could not load farm history: ",savingEvent:"Saving irrigation event…",eventSaved:"Irrigation event saved to farm history.",saveFailed:"Save failed: ",irrigationEventTitle:"Irrigation event",soilObservationTitle:"Soil observation",irrigationPlanTitle:"Irrigation plan",accountDataBadge:"ACCOUNT DATA",historyFromApi:"LOADED FROM API",awaitingFarm:"AWAITING FARM",cancel:"Cancel",signIn:"Sign in",signUp:"Create account",signOut:"Sign out"
+    fetchWeather:"Fetch ET₀ and ETc from NASA POWER",fetchingWeather:"Fetching NASA POWER data…",weatherLoaded:"Weather retrieved; ET₀ and ETc were added to the planner.",weatherNeedsFarm:"Sign in and select a farm first.",weatherNeedsKc:"Enter Kc and its source in the farm profile to calculate ETc.",weatherFailed:"Weather request failed: ",weatherSource:"Source: NASA POWER; Kc from farm profile.",realDataLabel:"LIVE RECORD",recordIrrigationTitle:"Record irrigation event",eventDate:"Irrigation date",netDepth:"Net depth (mm)",grossDepth:"Gross depth (mm)",volumeLiters:"Water volume (L)",durationMinutes:"Duration (minutes)",irrigationMethod:"Irrigation method",selectMethod:"Select",dripMethod:"Drip",surfaceMethod:"Surface",sprinklerMethod:"Sprinkler",otherMethod:"Other",notes:"Notes",saveEvent:"Save event",farmOnlyNote:"This record is saved only to the selected farm.",accountData:"Account data",basedOnEvents:"From saved irrigation events",selectFarm:"Select a farm",signInSelectFarm:"Sign in and select a farm to view records.",noFarmHistory:"No records have been saved for this farm yet.",loadingFarmRecords:"Loading farm records…",loadHistoryFailed:"Could not load farm history: ",savingEvent:"Saving irrigation event…",eventSaved:"Irrigation event saved to farm history.",saveFailed:"Save failed: ",irrigationEventTitle:"Irrigation event",soilObservationTitle:"Soil observation",irrigationPlanTitle:"Irrigation plan",accountDataBadge:"ACCOUNT DATA",historyFromApi:"LOADED FROM API",awaitingFarm:"AWAITING FARM",cancel:"Cancel",signIn:"Sign in",signUp:"Create account",signOut:"Sign out"
   };
   const dict = () => state.locale === "fa" ? fa : en;
   const t = key => dict()[key] || key;
@@ -476,6 +476,28 @@
       '<div class="wide"><span>'+(isFa()?"حجم ناخالص معادل":"Equivalent gross volume")+'</span><strong>'+fmt(volume)+' L</strong></div></div>'+
       '<p class="result-caveat">'+(isFa()?"حجم بر مبنای مساحت کل مزرعه است. هندسه خیس‌شدگی قطره‌ای، ظرفیت پمپ، زون‌بندی و محدودیت روزانه سامانه لحاظ نشده‌اند.":"Volume is calculated over the full modelled area. Drip wetting geometry, pump capacity, irrigation zones and daily system limits are not represented.")+'</p>';
   }
+  async function fetchWeatherAssessment(){
+    const feedback=$("#weatherFeedback"),button=$("#fetchWeatherAssessment"),form=$("#planForm");
+    if(!state.connected||!state.activeFarmId){feedback.textContent=t("weatherNeedsFarm");return;}
+    const profile=state.activeFarm?.profile||{};
+    if(profile.kc==null||!String(profile.kc_source||"").trim()){feedback.textContent=t("weatherNeedsKc");return;}
+    const payload={day:form.elements.start.value||localDateISO(),kc:Number(profile.kc),kc_source:String(profile.kc_source).trim()};
+    if(form.elements.depletion.value!=="")payload.depletion_mm=Number(form.elements.depletion.value);
+    if(profile.elevation_m!=null)payload.elevation_m=Number(profile.elevation_m);
+    button.disabled=true;feedback.textContent=t("fetchingWeather");
+    try{
+      const result=await apiRequest("/v1/farms/"+encodeURIComponent(state.activeFarmId)+"/daily-assessment",{method:"POST",body:JSON.stringify(payload)});
+      const etc=Number(result.etc?.etc_mm_day),rain=Number(result.weather?.precipitation_mm_day);
+      if(!Number.isFinite(etc))throw new Error("ETc was missing from the assessment response.");
+      form.elements.etc.value=etc.toFixed(2);
+      if(Number.isFinite(rain))form.elements.rain.value=rain.toFixed(2);
+      const et0=Number(result.et0?.et0_mm_day);
+      const warning=(result.warnings||[]).slice(0,2).join(" ");
+      const fmt=n=>Number(n).toLocaleString(isFa()?"fa-IR":"en-US",{maximumFractionDigits:2});
+      feedback.textContent=t("weatherLoaded")+" ET₀: "+fmt(et0)+" mm/day · ETc: "+fmt(etc)+" mm/day · P: "+fmt(rain)+" mm. "+t("weatherSource")+" "+warning;
+    }catch(error){feedback.textContent=t("weatherFailed")+error.message;}
+    finally{button.disabled=false;}
+  }
   async function calculatePlan(event) {
     event.preventDefault();
     const form=event.currentTarget,d=Object.fromEntries(new FormData(form).entries()),v={};
@@ -584,6 +606,7 @@
   $("#farmSelector").addEventListener("change",event => loadFarm(event.target.value));
   $("#observationForm").addEventListener("submit",saveObservation);
   $("#irrigationEventForm").addEventListener("submit",saveIrrigationEvent);
+  $("#fetchWeatherAssessment").addEventListener("click",fetchWeatherAssessment);
   $("#planForm").addEventListener("submit",calculatePlan);
   $("#focusObservation").addEventListener("click",()=>$("#observationForm").elements.observed_at.focus());
   $("#chatForm").addEventListener("submit",event=>{event.preventDefault();sendChat($("#chatInput").value);});
