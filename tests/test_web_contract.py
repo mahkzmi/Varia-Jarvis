@@ -62,6 +62,7 @@ def test_web_has_accessible_application_landmarks_and_forms():
     required_ids = {
         "main", "sidebar", "menuToggle", "settingsModal", "farmForm",
         "planForm", "observationForm", "chatForm", "farmSelector", "disconnectApi",
+        "signUpButton", "irrigationEventForm", "historyTimeline", "fetchWeatherAssessment",
     }
     assert required_ids <= set(parser.ids)
     html = (WEB / "index.html").read_text(encoding="utf-8")
@@ -79,3 +80,20 @@ def test_demo_mode_discloses_synthetic_data_and_non_operational_status():
     script = (WEB / "app.js").read_text(encoding="utf-8")
     assert "sessionStorage" in script
     assert "localStorage" not in script
+
+
+def test_live_web_contract_uses_supabase_auth_and_farm_history_api():
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    script = (WEB / "app.js").read_text(encoding="utf-8")
+    assert 'name="email"' in html and 'name="password"' in html
+    assert 'id="signUpButton"' in html
+    assert 'id="irrigationEventForm"' in html
+    assert 'id="fetchWeatherAssessment"' in html
+    assert "/auth/v1/token?grant_type=password" in script
+    assert "/auth/v1/token?grant_type=refresh_token" in script
+    assert "/auth/v1/signup?redirect_to=" in script
+    assert "/irrigation-events" in script
+    assert "/soil-observations" in script
+    assert "/history-summary" in script
+    assert "/daily-assessment" in script
+    assert "sessionStorage" in script
