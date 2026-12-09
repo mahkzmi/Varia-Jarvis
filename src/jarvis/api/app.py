@@ -117,6 +117,9 @@ def create_app(
 ) -> FastAPI:
     """Create the API. Production MUST inject an owner_resolver that validates bearer tokens."""
     database_url = os.getenv("DATABASE_URL", "").strip()
+    require_postgres = os.getenv("VARIAJARVIS_REQUIRE_POSTGRES", "").lower() in {"1", "true", "yes"}
+    if require_postgres and not database_url:
+        raise RuntimeError("DATABASE_URL is required when VARIAJARVIS_REQUIRE_POSTGRES is enabled")
     if database_url:
         repo = FarmRepository(PostgresDatabase(database_url))
     else:
