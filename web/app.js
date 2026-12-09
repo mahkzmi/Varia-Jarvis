@@ -484,7 +484,9 @@
       if (state.connected) {
         const path = state.activeFarmId ? "/v1/farms/"+encodeURIComponent(state.activeFarmId) : "/v1/farms";
         const result = await apiRequest(path,{method:state.activeFarmId?"PATCH":"POST",body:JSON.stringify(payload)});
-        state.activeFarmId = result.id;state.activeFarm=result;store.setItem("vj_farm_id",state.activeFarmId);
+        state.activeFarmId = result.id;state.activeFarm=result;state.lastAssessment=null;store.setItem("vj_farm_id",state.activeFarmId);
+        state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;
+        renderObservations();renderHistory();renderOverview();
         const index = state.farms.findIndex(item => item.id === result.id);
         if (index >= 0) state.farms[index] = result; else state.farms.push(result);
         renderFarmSelector();
