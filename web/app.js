@@ -219,7 +219,7 @@
     const result = await apiRequest("/v1/farms");
     state.farms = Array.isArray(result?.items) ? result.items : [];
     state.activeFarmId = "";state.activeFarm=null;
-    state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;
+    state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;state.lastAssessment=null;
     store.removeItem("vj_farm_id");
     setConnectionState(true);
     renderFarmSelector();
@@ -394,6 +394,8 @@
       const farm = await apiRequest("/v1/farms/" + encodeURIComponent(farmId));
       state.activeFarmId = farm.id;
       state.activeFarm = farm;state.lastAssessment=null;
+      state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;
+      renderObservations();renderHistory();renderOverview();
       store.setItem("vj_farm_id", farm.id);
       const values = {...(farm.profile || {}), ...farm};
       Object.entries(values).forEach(([key,value]) => {
