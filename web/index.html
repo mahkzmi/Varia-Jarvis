@@ -88,12 +88,13 @@
             <label class="field" for="flowLph">
               <span data-fa="دبی هر قطره‌چکان" data-en="Measured flow per emitter">دبی هر قطره‌چکان</span>
               <div class="input-wrap"><input id="flowLph" name="flowLph" type="text" min="0.01" max="1000" step="0.01" inputmode="decimal" data-fa-placeholder="مثلاً ۸" data-en-placeholder="e.g. 8" maxlength="12" required><span class="unit" data-fa="لیتر / ساعت" data-en="L / hour">لیتر / ساعت</span></div>
+              <small data-fa="نمونه: اگر در ۱۵ دقیقه ۲ لیتر آب جمع شد، دبی برابر ۸ لیتر بر ساعت است." data-en="Example: if 2 litres are collected in 15 minutes, the measured flow is 8 L/h.">نمونه: اگر در ۱۵ دقیقه ۲ لیتر آب جمع شد، دبی برابر ۸ لیتر بر ساعت است.</small>
             </label>
           </div>
           <div class="field">
             <label for="efficiency" data-fa="راندمان کاربرد آب" data-en="Application efficiency">راندمان کاربرد آب</label>
             <div class="input-wrap"><input id="efficiency" name="efficiency" type="text" min="1" max="100" step="0.1" inputmode="decimal" data-fa-placeholder="مثلاً ۹۰" data-en-placeholder="e.g. 90" maxlength="12" required><span class="unit" data-fa="درصد" data-en="%">درصد</span></div>
-            <small data-fa="اگر مقدار معتبر نداری، آن را اندازه‌گیری یا از متخصص سامانه دریافت کن؛ این ابزار عددی را به‌جای تو فرض نمی‌کند." data-en="If unknown, measure it or ask an irrigation professional. The calculator will not assume a value for you.">اگر مقدار معتبر نداری، آن را اندازه‌گیری یا از متخصص سامانه دریافت کن؛ این ابزار عددی را به‌جای تو فرض نمی‌کند.</small>
+            <small data-fa="راندمان ۹۰٪ یعنی برای رساندن ۹۰ لیتر آب خالص، حدود ۱۰۰ لیتر آب ناخالص لازم است. اگر مقدار معتبر نداری، آن را اندازه‌گیری یا از متخصص سامانه دریافت کن." data-en="At 90% efficiency, 100 L gross delivers 90 L net. If unknown, measure it or ask an irrigation professional.">اگر مقدار معتبر نداری، آن را اندازه‌گیری یا از متخصص سامانه دریافت کن؛ این ابزار عددی را به‌جای تو فرض نمی‌کند.</small>
           </div>
 
           <div class="form-divider"></div>
@@ -119,9 +120,9 @@
             <p data-fa="مشخصات زون را وارد کن تا حجم آب و مدت زمان لازم محاسبه شود." data-en="Enter the zone details to calculate water volume and required runtime.">مشخصات زون را وارد کن تا حجم آب و مدت زمان لازم محاسبه شود.</p>
           </div>
           <div class="result-content" id="resultContent" hidden>
-            <p class="result-label" data-fa="زمان کارکرد پیشنهادی برای زون" data-en="Calculated runtime for this zone">زمان کارکرد پیشنهادی برای زون</p>
+            <p class="result-label" data-fa="زمان محاسبه‌شده برای زون" data-en="Calculated runtime for this zone">زمان کارکرد پیشنهادی برای زون</p>
             <div class="runtime-display" dir="ltr"><strong id="runtimeClock">—</strong><span data-fa="ساعت" data-en="hours">ساعت</span></div>
-            <p class="runtime-exact"><span data-fa="زمان دقیق:" data-en="Exact duration:">زمان دقیق:</span> <b id="runtimeExact">—</b> <span data-fa="دقیقه" data-en="minutes">دقیقه</span></p>
+            <p class="runtime-exact"><span data-fa="مدت محاسبه‌شده:" data-en="Calculated duration:">زمان دقیق:</span> <b id="runtimeExact">—</b> <span data-fa="دقیقه" data-en="minutes">دقیقه</span></p>
             <div class="result-divider"></div>
             <div class="result-metrics">
               <div><span data-fa="آب خالص کل زون" data-en="Total net water">آب خالص کل زون</span><strong id="totalNet">—</strong><small data-fa="لیتر" data-en="L">لیتر</small></div>
