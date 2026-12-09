@@ -17,16 +17,16 @@ The first validation scenario is mature Mazafati date palms in Bam, Kerman, unde
 | Agronomy calculations | ET₀, ETc, TAW, RAW, daily root-zone balance, drip volume/runtime utilities | Deterministic models; input quality controls output quality |
 | Weather | NASA POWER daily point adapter; elevation-corrected pressure path | Historical daily gridded data, not a farm sensor or forecast |
 | Planning | Multi-day bucket-model irrigation scenarios with rainfall/ETc inputs and assumptions | No spatial drip wetting geometry, crop stress model or hardware actuation |
-| Farm records | Owner-scoped farm profile, soil observations, irrigation events and saved plans | SQLite adapter; chat transcript is not durable |
-| API | FastAPI routes, Pydantic contracts, bearer-token resolver hook, OpenAPI | Real identity provider must be integrated and configured |
+| Farm records | Owner-scoped farm profile, validated scientific inputs, structured EC basis (schema v2), soil observations, irrigation events and saved plans | SQLite adapter; chat transcript is not durable |
+| API | FastAPI routes, Pydantic contracts, Supabase-compatible HS256/JWKS JWT verification, exact CORS allowlist, security headers and OpenAPI | Supabase project and production environment variables still need configuration |
 | Web experience | Responsive Persian RTL / English LTR preview, farm profile, sample planner, observations, rule-based helper | Demo values are synthetic; API connection needs deployed backend, CORS and a real access token |
 | CI | Python regression suite and JavaScript syntax check | Does not replace browser E2E, security, load or field validation |
 
 ## Release gates — do not skip
 
 ### 1. Identity and account security
-- Select and configure the production identity provider.
-- Implement and test signature, issuer, audience and expiry validation for access tokens.
+- Select and configure the production Supabase project and auth settings.
+- The code now validates JWT signature, issuer, audience, expiry and required claims using HS256 or the project's asymmetric JWKS endpoint; complete deployment configuration and end-to-end account testing.
 - Verify tenant isolation on every read/write path.
 - Add rate limiting, request-size limits, secure CORS allowlist, HTTPS-only deployment, security headers and abuse monitoring.
 - Never accept a client-supplied owner ID as authorization.
@@ -62,4 +62,4 @@ The first validation scenario is mature Mazafati date palms in Bam, Kerman, unde
 
 ## Current go/no-go
 
-**No-go for unsupervised commercial irrigation recommendations today.** The codebase and UI preview are a useful engineering MVP, but production authentication, durable storage, local agronomic calibration, browser E2E testing and a real field pilot remain open. A controlled demo or supervised research pilot can be prepared after the release gates are addressed.
+**No-go for unsupervised commercial irrigation recommendations today.** The codebase and UI preview are a useful engineering MVP, but a configured production identity project, durable PostgreSQL storage, local agronomic calibration, browser E2E testing and a real field pilot remain open. A controlled demo or supervised research pilot can be prepared after the release gates are addressed.

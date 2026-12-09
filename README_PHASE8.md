@@ -24,12 +24,13 @@ If `owner_resolver` is omitted, the API loads the Supabase-compatible resolver w
 - Deterministic irrigation-plan creation and lifecycle status.
 - Rule-based agent responses and validated farm-profile updates.
 - Optional NASA POWER → FAO-56 ET₀ → ETc daily assessment.
-- Security headers, allowlisted CORS and generated OpenAPI docs at `/docs`.
+- Supabase-compatible JWT verification, security headers, allowlisted CORS and generated OpenAPI docs at `/docs`.
+- Structured soil EC basis with SQLite schema migration v2 and profile-field validation.
 
 ## Validation
 
-The latest successful GitHub Actions run before the newest web accessibility follow-up:
-- **74 Python tests passed**.
+The latest successful GitHub Actions run on the current feature branch:
+- **81 Python tests passed**.
 - Frontend JavaScript syntax check passed.
 - One Starlette/httpx test-client deprecation warning remains.
 
