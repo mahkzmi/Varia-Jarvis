@@ -162,6 +162,11 @@
     if (!response.ok) throw new Error(body?.msg || body?.message || body?.error_description || ("Auth HTTP "+response.status));
     return body || {};
   }
+  function clearUserData(){
+    state.connected=false;state.farms=[];state.activeFarmId="";state.activeFarm=null;state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;
+    store.removeItem("vj_farm_id");
+    setConnectionState(false);renderFarmSelector();clearFarmForm();clearPlanInputs();renderObservations();renderHistory();
+  }
   function saveAuthSession(session) {
     state.token = session.access_token || "";
     state.refreshToken = session.refresh_token || "";
@@ -225,6 +230,7 @@
     feedback.textContent=isFa()?"در حال ورود…":"Signing in…";
     try{
       const session=await authRequest("/auth/v1/token?grant_type=password",{email,password});
+      clearUserData();
       saveAuthSession(session);
       const count=await connectWithSession();
       feedback.textContent=isFa()?"ورود موفق؛ "+count+" مزرعه در حساب شما پیدا شد.":"Signed in; "+count+" farm(s) found.";
@@ -238,7 +244,7 @@
     feedback.textContent=isFa()?"در حال ساخت حساب…":"Creating account…";
     try{
       const result=await authRequest("/auth/v1/signup?redirect_to="+encodeURIComponent(window.location.origin+"/"),{email,password});
-      if(result.access_token){saveAuthSession(result);await connectWithSession();closeSettings();toast(isFa()?"حساب ساخته و وارد شدید.":"Account created and signed in.");}
+      if(result.access_token){clearUserData();saveAuthSession(result);await connectWithSession();closeSettings();toast(isFa()?"حساب ساخته و وارد شدید.":"Account created and signed in.");}
       else{feedback.textContent=isFa()?"حساب ایجاد شد. برای فعال‌سازی، لینک تأیید ارسال‌شده به ایمیل را باز کنید.":"Account created. Open the confirmation link sent to your email to activate it.";}
     }catch(error){feedback.textContent=(isFa()?"ثبت‌نام ناموفق: ":"Sign-up failed: ")+error.message;}
   }
@@ -265,7 +271,7 @@
   function handleAuthCallback() {
     const hash=new URLSearchParams(window.location.hash.replace(/^#/,""));
     const access=hash.get("access_token"),refresh=hash.get("refresh_token");
-    if(access&&refresh){saveAuthSession({access_token:access,refresh_token:refresh});history.replaceState(null,"",window.location.pathname+window.location.search);testConnection().then(()=>{if(state.connected)closeSettings();else openSettings();});}
+    if(access&&refresh){clearUserData();saveAuthSession({access_token:access,refresh_token:refresh});history.replaceState(null,"",window.location.pathname+window.location.search);testConnection().then(()=>{if(state.connected)closeSettings();else openSettings();});}
     const error=hash.get("error_description");
     if(error){openSettings();$("#settingsFeedback").textContent=decodeURIComponent(error.replace(/\+/g," "));history.replaceState(null,"",window.location.pathname+window.location.search);}
   }
