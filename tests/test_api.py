@@ -171,7 +171,7 @@ def test_historical_weather_endpoint_returns_weather_and_et0_without_kc(tmp_path
     monkeypatch.setattr(api_module, "fetch_daily_weather", fake_weather)
     app = create_app(
         database_path=str(tmp_path / "weather-data.sqlite3"),
-        owner_resolver=lambda token: "alice" if token == "token-a" else None,
+        owner_resolver=lambda token: {"token-a": "alice", "token-b": "bob"}.get(token),
     )
     c = TestClient(app)
     farm = c.post("/v1/farms", headers=auth(), json={
