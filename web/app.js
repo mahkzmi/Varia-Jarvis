@@ -140,7 +140,7 @@
   function navigate(page) {
     if (!navKeys[page]) return;
     $$(".view").forEach(view => { const active = view.dataset.view === page; view.hidden = !active; view.classList.toggle("active",active); });
-    $(".nav-item").forEach(button => { const active = button.dataset.page === page; button.classList.toggle("active",active); if (active) button.setAttribute("aria-current","page"); else button.removeAttribute("aria-current"); });
+    $$(".nav-item").forEach(button => { const active = button.dataset.page === page; button.classList.toggle("active",active); if (active) button.setAttribute("aria-current","page"); else button.removeAttribute("aria-current"); });
     $("#currentCrumb").textContent = t(navKeys[page]);
     closeMobileMenu();
     window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
@@ -361,7 +361,7 @@
     selector.value = state.activeFarmId || "";
   }
   function clearFarmForm() {
-    $("input", $("#farmForm")).forEach(input => { input.value = ""; });
+    $$("input", $("#farmForm")).forEach(input => { input.value = ""; });
     $("#farmFeedback").textContent = isFa() ? "برای ایجاد مزرعه، اطلاعات واقعی را وارد کنید؛ مقادیر نمونه پاک شده‌اند." : "Enter real farm details to create a farm; demo defaults have been cleared.";
   }
   function clearPlanInputs(){
