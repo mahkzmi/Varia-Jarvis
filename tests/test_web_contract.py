@@ -56,7 +56,7 @@ def test_inputs_are_required_and_accessible():
     parser = parse_document()
     input_by_id = {item["id"]: item for item in parser.inputs}
     for field in ("netLiters", "emittersPerPalm", "flowLph", "efficiency", "palmCount"):
-        assert input_by_id[field].get("required") is not None
+        assert "required" in input_by_id[field]
         assert input_by_id[field].get("type") == "text"
     assert 'aria-live="polite"' in (WEB / "index.html").read_text(encoding="utf-8")
     assert 'class="skip-link"' in (WEB / "index.html").read_text(encoding="utf-8")
