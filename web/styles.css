@@ -300,3 +300,8 @@ h3{font-size:14px;margin:0 0 8px}
 #overviewDemoSignalsHeading[hidden] { display: none !important; }
 
 #connectFromNotice[hidden] { display: none !important; }
+
+#weatherDataPanel[hidden]{display:none!important}
+#dailyWeatherResult[hidden]{display:none!important}
+#weatherWarnings{white-space:normal;line-height:1.9}
+#weatherProvenance{overflow-wrap:anywhere;margin-top:8px}

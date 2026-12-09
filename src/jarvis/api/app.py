@@ -15,7 +15,8 @@ from ..agent.models import AgentRequest, FarmProfile
 from ..agent.profile_store import InMemoryFarmProfileStore
 from ..planning import DailyForecastInput, plan_irrigation
 from ..auth import owner_resolver_from_env
-from ..weather.nasa_power import WeatherProviderError
+from ..weather.nasa_power import WeatherProviderError, fetch_daily_weather
+from ..weather.et0 import calculate_et0
 
 
 class FarmCreate(BaseModel):
@@ -351,6 +352,52 @@ def create_app(
             raise HTTPException(404, detail="Farm not found")
         except WeatherProviderError:
             raise HTTPException(status_code=502, detail="Weather provider unavailable for this date; try a different date later")
+        except (KeyError, TypeError, ValueError) as exc:
+            raise HTTPException(422, detail=str(exc))
+
+    @app.post("/v1/farms/{farm_id}/weather-observations", tags=["agronomy"])
+    def daily_weather_observation(farm_id: str, payload: dict[str, Any], owner: str = Depends(current_owner)):
+        """Return source weather and FAO-56 ET0 without requiring an unvalidated crop Kc."""
+        try:
+            farm = repo.get_farm(owner, farm_id)
+            if farm.get("latitude") is None or farm.get("longitude") is None:
+                raise HTTPException(422, detail="Farm latitude and longitude are required")
+            if "day" not in payload:
+                raise HTTPException(422, detail="day is required (YYYY-MM-DD)")
+            requested_day = date.fromisoformat(payload["day"])
+            if requested_day > date.today():
+                raise HTTPException(422, detail="Historical weather date cannot be in the future")
+            profile_data = dict(farm.get("profile") or {})
+            elevation = payload.get("elevation_m", profile_data.get("elevation_m"))
+            weather = fetch_daily_weather(
+                float(farm["latitude"]), float(farm["longitude"]), requested_day,
+                site_elevation_m=None if elevation is None else float(elevation),
+            )
+            et0 = calculate_et0(weather, elevation_m=0.0 if elevation is None else float(elevation))
+            warnings = list(et0.warnings) + [
+                "NASA POWER gridded data are not an on-farm weather-station measurement.",
+                "ET0 is reference evapotranspiration; crop ETc is not calculated because a locally supported Kc has not been supplied.",
+            ]
+            if elevation is None:
+                warnings.append("Site elevation was not supplied; 0 m was used in the clear-sky radiation correction.")
+            return {
+                "date": requested_day.isoformat(),
+                "weather": weather.to_dict(),
+                "et0": asdict(et0),
+                "warnings": warnings,
+                "provenance": {
+                    "weather_source": weather.source,
+                    "weather_retrieved_at": weather.retrieved_at,
+                    "latitude": farm["latitude"],
+                    "longitude": farm["longitude"],
+                    "site_elevation_m": elevation,
+                    "method": "FAO-56 Penman-Monteith daily",
+                },
+            }
+        except StorageNotFoundError:
+            raise HTTPException(404, detail="Farm not found")
+        except WeatherProviderError:
+            raise HTTPException(status_code=502, detail="NASA POWER data unavailable for this date; try an earlier date")
         except (KeyError, TypeError, ValueError) as exc:
             raise HTTPException(422, detail=str(exc))
 

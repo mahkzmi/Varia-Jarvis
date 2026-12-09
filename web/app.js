@@ -62,6 +62,7 @@
     eventIrrigation:"ثبت رخداد آبیاری",eventIrrigationText:"آبیاری قطره‌ای · ۱۲ mm خالص · داده ساختگی",eventSoil:"ثبت مشاهده خاک",eventPlan:"ایجاد برنامه آبیاری",eventPlanText:"مدل سطل ناحیه ریشه · وضعیت پیشنهادی",recorded:"ثبت شده",proposed:"پیشنهادی",
     footerDisclaimer:"ابزار پشتیبان تصمیم است؛ نه جایگزین اندازه‌گیری و قضاوت متخصص.",connection:"حساب کاربری",settingsTitle:"ورود به VariaJarvis",settingsIntro:"با ایمیل خود وارد شوید یا یک حساب کاربری بسازید. اتصال به مزرعه شما پس از ورود به‌صورت خودکار برقرار می‌شود.",
     emailLabel:"ایمیل",passwordLabel:"رمز عبور",tokenNote:"رمز عبور مستقیماً به Supabase Auth ارسال می‌شود؛ توکن نشست فقط در حافظه نشست همین مرورگر نگهداری می‌شود.",
+    navWeather:"هواشناسی",weatherEyebrow:"داده‌های اقلیمی منبع‌دار",weatherTitle:"هواشناسی و ET₀",weatherSub:"داده تاریخی روزانه NASA POWER برای مختصات مزرعه فعال.",historicalOnly:"فقط داده تاریخی",weatherSourceLabel:"منبع داده",weatherRequestTitle:"دریافت داده روزانه",weatherFarmCoords:"مختصات مزرعه",weatherDelayNote:"داده روزانه NASA POWER ممکن است با چند روز تأخیر منتشر شود؛ در صورت نبود داده، تاریخ قدیمی‌تری انتخاب کنید.",weatherNoKcNeeded:"برای دریافت هواشناسی و ET₀ نیازی به حدس Kc یا پارامتر خاک نیست.",loadWeather:"دریافت داده هواشناسی",weatherResult:"نتیجه دریافت",weatherPlaceholder:"هنوز داده‌ای دریافت نشده است",weatherPlaceholderText:"پس از انتخاب تاریخ و دریافت موفق، مقادیر منبع‌دار در این بخش نمایش داده می‌شوند.",weatherVariables:"متغیرهای روزانه",et0Method:"FAO-56 Penman–Monteith",meanTemp:"میانگین دما",maxMinTemp:"حداکثر / حداقل دما",rainfallDaily:"بارش روزانه",humidityMean:"رطوبت نسبی",windSpeed:"سرعت باد در ۲ متر",solarRadiation:"تابش خورشیدی",surfacePressure:"فشار سطحی",weatherGridEstimate:"برآورد شبکه‌ای",openWeather:"دریافت داده هواشناسی",weatherLoading:"در حال دریافت داده از NASA POWER…",weatherSuccess:"داده هواشناسی دریافت شد.",weatherNeedLogin:"برای دریافت داده، وارد حساب شوید و مزرعه فعال را انتخاب کنید.",weatherError:"دریافت داده ناموفق: ",weatherCaveat:"این داده شبکه‌ای است و جایگزین ایستگاه هواشناسی داخل مزرعه نیست. ET₀ تبخیر و تعرق مرجع است؛ ETc محاسبه نشده، چون Kc محلی تأییدشده نداریم.",weatherRetrieved:"زمان دریافت",weatherMissingCoords:"برای مزرعه مختصات جغرافیایی ثبت نشده است.",
     fetchWeather:"ارزیابی روزانه تاریخی NASA POWER",weatherDate:"تاریخ داده تاریخی هواشناسی",fetchingWeather:"در حال دریافت داده‌های تاریخی NASA POWER…",weatherLoaded:"ارزیابی روزانه دریافت شد. این داده تاریخی است، نه پیش‌بینی هواشناسی.",weatherNeedsFarm:"ابتدا وارد حساب شوید و مزرعه را انتخاب کنید.",weatherNeedsKc:"برای محاسبه ETc، مقدار Kc و منبع آن را در پروفایل مزرعه تکمیل کنید.",weatherFailed:"دریافت هواشناسی ناموفق: ",weatherSource:"منبع: NASA POWER؛ Kc از پروفایل مزرعه. این مقادیر را به‌عنوان پیش‌بینی آینده استفاده نکنید.",thresholdReached:"تخلیه به آستانه آبیاری رسیده است.",belowThreshold:"تخلیه هنوز به آستانه آبیاری نرسیده است.",liveNoticeTitle:"حساب کاربری متصل است.",liveNoticeBody:"اطلاعات زیر از مزرعه انتخاب‌شده و سوابق ثبت‌شده می‌آیند؛ هنوز پیش‌بینی هواشناسی یا فرمان خودکار ارائه نمی‌شود.",accountOverview:"نمای حساب کاربری",accountFarm:"مزرعه حساب کاربری",unnamedFarm:"مزرعه بدون نام",notSet:"ثبت نشده",createOrSelectFarm:"یک مزرعه بسازید یا از فهرست بالا انتخاب کنید.",latestDepletion:"آخرین تخلیه ثبت‌شده",calculatedFromProfile:"محاسبه از FC، WP، عمق ریشه و p",recordedEvents:"رخدادهای آبیاری",irrigationStatus:"وضعیت آبیاری",historicalWeather:"ارزیابی هواشناسی تاریخی",noWeatherAssessment:"هنوز ارزیابی روزانه‌ای ثبت نشده است.",liveOverviewLimit:"این خلاصه فقط داده‌های ثبت‌شده را نمایش می‌دهد؛ پیش‌بینی هواشناسی یا فرمان خودکار آبیاری ارائه نمی‌کند.",noSoilObservation:"هنوز مشاهده خاک ثبت نشده است.",addSoilData:"برای محاسبه آستانه، FC، WP، عمق ریشه، p و یک مشاهده تخلیه را ثبت کنید.",insufficientData:"داده کافی برای ارزیابی آستانه وجود ندارد.",viewHistory:"مشاهده سوابق",realDataLabel:"ثبت داده واقعی",recordIrrigationTitle:"ثبت رخداد آبیاری",eventDate:"تاریخ آبیاری",netDepth:"عمق خالص (mm)",grossDepth:"عمق ناخالص (mm)",volumeLiters:"حجم آب (L)",durationMinutes:"مدت آبیاری (دقیقه)",irrigationMethod:"روش آبیاری",selectMethod:"انتخاب کنید",dripMethod:"قطره‌ای",surfaceMethod:"سطحی",sprinklerMethod:"بارانی",otherMethod:"سایر",notes:"یادداشت",saveEvent:"ذخیره رخداد",farmOnlyNote:"اطلاعات فقط برای مزرعه انتخاب‌شده ذخیره می‌شود.",accountData:"داده حساب کاربری",basedOnEvents:"بر اساس رخدادهای ثبت‌شده",selectFarm:"مزرعه را انتخاب کنید",signInSelectFarm:"برای مشاهده سوابق، وارد حساب شوید و یک مزرعه انتخاب کنید.",noFarmHistory:"هنوز سابقه‌ای برای این مزرعه ثبت نشده است.",loadingFarmRecords:"در حال دریافت سوابق مزرعه…",loadHistoryFailed:"دریافت سوابق ناموفق: ",savingEvent:"در حال ذخیره رخداد…",eventSaved:"رخداد آبیاری در سوابق مزرعه ذخیره شد.",saveFailed:"ذخیره ناموفق: ",irrigationEventTitle:"رخداد آبیاری",soilObservationTitle:"مشاهده خاک",irrigationPlanTitle:"برنامه آبیاری",accountDataBadge:"داده واقعی حساب",historyFromApi:"دریافت‌شده از API",awaitingFarm:"در انتظار انتخاب مزرعه",cancel:"انصراف",signIn:"ورود",signUp:"ساخت حساب",signOut:"خروج از حساب"
   };
   const en = {
@@ -115,7 +116,7 @@
   const dict = () => state.locale === "fa" ? fa : en;
   const t = key => dict()[key] || key;
   const isFa = () => state.locale === "fa";
-  const navKeys = {overview:"navOverview",farm:"navFarm",irrigation:"navIrrigation",observations:"navObservations",assistant:"navAssistant",history:"navHistory"};
+  const navKeys = {overview:"navOverview",weather:"navWeather",farm:"navFarm",irrigation:"navIrrigation",observations:"navObservations",assistant:"navAssistant",history:"navHistory"};
 
   function toast(message) {
     const el = $("#toast"); el.textContent = message; el.classList.add("show");
@@ -264,6 +265,8 @@
   }
   function renderOverview(){
     const connected=state.connected;
+    const active=state.activeFarm;
+    $("#weatherCoordinates").value=active&&active.latitude!=null&&active.longitude!=null?Number(active.latitude).toFixed(5)+", "+Number(active.longitude).toFixed(5):"—";
     $("#overviewDemoMetrics").hidden=connected;
     $("#overviewDemoSignalsHeading").hidden=connected;
     $("#overviewDemoDashboard").hidden=connected;
@@ -558,6 +561,32 @@
       '<div class="wide"><span>'+(isFa()?"حجم ناخالص معادل":"Equivalent gross volume")+'</span><strong>'+fmt(volume)+' L</strong></div></div>'+
       '<p class="result-caveat">'+(isFa()?"حجم بر مبنای مساحت کل مزرعه است. هندسه خیس‌شدگی قطره‌ای، ظرفیت پمپ، زون‌بندی و محدودیت روزانه سامانه لحاظ نشده‌اند.":"Volume is calculated over the full modelled area. Drip wetting geometry, pump capacity, irrigation zones and daily system limits are not represented.")+'</p>';
   }
+  async function fetchDailyWeather(event){
+    event.preventDefault();
+    const feedback=$("#dailyWeatherFeedback"),button=$("#loadDailyWeather"),day=$("#weatherDay").value;
+    if(!state.connected||!state.activeFarmId){feedback.textContent=t("weatherNeedLogin");return;}
+    const farm=state.activeFarm;
+    if(farm?.latitude==null||farm?.longitude==null){feedback.textContent=t("weatherMissingCoords");return;}
+    if(!day||day>localDateISO()){feedback.textContent=isFa()?"تاریخ باید امروز یا گذشته باشد.":"Choose today or an earlier date.";return;}
+    button.disabled=true;feedback.textContent=t("weatherLoading");
+    try{
+      const profile=farm.profile||{},payload={day};
+      if(profile.elevation_m!=null)payload.elevation_m=Number(profile.elevation_m);
+      const result=await apiRequest("/v1/farms/"+encodeURIComponent(state.activeFarmId)+"/weather-observations",{method:"POST",body:JSON.stringify(payload)});
+      const w=result.weather||{},e=result.et0||{};
+      const fmt=(value,digits=2)=>Number(value).toLocaleString(isFa()?"fa-IR":"en-US",{maximumFractionDigits:digits});
+      const values={weatherEt0:e.et0_mm_day,weatherTmean:w.tmean_c,weatherTmax:w.tmax_c,weatherTmin:w.tmin_c,weatherRain:w.precipitation_mm_day,weatherHumidity:w.relative_humidity_mean_pct,weatherWind:w.wind_speed_2m_m_s,weatherSolar:w.solar_radiation_mj_m2_day,weatherPressure:w.surface_pressure_kpa};
+      for(const [id,value] of Object.entries(values))$("#"+id).textContent=value==null?"—":fmt(value);
+      $("#weatherResultDate").textContent=result.date;
+      $("#weatherWarnings").textContent=t("weatherCaveat")+" "+(result.warnings||[]).join(" ");
+      $("#weatherProvenance").textContent=t("weatherRetrieved")+": "+(w.retrieved_at||"—")+" · "+(result.provenance?.latitude??"—")+", "+(result.provenance?.longitude??"—");
+      $("#dailyWeatherResult").hidden=true;$("#weatherDataPanel").hidden=false;
+      feedback.textContent=t("weatherSuccess");
+      $("#overviewWeather").textContent=fmt(e.et0_mm_day)+" mm/day";
+      $("#overviewWeatherNote").textContent=result.date+" · NASA POWER · ET₀";
+    }catch(error){feedback.textContent=t("weatherError")+error.message;}
+    finally{button.disabled=false;}
+  }
   async function fetchWeatherAssessment(){
     const feedback=$("#weatherFeedback"),button=$("#fetchWeatherAssessment"),form=$("#planForm");
     if(!state.connected||!state.activeFarmId){feedback.textContent=t("weatherNeedsFarm");return;}
@@ -691,6 +720,9 @@
   $("#observationForm").addEventListener("submit",saveObservation);
   $("#irrigationEventForm").addEventListener("submit",saveIrrigationEvent);
   $("#fetchWeatherAssessment").addEventListener("click",fetchWeatherAssessment);
+  $("#weatherForm").addEventListener("submit",fetchDailyWeather);
+  $("#weatherDay").value=localDateISO(-2);
+  $("#weatherDay").max=localDateISO();
   $("#planForm").addEventListener("submit",calculatePlan);
   $("#focusObservation").addEventListener("click",()=>$("#observationForm").elements.observed_at.focus());
   $("#chatForm").addEventListener("submit",event=>{event.preventDefault();sendChat($("#chatInput").value);});

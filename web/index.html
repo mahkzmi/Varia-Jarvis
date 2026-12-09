@@ -24,6 +24,7 @@
       <div class="workspace-label" data-i18n="workspace">فضای کار مزرعه</div>
       <nav class="primary-nav">
         <button class="nav-item active" type="button" data-page="overview"><span class="nav-icon">⌂</span><span data-i18n="navOverview">نمای کلی</span></button>
+        <button class="nav-item" type="button" data-page="weather"><span class="nav-icon">☼</span><span data-i18n="navWeather">هواشناسی</span></button>
         <button class="nav-item" type="button" data-page="farm"><span class="nav-icon">♧</span><span data-i18n="navFarm">پروفایل مزرعه</span></button>
         <button class="nav-item" type="button" data-page="irrigation"><span class="nav-icon">◉</span><span data-i18n="navIrrigation">برنامه آبیاری</span></button>
         <button class="nav-item" type="button" data-page="observations"><span class="nav-icon">⌁</span><span data-i18n="navObservations">مشاهدات خاک</span></button>
@@ -146,7 +147,8 @@
                 <div class="threshold-caption"><span data-i18n="fieldCapacity">ظرفیت زراعی</span><span data-i18n="rawMark">آستانه RAW</span><span data-i18n="wiltingPoint">نقطه پژمردگی دائم</span></div>
               </div>
               <div class="decision-actions">
-                <button class="button button-primary" type="button" data-page="irrigation"><span data-i18n="viewPlan">بررسی برنامه آبیاری</span><span aria-hidden="true">←</span></button>
+                <button class="button button-primary" type="button" data-page="weather"><span data-i18n="openWeather">دریافت داده هواشناسی</span><span aria-hidden="true">←</span></button>
+              <button class="button button-primary" type="button" data-page="irrigation"><span data-i18n="viewPlan">بررسی برنامه آبیاری</span><span aria-hidden="true">←</span></button>
                 <button class="button button-quiet" type="button" data-page="observations" data-i18n="addObservation">ثبت مشاهده خاک</button>
               </div>
               <p class="method-note"><span>ⓘ</span><span data-i18n="methodNote">مدل فعلی، ناحیه ریشه را یکنواخت فرض می‌کند و الگوی خیس‌شدگی موضعی قطره‌ای را شبیه‌سازی نمی‌کند.</span></p>
@@ -326,6 +328,40 @@
             </div>
             <aside class="panel assistant-context"><span class="eyebrow" data-i18n="contextTitle">زمینه فعلی</span><h2 data-i18n="contextFarm">نخلستان مضافتی بم</h2><div class="context-item"><span data-i18n="contextCrop">محصول</span><strong data-i18n="contextDatePalm">خرمای مضافتی</strong></div><div class="context-item"><span data-i18n="contextMethod">روش آبیاری</span><strong data-i18n="contextDrip">قطره‌ای</strong></div><div class="context-item"><span data-i18n="contextKc">Kc نمونه</span><strong>0.90</strong></div><div class="context-item"><span data-i18n="contextSoil">پارامتر خاک</span><strong>FC 0.30 · WP 0.15</strong></div><button type="button" class="button button-outline full-width" data-page="farm" data-i18n="editContext">ویرایش اطلاعات مزرعه</button></aside>
           </div>
+        </section>
+
+        <section class="view" data-view="weather" hidden>
+          <div class="page-heading"><div><p class="eyebrow" data-i18n="weatherEyebrow">داده‌های اقلیمی منبع‌دار</p><h1 data-i18n="weatherTitle">هواشناسی و ET₀</h1><p class="muted" data-i18n="weatherSub">داده تاریخی روزانه NASA POWER برای مختصات مزرعه فعال.</p></div><span class="pill pill-neutral" data-i18n="historicalOnly">فقط داده تاریخی</span></div>
+          <div class="plan-layout">
+            <form class="panel form-panel" id="weatherForm">
+              <div class="panel-heading"><div><span class="eyebrow" data-i18n="weatherSourceLabel">منبع داده</span><h2 data-i18n="weatherRequestTitle">دریافت داده روزانه</h2></div><span class="form-step">NASA POWER</span></div>
+              <div class="field-grid">
+                <label class="field"><span data-i18n="weatherDate">تاریخ داده هواشناسی</span><input id="weatherDay" name="day" type="date" required></label>
+                <label class="field"><span data-i18n="weatherFarmCoords">مختصات مزرعه</span><input id="weatherCoordinates" type="text" readonly value="—"></label>
+              </div>
+              <p class="small muted" data-i18n="weatherDelayNote">داده روزانه NASA POWER ممکن است با چند روز تأخیر منتشر شود؛ در صورت نبود داده، تاریخ قدیمی‌تری انتخاب کنید.</p>
+              <div class="form-actions"><span class="muted small" data-i18n="weatherNoKcNeeded">برای دریافت هواشناسی و ET₀ نیازی به حدس Kc یا پارامتر خاک نیست.</span><button class="button button-primary" type="submit" id="loadDailyWeather" data-i18n="loadWeather">دریافت داده هواشناسی</button></div>
+              <p class="form-feedback" id="dailyWeatherFeedback" role="status" aria-live="polite"></p>
+            </form>
+            <div class="panel plan-result" id="dailyWeatherResult" aria-live="polite">
+              <span class="result-orb">☼</span><span class="eyebrow" data-i18n="weatherResult">نتیجه دریافت</span><h2 data-i18n="weatherPlaceholder">هنوز داده‌ای دریافت نشده است</h2><p class="muted" data-i18n="weatherPlaceholderText">پس از انتخاب تاریخ و دریافت موفق، مقادیر منبع‌دار در این بخش نمایش داده می‌شوند.</p>
+            </div>
+          </div>
+          <section class="panel" id="weatherDataPanel" hidden>
+            <div class="panel-heading"><div><span class="eyebrow" data-i18n="weatherVariables">متغیرهای روزانه</span><h2 id="weatherResultDate">—</h2></div><span class="source-label"><span class="source-dot"></span>NASA POWER</span></div>
+            <div class="metric-grid">
+              <article class="metric-card"><div class="metric-label">ET₀</div><div class="metric-value"><span id="weatherEt0">—</span> <small>mm/day</small></div><div class="metric-foot" data-i18n="et0Method">FAO-56 Penman–Monteith</div></article>
+              <article class="metric-card"><div class="metric-label" data-i18n="meanTemp">میانگین دما</div><div class="metric-value"><span id="weatherTmean">—</span> <small>°C</small></div><div class="metric-foot" data-i18n="weatherGridEstimate">برآورد شبکه‌ای</div></article>
+              <article class="metric-card"><div class="metric-label" data-i18n="maxMinTemp">حداکثر / حداقل دما</div><div class="metric-value"><span id="weatherTmax">—</span> / <span id="weatherTmin">—</span> <small>°C</small></div><div class="metric-foot" data-i18n="weatherGridEstimate">برآورد شبکه‌ای</div></article>
+              <article class="metric-card"><div class="metric-label" data-i18n="rainfallDaily">بارش روزانه</div><div class="metric-value"><span id="weatherRain">—</span> <small>mm</small></div><div class="metric-foot">PRECTOTCORR</div></article>
+              <article class="metric-card"><div class="metric-label" data-i18n="humidityMean">رطوبت نسبی</div><div class="metric-value"><span id="weatherHumidity">—</span> <small>%</small></div><div class="metric-foot">RH2M</div></article>
+              <article class="metric-card"><div class="metric-label" data-i18n="windSpeed">سرعت باد در ۲ متر</div><div class="metric-value"><span id="weatherWind">—</span> <small>m/s</small></div><div class="metric-foot">WS2M</div></article>
+              <article class="metric-card"><div class="metric-label" data-i18n="solarRadiation">تابش خورشیدی</div><div class="metric-value"><span id="weatherSolar">—</span> <small>MJ/m²/day</small></div><div class="metric-foot">ALLSKY_SFC_SW_DWN</div></article>
+              <article class="metric-card"><div class="metric-label" data-i18n="surfacePressure">فشار سطحی</div><div class="metric-value"><span id="weatherPressure">—</span> <small>kPa</small></div><div class="metric-foot">PS / PSC</div></article>
+            </div>
+            <p class="result-caveat" id="weatherWarnings"></p>
+            <p class="small muted" id="weatherProvenance"></p>
+          </section>
         </section>
 
         <section class="view" data-view="history" hidden>
