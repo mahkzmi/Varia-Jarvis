@@ -326,7 +326,7 @@
         <label class="field"><span data-i18n="apiUrl">آدرس پایه API</span><input name="apiBase" type="url" placeholder="https://api.example.com" autocomplete="url"></label>
         <label class="field"><span data-i18n="accessToken">Access token</span><input name="token" type="password" placeholder="Bearer token" autocomplete="off"></label>
         <div class="security-note"><span>🔒</span><span data-i18n="tokenNote">توکن در این نسخه به سرویس ثالث ارسال نمی‌شود و در storage دائمی ذخیره نمی‌شود. از توکن آزمایشی یا کوتاه‌عمر استفاده کنید.</span></div>
-        <div class="modal-actions"><button type="button" class="button button-quiet" data-close-modal data-i18n="cancel">انصراف</button><button type="submit" class="button button-primary" data-i18n="testConnection">ذخیره و بررسی اتصال</button></div>
+        <div class="modal-actions"><button type="button" class="button button-quiet" id="disconnectApi" data-i18n="disconnectApi">قطع اتصال</button><button type="button" class="button button-quiet" data-close-modal data-i18n="cancel">انصراف</button><button type="submit" class="button button-primary" data-i18n="testConnection">ذخیره و بررسی اتصال</button></div>
       </form>
       <p class="form-feedback" id="settingsFeedback" role="status" aria-live="polite"></p>
     </section>

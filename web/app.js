@@ -57,7 +57,7 @@
     eventIrrigation:"ثبت رخداد آبیاری",eventIrrigationText:"آبیاری قطره‌ای · ۱۲ mm خالص · داده ساختگی",eventSoil:"ثبت مشاهده خاک",eventPlan:"ایجاد برنامه آبیاری",eventPlanText:"مدل سطل ناحیه ریشه · وضعیت پیشنهادی",recorded:"ثبت شده",proposed:"پیشنهادی",
     footerDisclaimer:"ابزار پشتیبان تصمیم است؛ نه جایگزین اندازه‌گیری و قضاوت متخصص.",connection:"اتصال و دسترسی",settingsTitle:"تنظیم اتصال API",settingsIntro:"برای اتصال به بک‌اند، آدرس API و access token معتبر لازم است. توکن فقط تا پایان این نشست مرورگر نگهداری می‌شود.",
     apiUrl:"آدرس پایه API",accessToken:"Access token",tokenNote:"توکن در این نسخه به سرویس ثالث ارسال نمی‌شود و در storage دائمی ذخیره نمی‌شود. از توکن آزمایشی یا کوتاه‌عمر استفاده کنید.",
-    cancel:"انصراف",testConnection:"ذخیره و بررسی اتصال"
+    cancel:"انصراف",disconnectApi:"قطع اتصال",testConnection:"ذخیره و بررسی اتصال"
   };
   const en = {
     skip:"Skip to main content",brandTag:"Smart irrigation copilot",workspace:"FARM WORKSPACE",
@@ -105,7 +105,7 @@
     eventIrrigation:"Irrigation event recorded",eventIrrigationText:"Drip irrigation · 12 mm net · synthetic data",eventSoil:"Soil observation recorded",eventPlan:"Irrigation plan created",eventPlanText:"Root-zone bucket model · proposed status",recorded:"RECORDED",proposed:"PROPOSED",
     footerDisclaimer:"Decision-support tool; not a substitute for measurement or professional judgement.",connection:"CONNECTION & ACCESS",settingsTitle:"API connection settings",settingsIntro:"To connect the backend, provide an API base URL and a valid access token. The token is kept only for this browser session.",
     apiUrl:"API base URL",accessToken:"Access token",tokenNote:"This preview does not send the token to a third party or store it permanently. Use a short-lived test token.",
-    cancel:"Cancel",testConnection:"Save & test connection"
+    cancel:"Cancel",disconnectApi:"Disconnect API",testConnection:"Save & test connection"
   };
   const dict = () => state.locale === "fa" ? fa : en;
   const t = key => dict()[key] || key;
@@ -131,7 +131,7 @@
   function navigate(page) {
     if (!navKeys[page]) return;
     $$(".view").forEach(view => { const active = view.dataset.view === page; view.hidden = !active; view.classList.toggle("active",active); });
-    $$(".nav-item").forEach(button => button.classList.toggle("active",button.dataset.page === page));
+    $(".nav-item").forEach(button => { const active = button.dataset.page === page; button.classList.toggle("active",active); if (active) button.setAttribute("aria-current","page"); else button.removeAttribute("aria-current"); });
     $("#currentCrumb").textContent = t(navKeys[page]);
     closeMobileMenu();
     window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
@@ -160,6 +160,21 @@
       throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
     }
     return body;
+  }
+  function disconnectApi() {
+    state.apiBase = "";
+    state.token = "";
+    state.connected = false;
+    state.farms = [];
+    state.activeFarmId = "";
+    ["vj_api_base","vj_token","vj_farm_id"].forEach(key => store.removeItem(key));
+    setConnectionState(false);
+    renderFarmSelector();
+    clearFarmForm();
+    $("#settingsForm").elements.apiBase.value = "";
+    $("#settingsForm").elements.token.value = "";
+    $("#settingsFeedback").textContent = isFa() ? "اتصال قطع شد و توکن نشست پاک شد." : "API disconnected and session token cleared.";
+    toast($("#settingsFeedback").textContent);
   }
   function setConnectionState(connected) {
     state.connected = connected;
@@ -379,8 +394,19 @@
   $("#openSettings").addEventListener("click",openSettings);
   $("#connectFromNotice").addEventListener("click",openSettings);
   $("#settingsModal").addEventListener("click",event=>{if(event.target===$("#settingsModal"))closeSettings();});
-  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("#settingsModal").hidden)closeSettings();});
+  document.addEventListener("keydown",event=>{
+    if ($("#settingsModal").hidden) return;
+    if (event.key === "Escape") { closeSettings(); return; }
+    if (event.key === "Tab") {
+      const focusable = $("button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[href]", $("#settingsModal")).filter(el => el.offsetParent !== null);
+      if (!focusable.length) return;
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+  });
   $("#settingsForm").addEventListener("submit",event=>{event.preventDefault();testConnection();});
+  $("#disconnectApi").addEventListener("click",disconnectApi);
   $("#farmForm").addEventListener("submit",saveFarm);
   $("#farmSelector").addEventListener("change",event => loadFarm(event.target.value));
   $("#observationForm").addEventListener("submit",saveObservation);
