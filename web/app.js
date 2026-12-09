@@ -46,7 +46,7 @@
     planEyebrow:"برنامه‌ریزی مبتنی بر تراز آب",planTitle:"برنامه آبیاری",planSub:"ورودی‌ها را بررسی کنید و خروجی مدل را همراه با فرض‌ها ببینید.",notOperational:"غیرعملیاتی · نمونه",
     planInputs:"ورودی‌های محاسبه",soilWaterBalance:"تراز آب ناحیه ریشه",currentDepletion:"تخلیه اولیه (mm)",dailyEtc:"ETc روزانه (mm/day)",rainfall:"بارش روزانه (mm)",areaSqm:"مساحت مزرعه (m²)",
     applicationEfficiency:"راندمان کاربرد (۰ تا ۱)",effectiveRainFraction:"ضریب بارش مؤثر",taw:"آب قابل استفاده کل TAW (mm)",pFraction:"ضریب تخلیه مجاز p",safetyMargin:"حاشیه ایمنی (mm)",planDate:"تاریخ شروع",
-    planDemoNote:"محاسبه در این صفحه فقط نمونه‌سازی است؛ API هنوز متصل نیست.",calculatePlan:"محاسبه نمونه",modelOutput:"خروجی مدل نمونه",resultPlaceholder:"نتیجه محاسبه اینجا نمایش داده می‌شود",
+    planDemoNote:"در حساب متصل، برنامه در سرور ذخیره می‌شود؛ بدون حساب فقط محاسبه نمونه انجام می‌شود.",calculatePlan:"محاسبه سناریو",modelOutput:"خروجی مدل نمونه",resultPlaceholder:"نتیجه محاسبه اینجا نمایش داده می‌شود",
     resultPlaceholderText:"ورودی‌ها را بررسی و دکمه محاسبه نمونه را انتخاب کنید. نتیجه با فرض‌ها و محدودیت‌ها نمایش داده خواهد شد.",
     modelLimitTitle:"محدودیت علمی مدل:",modelLimitText:"این نسخه از مدل سطل یکنواخت ناحیه ریشه استفاده می‌کند؛ توزیع رطوبت زیر قطره‌چکان، لایه‌بندی خاک، رواناب، صعود موئینگی و تنش واقعی گیاه را شبیه‌سازی نمی‌کند. خروجی، فرمان آبیاری خودکار نیست.",
     observationEyebrow:"پایش مزرعه",observationTitle:"ثبت مشاهدات خاک",observationSub:"اندازه‌گیری‌ها را با عمق، روش و مبنای EC ثبت کنید.",newObservation:"+ مشاهده جدید",newRecord:"ثبت داده جدید",soilMeasurement:"اندازه‌گیری رطوبت خاک",
@@ -94,7 +94,7 @@
     planEyebrow:"WATER-BALANCE-BASED SCHEDULING",planTitle:"Irrigation plan",planSub:"Review inputs and inspect model outputs with their assumptions.",notOperational:"NON-OPERATIONAL · DEMO",
     planInputs:"CALCULATION INPUTS",soilWaterBalance:"Root-zone water balance",currentDepletion:"Initial depletion (mm)",dailyEtc:"Daily ETc (mm/day)",rainfall:"Daily rainfall (mm)",areaSqm:"Farm area (m²)",
     applicationEfficiency:"Application efficiency (0–1)",effectiveRainFraction:"Effective rainfall fraction",taw:"Total available water TAW (mm)",pFraction:"Allowable depletion fraction p",safetyMargin:"Safety margin (mm)",planDate:"Start date",
-    planDemoNote:"This page runs a local illustrative calculation; the API is not connected.",calculatePlan:"Run demo calculation",modelOutput:"ILLUSTRATIVE MODEL OUTPUT",resultPlaceholder:"Your calculation will appear here",
+    planDemoNote:"With a connected account, the plan is saved to the server; without an account, only a local demo is calculated.",calculatePlan:"Calculate scenario",modelOutput:"ILLUSTRATIVE MODEL OUTPUT",resultPlaceholder:"Your calculation will appear here",
     resultPlaceholderText:"Review the inputs and run the demo calculation. Results will be shown with assumptions and limitations.",
     modelLimitTitle:"Model limitation:",modelLimitText:"This version uses a uniform root-zone bucket. It does not simulate drip wetting geometry, layered soil, runoff, capillary rise or actual crop stress. Output is not an automatic irrigation command.",
     observationEyebrow:"FIELD MONITORING",observationTitle:"Soil observations",observationSub:"Record measurements with depth, method and EC basis.",newObservation:"+ New observation",newRecord:"NEW DATA ENTRY",soilMeasurement:"Soil moisture measurement",
@@ -203,6 +203,9 @@
     setConnectionState(true);
     renderFarmSelector();
     clearFarmForm();
+    state.observations=[];
+    renderObservations();
+    renderHistory();
     return state.farms.length;
   }
   async function signIn() {
@@ -232,7 +235,7 @@
   async function disconnectApi() {
     if(state.token){try{await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+state.token}});}catch(_){}}
     state.token="";state.refreshToken="";state.connected=false;state.farms=[];state.activeFarmId="";state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;$("#disconnectApi").hidden=true;
-    ["vj_token","vj_refresh_token","vj_farm_id"].forEach(key=>store.removeItem(key));
+    ["vj_token","vj_refresh_token","vj_farm_id","vj_observations","vj_demo_profile"].forEach(key=>store.removeItem(key));
     setConnectionState(false);renderFarmSelector();clearFarmForm();renderObservations();renderHistory();
     $("#settingsFeedback").textContent=isFa()?"از حساب خارج شدید.":"You have signed out.";
     toast($("#settingsFeedback").textContent);
@@ -362,6 +365,7 @@
         if (index >= 0) state.farms[index] = result; else state.farms.push(result);
         renderFarmSelector();
         $("#farmSelector").value = state.activeFarmId;
+        await loadFarmData(state.activeFarmId);
         feedback.textContent = isFa() ? "پروفایل در حساب شما ذخیره شد." : "Farm profile saved to your account.";
       } else {
         store.setItem("vj_demo_profile",JSON.stringify(payload));
@@ -458,7 +462,9 @@
     const form=event.currentTarget,feedback=$("#irrigationEventFeedback");
     if(!state.connected||!state.activeFarmId){feedback.textContent=isFa()?"ابتدا وارد حساب شوید و یک مزرعه انتخاب کنید.":"Sign in and select a farm first.";return;}
     const raw=Object.fromEntries(new FormData(form).entries()),payload={};
-    for(const [key,value] of Object.entries(raw)){if(value==="")continue;payload[key]=["net_depth_mm","gross_depth_mm","volume_liters","duration_minutes"].includes(key)?Number(value):value;}
+    const measures=["net_depth_mm","gross_depth_mm","volume_liters","duration_minutes"];
+    if(!measures.some(key=>raw[key]!=="")){feedback.textContent=isFa()?"حداقل یکی از مقادیر عمق، حجم یا مدت آبیاری را وارد کنید.":"Enter at least one depth, volume or duration measurement.";return;}
+    for(const [key,value] of Object.entries(raw)){if(value==="")continue;payload[key]=measures.includes(key)?Number(value):value;}
     feedback.textContent=t("savingEvent");
     try{
       await apiRequest("/v1/farms/"+encodeURIComponent(state.activeFarmId)+"/irrigation-events",{method:"POST",body:JSON.stringify(payload)});
