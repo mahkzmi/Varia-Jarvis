@@ -5,6 +5,7 @@ from datetime import date
 from typing import Any, Callable
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -13,6 +14,7 @@ from ..agent.engine import VariaJarvisAgent
 from ..agent.models import AgentRequest, FarmProfile
 from ..agent.profile_store import InMemoryFarmProfileStore
 from ..planning import DailyForecastInput, plan_irrigation
+from ..auth import owner_resolver_from_env
 
 
 class FarmCreate(BaseModel):
@@ -34,7 +36,7 @@ class FarmUpdate(BaseModel):
     longitude: float | None = Field(default=None, ge=-180, le=180)
     crop: str | None = Field(default=None, max_length=100)
     cultivar: str | None = Field(default=None, max_length=100)
-    profile: dict[str, Any] = Field(default_factory=dict)
+    profile: dict[str, Any] | None = None
 
 
 class IrrigationEventIn(BaseModel):
@@ -111,13 +113,39 @@ def create_app(
     owner_resolver: Callable[[str], str] | None = None,
     agent_factory: Callable[[], VariaJarvisAgent] = VariaJarvisAgent,
     weather_assessor: Callable[..., dict] | None = None,
+    cors_origins: list[str] | None = None,
 ) -> FastAPI:
     """Create the API. Production MUST inject an owner_resolver that validates bearer tokens."""
     path = database_path or os.getenv("VARIAJARVIS_DB_PATH", "data/variajarvis.sqlite3")
     repo = FarmRepository(Database(path))
-    app = FastAPI(title="VariaJarvis API", version="0.8.0", description="Agricultural irrigation decision support API")
+    if owner_resolver is None:
+        owner_resolver = owner_resolver_from_env()
+    app = FastAPI(title="VariaJarvis API", version="0.9.0", description="Agricultural irrigation decision support API")
+    origins = cors_origins if cors_origins is not None else [
+        item.strip() for item in os.getenv("VARIAJARVIS_CORS_ORIGINS", "").split(",") if item.strip()
+    ]
+    if origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=origins,
+            allow_credentials=False,
+            allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+            allow_headers=["Authorization", "Content-Type", "Accept"],
+            max_age=600,
+        )
     bearer = HTTPBearer(auto_error=False)
     app.state.repository = repo
+
+    @app.middleware("http")
+    async def security_headers(request, call_next):
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        if request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https":
+            response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        return response
 
     def current_owner(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)) -> str:
         if credentials is None or owner_resolver is None:
@@ -165,7 +193,7 @@ def create_app(
     @app.patch("/v1/farms/{farm_id}", tags=["farms"])
     def update_farm(farm_id: str, body: FarmUpdate, owner: str = Depends(current_owner)):
         data = body.model_dump(exclude_unset=True)
-        profile = data.pop("profile", {})
+        profile = data.pop("profile", None)
         try:
             return repo.update_farm_profile(owner, farm_id, profile, **data)
         except (StorageNotFoundError, StorageValidationError) as exc:
@@ -194,10 +222,9 @@ def create_app(
 
     @app.post("/v1/farms/{farm_id}/soil-observations", status_code=201, tags=["history"])
     def add_soil_observation(farm_id: str, body: SoilObservationIn, owner: str = Depends(current_owner)):
-        data = body.model_dump(exclude={"ec_basis"})
+        data = body.model_dump()
         if body.ec_ds_m is not None and body.ec_basis is None:
             raise HTTPException(422, "ec_basis is required when ec_ds_m is supplied (ECw, ECe, or unknown)")
-        data["notes"] = ((data.get("notes") or "") + (f" [EC basis: {body.ec_basis}]" if body.ec_basis else "")).strip() or None
         try:
             return repo.add_soil_observation(owner, farm_id, **data)
         except (StorageNotFoundError, StorageValidationError) as exc:

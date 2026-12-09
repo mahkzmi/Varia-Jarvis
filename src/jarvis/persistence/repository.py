@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from typing import Any, Optional
 
 from .database import Database
+from ..agent.validation import ProfileValidationError, validate_profile_payload
 
 class StorageNotFoundError(LookupError):
     pass
@@ -54,8 +55,10 @@ class FarmRepository:
         lat = _optional_number(latitude, 'latitude', -90, 90)
         lon = _optional_number(longitude, 'longitude', -180, 180)
         profile = {} if profile is None else profile
-        if not isinstance(profile, dict):
-            raise StorageValidationError('profile must be an object')
+        try:
+            profile = validate_profile_payload(profile)
+        except ProfileValidationError as exc:
+            raise StorageValidationError(str(exc)) from exc
         farm_id, now = _id(), _now()
         with self.db.connect() as conn:
             conn.execute('INSERT INTO farms(id,owner_id,name,location_name,latitude,longitude,crop,cultivar,profile_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
@@ -79,8 +82,8 @@ class FarmRepository:
             rows = conn.execute(sql, (owner_id,)).fetchall()
         return [self._farm_dict(r) for r in rows]
 
-    def update_farm_profile(self, owner_id: str, farm_id: str, profile: dict, **fields) -> dict:
-        if not isinstance(profile, dict):
+    def update_farm_profile(self, owner_id: str, farm_id: str, profile: dict | None = None, **fields) -> dict:
+        if profile is not None and not isinstance(profile, dict):
             raise StorageValidationError('profile must be an object')
         allowed = {'name','location_name','latitude','longitude','crop','cultivar'}
         unknown = set(fields) - allowed
@@ -92,10 +95,25 @@ class FarmRepository:
             fields['latitude'] = _optional_number(fields['latitude'], 'latitude', -90, 90)
         if 'longitude' in fields:
             fields['longitude'] = _optional_number(fields['longitude'], 'longitude', -180, 180)
-        assignments = ['profile_json=?', 'updated_at=?'] + [f'{key}=?' for key in fields]
-        values = [_json(profile), _now(), *fields.values(), owner_id, farm_id]
         with self.db.connect() as conn:
-            cur = conn.execute(f"UPDATE farms SET {','.join(assignments)} WHERE owner_id=? AND id=? AND archived_at IS NULL", values)
+            row = conn.execute(
+                'SELECT profile_json FROM farms WHERE owner_id=? AND id=? AND archived_at IS NULL',
+                (owner_id, farm_id),
+            ).fetchone()
+            if row is None:
+                raise StorageNotFoundError('Farm not found')
+            merged_profile = json.loads(row['profile_json'])
+            if profile is not None:
+                try:
+                    merged_profile = validate_profile_payload(profile, base=merged_profile)
+                except ProfileValidationError as exc:
+                    raise StorageValidationError(str(exc)) from exc
+            assignments = ['profile_json=?', 'updated_at=?'] + [f'{key}=?' for key in fields]
+            values = [_json(merged_profile), _now(), *fields.values(), owner_id, farm_id]
+            cur = conn.execute(
+                f"UPDATE farms SET {','.join(assignments)} WHERE owner_id=? AND id=? AND archived_at IS NULL",
+                values,
+            )
             if cur.rowcount != 1:
                 raise StorageNotFoundError('Farm not found')
             self._audit(conn, owner_id, farm_id, 'farm.profile_updated', farm_id, {'fields': sorted(fields)})
@@ -128,15 +146,17 @@ class FarmRepository:
             rows = conn.execute('SELECT * FROM irrigation_events WHERE owner_id=? AND farm_id=? ORDER BY occurred_at DESC LIMIT ?', (owner_id,farm_id,limit)).fetchall()
         return [dict(r) for r in rows]
 
-    def add_soil_observation(self, owner_id: str, farm_id: str, observed_at: str, *, theta_vwc=None, depletion_mm=None, ec_ds_m=None, measurement_depth_cm=None, sensor_or_method=None, notes=None) -> dict:
+    def add_soil_observation(self, owner_id: str, farm_id: str, observed_at: str, *, theta_vwc=None, depletion_mm=None, ec_ds_m=None, ec_basis=None, measurement_depth_cm=None, sensor_or_method=None, notes=None) -> dict:
         self._ensure_farm(owner_id,farm_id)
         vals = [_optional_number(theta_vwc,'theta_vwc',0,1),_optional_number(depletion_mm,'depletion_mm',0),_optional_number(ec_ds_m,'ec_ds_m',0),_optional_number(measurement_depth_cm,'measurement_depth_cm',0)]
+        if ec_basis not in {None, 'ECw', 'ECe', 'unknown'}:
+            raise StorageValidationError('ec_basis must be ECw, ECe, or unknown')
         if measurement_depth_cm is not None and vals[3] == 0:
             raise StorageValidationError('measurement_depth_cm must be > 0')
         obs_id, now = _id(), _now()
         with self.db.connect() as conn:
-            conn.execute('INSERT INTO soil_observations(id,owner_id,farm_id,observed_at,theta_vwc,depletion_mm,ec_ds_m,measurement_depth_cm,sensor_or_method,notes,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-                         (obs_id,owner_id,farm_id,_required_text(observed_at,'observed_at'),*vals,sensor_or_method,notes,now))
+            conn.execute('INSERT INTO soil_observations(id,owner_id,farm_id,observed_at,theta_vwc,depletion_mm,ec_ds_m,measurement_depth_cm,sensor_or_method,notes,created_at,ec_basis) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+                         (obs_id,owner_id,farm_id,_required_text(observed_at,'observed_at'),*vals,sensor_or_method,notes,now,ec_basis))
             self._audit(conn,owner_id,farm_id,'soil.observation_recorded',obs_id,{})
         return self._get_child(owner_id,obs_id,'soil_observations','Soil observation not found')
 

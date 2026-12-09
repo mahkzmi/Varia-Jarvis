@@ -4,7 +4,7 @@ import sqlite3
 from pathlib import Path
 from typing import Union
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 _SCHEMA = r"""
 CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS soil_observations (
     theta_vwc REAL,
     depletion_mm REAL,
     ec_ds_m REAL,
+    ec_basis TEXT,
     measurement_depth_cm REAL,
     sensor_or_method TEXT,
     notes TEXT,
@@ -65,6 +66,7 @@ CREATE TABLE IF NOT EXISTS soil_observations (
     CHECK(theta_vwc IS NULL OR (theta_vwc >= 0 AND theta_vwc <= 1)),
     CHECK(depletion_mm IS NULL OR depletion_mm >= 0),
     CHECK(ec_ds_m IS NULL OR ec_ds_m >= 0),
+    CHECK(ec_basis IS NULL OR ec_basis IN ('ECw','ECe','unknown')),
     CHECK(measurement_depth_cm IS NULL OR measurement_depth_cm > 0)
 );
 CREATE INDEX IF NOT EXISTS idx_soil_farm_date ON soil_observations(owner_id, farm_id, observed_at DESC);
@@ -124,6 +126,13 @@ class Database:
     def initialize(self) -> None:
         with self.connect() as conn:
             conn.executescript(_SCHEMA)
+            conn.execute('INSERT OR IGNORE INTO schema_migrations(version) VALUES (1)')
+            columns = {row['name'] for row in conn.execute('PRAGMA table_info(soil_observations)').fetchall()}
+            if 'ec_basis' not in columns:
+                conn.execute(
+                    "ALTER TABLE soil_observations ADD COLUMN ec_basis TEXT "
+                    "CHECK(ec_basis IS NULL OR ec_basis IN ('ECw','ECe','unknown'))"
+                )
             conn.execute('INSERT OR IGNORE INTO schema_migrations(version) VALUES (?)', (SCHEMA_VERSION,))
 
     def health(self) -> dict:

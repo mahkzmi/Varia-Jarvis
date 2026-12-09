@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172d24">
+  <meta name="description" content="VariaJarvis — همیار علمی مدیریت آبیاری و آب مزرعه">
+  <title>VariaJarvis | همیار هوشمند آبیاری</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">رفتن به محتوای اصلی</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="ناوبری اصلی">
+      <a class="brand" href="#" aria-label="VariaJarvis home" data-page-link="overview">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img"><path d="M24 39V19M24 25C12 24 9 15 9 9c9 0 16 4 15 16ZM24 21C24 10 31 5 40 5c0 10-5 17-16 18ZM24 31C14 29 8 33 6 40c8 2 15-1 18-9ZM24 33c8-8 15-7 19-2-4 8-11 10-19 2Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-copy"><strong>Varia<span>Jarvis</span></strong><small data-i18n="brandTag">همیار هوشمند آبیاری</small></span>
+      </a>
+
+      <div class="workspace-label" data-i18n="workspace">فضای کار مزرعه</div>
+      <nav class="primary-nav">
+        <button class="nav-item active" type="button" data-page="overview"><span class="nav-icon">⌂</span><span data-i18n="navOverview">نمای کلی</span></button>
+        <button class="nav-item" type="button" data-page="farm"><span class="nav-icon">♧</span><span data-i18n="navFarm">پروفایل مزرعه</span></button>
+        <button class="nav-item" type="button" data-page="irrigation"><span class="nav-icon">◉</span><span data-i18n="navIrrigation">برنامه آبیاری</span></button>
+        <button class="nav-item" type="button" data-page="observations"><span class="nav-icon">⌁</span><span data-i18n="navObservations">مشاهدات خاک</span></button>
+        <button class="nav-item" type="button" data-page="assistant"><span class="nav-icon">✳</span><span data-i18n="navAssistant">دستیار زراعی</span></button>
+        <button class="nav-item" type="button" data-page="history"><span class="nav-icon">↗</span><span data-i18n="navHistory">سوابق و گزارش‌ها</span></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-help">
+          <span class="help-orb">?</span>
+          <div><strong data-i18n="needHelp">راهنمای شروع</strong><small data-i18n="helpText">اطلاعات مزرعه را کامل کنید.</small></div>
+          <button type="button" class="icon-button" data-page="farm" aria-label="راهنما">←</button>
+        </div>
+        <div class="profile-mini">
+          <span class="avatar">V</span>
+          <div><strong>Varia Studio</strong><small data-i18n="workspacePlan">نسخه آزمایشی</small></div>
+          <span class="status-dot" aria-label="وضعیت محلی"></span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-start">
+          <button class="icon-button mobile-menu" id="menuToggle" aria-label="باز کردن منو" aria-expanded="false">☰</button>
+          <div class="crumb"><span data-i18n="crumbProduct">VariaJarvis</span><span class="crumb-sep">/</span><strong id="currentCrumb" data-i18n="navOverview">نمای کلی</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <select class="farm-selector" id="farmSelector" aria-label="Select farm" hidden><option value="">انتخاب مزرعه</option></select><span class="demo-pill"><i></i><span data-i18n="demoMode">محیط نمایشی</span></span>
+          <button class="language-switch" id="languageToggle" type="button" aria-label="Switch language">EN</button>
+          <button class="icon-button settings-button" id="openSettings" type="button" aria-label="تنظیمات" title="تنظیمات">⚙</button>
+        </div>
+      </header>
+
+      <main id="main" class="main-content">
+        <section class="view active" data-view="overview">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow" data-i18n="overviewEyebrow">مدیریت هوشمند آب</p>
+              <h1 data-i18n="greeting">سلام، مزرعه امروز چه وضعی دارد؟</h1>
+              <p class="muted" data-i18n="overviewSub">وضعیت آب، داده‌های خاک و تصمیم بعدی آبیاری را یک‌جا ببینید.</p>
+            </div>
+            <div class="heading-meta">
+              <span class="date-chip" id="todayLabel">۹ دسامبر ۲۰۲۶</span>
+              <span class="location-chip"><span>⌖</span><span data-i18n="bamLocation">بم، کرمان</span></span>
+            </div>
+          </div>
+
+          <div class="demo-notice" role="note">
+            <span class="notice-symbol">i</span>
+            <p><strong data-i18n="demoNoticeTitle">این یک پیش‌نمایش تعاملی است.</strong> <span data-i18n="demoNoticeBody">اعداد و مزرعه نمایش‌داده‌شده داده آزمایشی هستند؛ هیچ توصیه‌ای برای اجرای واقعی آبیاری محسوب نمی‌شوند.</span></p>
+            <button type="button" class="text-button" id="connectFromNotice" data-i18n="connectApi">اتصال به API</button>
+          </div>
+
+          <div class="farm-banner">
+            <div class="farm-banner-copy">
+              <span class="banner-kicker" data-i18n="activeFarm">مزرعه فعال · نمونه سناریو</span>
+              <h2 data-i18n="farmTitle">نخلستان مضافتی بم</h2>
+              <p data-i18n="farmDescription">نخل بالغ بارده · آبیاری قطره‌ای · اقلیم گرم و خشک</p>
+              <div class="banner-tags"><span data-i18n="cropTag">خرمای مضافتی</span><span data-i18n="irrigationTag">قطره‌ای</span><span data-i18n="climateTag">گرم و خشک</span></div>
+            </div>
+            <div class="palm-art" aria-hidden="true">
+              <svg viewBox="0 0 330 210">
+                <defs><linearGradient id="sunset" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f6d69b"/><stop offset="1" stop-color="#e6a76d"/></linearGradient></defs>
+                <circle cx="244" cy="58" r="31" fill="#f7e3b8" opacity=".92"/>
+                <path d="M0 166Q82 135 160 166T330 159V210H0Z" fill="#bd9869" opacity=".62"/>
+                <path d="M0 184Q100 154 190 185T330 177V210H0Z" fill="#8f7755" opacity=".35"/>
+                <g stroke="#6b4c32" stroke-width="8" stroke-linecap="round" fill="none"><path d="M143 178Q150 128 147 91"/><path d="M235 180Q238 141 234 112"/></g>
+                <g stroke="#315b43" stroke-width="5" stroke-linecap="round" fill="none"><path d="M147 94Q96 48 65 76Q103 74 145 100"/><path d="M148 91Q113 23 78 35Q115 54 148 96"/><path d="M149 91Q152 23 191 20Q173 56 149 96"/><path d="M151 94Q206 48 228 71Q187 72 151 101"/><path d="M150 98Q89 88 80 118Q116 101 151 104"/><path d="M235 112Q193 67 172 83Q205 83 234 118"/><path d="M235 111Q220 48 251 39Q254 79 237 116"/><path d="M237 112Q285 73 305 97Q269 92 238 120"/></g>
+                <g fill="#a96c3f"><ellipse cx="153" cy="112" rx="4" ry="7"/><ellipse cx="161" cy="116" rx="4" ry="7"/><ellipse cx="229" cy="129" rx="4" ry="7"/></g>
+                <path d="M20 197Q100 186 166 198T310 196" stroke="#f6e1bf" stroke-width="2" fill="none" opacity=".6"/>
+              </svg>
+            </div>
+            <div class="banner-index"><span>01</span><span class="index-line"></span><span>06</span></div>
+          </div>
+
+          <div class="section-head">
+            <div><h2 data-i18n="todaySignals">شاخص‌های امروز</h2><p data-i18n="todaySignalsSub">خلاصه‌ای از وضعیت نمونه برای نمایش قابلیت‌ها</p></div>
+            <span class="source-label"><span class="source-dot"></span><span data-i18n="sampleData">داده نمونه</span></span>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric-card">
+              <div class="metric-top"><span class="metric-icon sun-icon">☼</span><span class="metric-label" data-i18n="et0Label">تبخیر و تعرق مرجع</span><span class="metric-info" title="ET0">i</span></div>
+              <div class="metric-value">۵٫۲ <small>mm/day</small></div>
+              <div class="metric-foot"><span data-i18n="et0Foot">ET₀ · نمونه محاسباتی</span><span class="metric-trend neutral">—</span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span class="metric-icon leaf-icon">✳</span><span class="metric-label" data-i18n="etcLabel">نیاز آبی گیاه</span><span class="metric-info" title="ETc">i</span></div>
+              <div class="metric-value">۴٫۷ <small>mm/day</small></div>
+              <div class="metric-foot"><span data-i18n="etcFoot">ETc · با Kc فرضی ۰٫۹</span><span class="metric-trend neutral">—</span></div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top"><span class="metric-icon soil-icon">⌁</span><span class="metric-label" data-i18n="depletionLabel">تخلیه آب ناحیه ریشه</span><span class="metric-info" title="Root-zone depletion">i</span></div>
+              <div class="metric-value">۶۵ <small>mm</small></div>
+              <div class="metric-foot"><span data-i18n="depletionFoot">در برابر آستانه RAW = ۶۰</span><span class="metric-trend warning">+۵</span></div>
+            </article>
+            <article class="metric-card metric-card-status">
+              <div class="metric-top"><span class="metric-icon water-icon">◉</span><span class="metric-label" data-i18n="decisionLabel">وضعیت مدل آبیاری</span></div>
+              <div class="metric-status" data-i18n="decisionValue">نیاز به بررسی آبیاری</div>
+              <div class="metric-foot"><span data-i18n="decisionFoot">عبور از آستانه تخلیه مجاز</span><span class="status-indicator"></span></div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel decision-panel">
+              <div class="panel-heading">
+                <div><span class="eyebrow" data-i18n="decisionEyebrow">تصمیم پیشنهادی مدل</span><h2 data-i18n="decisionTitle">زمان بررسی آبیاری فرا رسیده است</h2></div>
+                <span class="pill pill-warning" data-i18n="reviewRequired">نیازمند بررسی</span>
+              </div>
+              <p class="decision-intro" data-i18n="decisionIntro">در سناریوی نمونه، تخلیه آب ناحیه ریشه از آستانه RAW عبور کرده است. پیش از اجرا، داده‌های خاک و سامانه قطره‌ای را بررسی کنید.</p>
+              <div class="decision-stats">
+                <div><span data-i18n="rootDepletion">تخلیه فعلی</span><strong>۶۵ <small>mm</small></strong></div>
+                <div><span data-i18n="rawThreshold">آستانه RAW</span><strong>۶۰ <small>mm</small></strong></div>
+                <div><span data-i18n="rootWater">آب قابل استفاده کل (TAW)</span><strong>۱۵۰ <small>mm</small></strong></div>
+              </div>
+              <div class="threshold-wrap">
+                <div class="threshold-labels"><span data-i18n="availableWater">ذخیره آب قابل استفاده</span><strong>۴۳٪ <span data-i18n="depleted">تخلیه شده</span></strong></div>
+                <div class="threshold-track"><span class="threshold-fill" style="width:43.3%"></span><i class="threshold-marker" style="inset-inline-start:40%" title="RAW threshold"></i></div>
+                <div class="threshold-caption"><span data-i18n="fieldCapacity">ظرفیت زراعی</span><span data-i18n="rawMark">آستانه RAW</span><span data-i18n="wiltingPoint">نقطه پژمردگی دائم</span></div>
+              </div>
+              <div class="decision-actions">
+                <button class="button button-primary" type="button" data-page="irrigation"><span data-i18n="viewPlan">بررسی برنامه آبیاری</span><span aria-hidden="true">←</span></button>
+                <button class="button button-quiet" type="button" data-page="observations" data-i18n="addObservation">ثبت مشاهده خاک</button>
+              </div>
+              <p class="method-note"><span>ⓘ</span><span data-i18n="methodNote">مدل فعلی، ناحیه ریشه را یکنواخت فرض می‌کند و الگوی خیس‌شدگی موضعی قطره‌ای را شبیه‌سازی نمی‌کند.</span></p>
+            </article>
+
+            <article class="panel profile-panel">
+              <div class="panel-heading"><div><span class="eyebrow" data-i18n="farmReadiness">آمادگی داده مزرعه</span><h2 data-i18n="completeProfile">پروفایل مزرعه</h2></div><span class="completion">۷۵٪</span></div>
+              <div class="completion-track"><span style="width:75%"></span></div>
+              <p class="muted small" data-i18n="profilePrompt">برای دقیق‌تر شدن برآورد، این اطلاعات را تکمیل کنید.</p>
+              <ul class="check-list">
+                <li class="done"><span>✓</span><span data-i18n="locationKnown">موقعیت جغرافیایی</span><small data-i18n="registered">ثبت شده</small></li>
+                <li class="done"><span>✓</span><span data-i18n="cropKnown">محصول و رقم</span><small data-i18n="registered">ثبت شده</small></li>
+                <li class="done"><span>✓</span><span data-i18n="soilKnown">ویژگی‌های پایه خاک</span><small data-i18n="registered">ثبت شده</small></li>
+                <li><span class="pending-check">○</span><span data-i18n="sensorKnown">داده حسگر یا نمونه‌برداری</span><small data-i18n="notProvided">ارائه نشده</small></li>
+              </ul>
+              <button class="button button-outline full-width" type="button" data-page="farm"><span data-i18n="completeFarm">تکمیل مشخصات مزرعه</span><span>←</span></button>
+            </article>
+          </div>
+
+          <div class="bottom-grid">
+            <article class="panel trend-panel">
+              <div class="panel-heading"><div><span class="eyebrow" data-i18n="waterBalance">تراز آب خاک</span><h2 data-i18n="depletionTrend">روند تخلیه رطوبتی</h2></div><span class="source-label"><span class="source-dot"></span><span data-i18n="illustrative">نمایشی</span></span></div>
+              <div class="chart-legend"><span><i class="legend-line"></i><span data-i18n="depletionSeries">تخلیه نمونه</span></span><span><i class="legend-dash"></i><span data-i18n="rawSeries">آستانه RAW</span></span></div>
+              <div class="trend-chart" role="img" aria-label="نمودار نمایشی افزایش تخلیه رطوبتی در شش روز؛ داده واقعی حسگر نیست">
+                <div class="chart-y"><span>۸۰</span><span>۶۰</span><span>۴۰</span><span>۲۰</span><span>۰</span></div>
+                <div class="chart-area">
+                  <div class="chart-grid-lines"><i></i><i></i><i></i><i></i><i></i></div>
+                  <div class="raw-line"><span data-i18n="rawAxis">RAW ۶۰</span></div>
+                  <svg viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="areaFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#80a98b" stop-opacity=".35"/><stop offset="1" stop-color="#80a98b" stop-opacity="0"/></linearGradient></defs><path d="M0 112 C55 105 65 97 120 102 S185 86 240 88 S300 72 360 77 S425 58 480 64 S550 40 600 34 L600 180 L0 180Z" fill="url(#areaFill)"/><path d="M0 112 C55 105 65 97 120 102 S185 86 240 88 S300 72 360 77 S425 58 480 64 S550 40 600 34" fill="none" stroke="#477b59" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg>
+                  <div class="chart-x"><span>۰۱</span><span>۰۲</span><span>۰۳</span><span>۰۴</span><span>۰۵</span><span>۰۶</span></div>
+                </div>
+              </div>
+              <p class="chart-footnote" data-i18n="chartDisclaimer">این نمودار صرفاً برای نمایش رابط است و از حسگر یا ثبت روزانه دریافت نشده است.</p>
+            </article>
+
+            <article class="panel next-panel">
+              <div class="panel-heading"><div><span class="eyebrow" data-i18n="nextSteps">گام بعدی</span><h2 data-i18n="improveDecision">برای تصمیم مطمئن‌تر</h2></div><span class="next-icon">✦</span></div>
+              <div class="next-step"><span class="step-number">01</span><div><strong data-i18n="stepOne">رطوبت ناحیه ریشه را اندازه‌گیری کنید</strong><p data-i18n="stepOneText">عمق نمونه‌برداری و روش اندازه‌گیری را ثبت کنید.</p></div></div>
+              <div class="next-step"><span class="step-number">02</span><div><strong data-i18n="stepTwo">پارامترهای سامانه قطره‌ای را بررسی کنید</strong><p data-i18n="stepTwoText">دبی قطره‌چکان و تعداد قطره‌چکان هر درخت.</p></div></div>
+              <div class="next-step"><span class="step-number">03</span><div><strong data-i18n="stepThree">منبع Kc را مشخص کنید</strong><p data-i18n="stepThreeText">مقدار محلی یا مرجع و مرحله رشد را ثبت کنید.</p></div></div>
+              <button type="button" class="button button-outline full-width" data-page="farm"><span data-i18n="reviewInputs">بازبینی داده‌های ورودی</span><span>←</span></button>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" data-view="farm" hidden>
+          <div class="page-heading"><div><p class="eyebrow" data-i18n="farmEyebrow">پایه تصمیم‌های زراعی</p><h1 data-i18n="farmPageTitle">پروفایل مزرعه</h1><p class="muted" data-i18n="farmPageSub">مشخصات مکانی، محصول، خاک و سامانه آبیاری را ثبت کنید.</p></div><span class="source-label"><span class="source-dot"></span><span data-i18n="demoData">داده نمایشی</span></span></div>
+          <div class="form-layout">
+            <form class="panel form-panel" id="farmForm">
+              <div class="panel-heading"><div><span class="eyebrow" data-i18n="farmIdentity">شناسه مزرعه</span><h2 data-i18n="locationCrop">موقعیت و محصول</h2></div><span class="form-step">۱ / ۳</span></div>
+              <div class="field-grid">
+                <label class="field"><span data-i18n="farmName">نام مزرعه</span><input name="name" value="نخلستان مضافتی بم" required maxlength="120"></label>
+                <label class="field"><span data-i18n="location">موقعیت</span><input name="location_name" value="بم، استان کرمان"></label>
+                <label class="field"><span data-i18n="latitude">عرض جغرافیایی</span><input name="latitude" type="number" step="any" value="29.106"></label>
+                <label class="field"><span data-i18n="longitude">طول جغرافیایی</span><input name="longitude" type="number" step="any" value="58.357"></label>
+                <label class="field"><span data-i18n="elevation">ارتفاع از سطح دریا (m)</span><input name="elevation_m" type="number" value="1060"></label>
+                <label class="field"><span data-i18n="crop">محصول</span><input name="crop" value="Date palm"></label>
+                <label class="field"><span data-i18n="cultivar">رقم</span><input name="cultivar" value="Mazafati"></label>
+                <label class="field"><span data-i18n="palmAge">سن نخل (سال)</span><input name="palm_age_years" type="number" value="12" min="0"></label>
+              </div>
+              <div class="form-divider"></div>
+              <div class="panel-heading"><div><span class="eyebrow" data-i18n="soilProperties">ویژگی‌های خاک</span><h2 data-i18n="soilWaterParams">پارامترهای آب خاک</h2></div><span class="form-step">۲ / ۳</span></div>
+              <div class="field-grid">
+                <label class="field"><span data-i18n="fieldCapacity">ظرفیت زراعی (θFC)</span><input name="theta_fc" type="number" step=".001" value=".30"></label>
+                <label class="field"><span data-i18n="wiltingPoint">نقطه پژمردگی دائم (θWP)</span><input name="theta_wp" type="number" step=".001" value=".15"></label>
+                <label class="field"><span data-i18n="rootDepth">عمق مؤثر ریشه (m)</span><input name="root_depth_m" type="number" step=".1" value="1"></label>
+                <label class="field"><span data-i18n="depletionFraction">ضریب تخلیه مجاز (p)</span><input name="depletion_fraction_p" type="number" step=".01" value=".40"></label>
+                <label class="field"><span data-i18n="kc">ضریب گیاهی (Kc)</span><input name="kc" type="number" step=".01" value=".90"></label>
+                <label class="field"><span data-i18n="kcSource">منبع Kc</span><input name="kc_source" placeholder="منبع علمی / اندازه‌گیری محلی"></label>
+              </div>
+              <div class="form-divider"></div>
+              <div class="panel-heading"><div><span class="eyebrow" data-i18n="irrigationSystem">سامانه آبیاری</span><h2 data-i18n="dripParams">مشخصات قطره‌ای</h2></div><span class="form-step">۳ / ۳</span></div>
+              <div class="field-grid">
+                <label class="field"><span data-i18n="method">روش آبیاری</span><select name="irrigation_method"><option value="drip">قطره‌ای / Drip</option><option value="surface">سطحی / Surface</option><option value="sprinkler">بارانی / Sprinkler</option></select></label>
+                <label class="field"><span data-i18n="emitterFlow">دبی هر قطره‌چکان (L/h)</span><input name="emitter_flow_lph" type="number" step=".1" value="4"></label>
+                <label class="field"><span data-i18n="emittersPerPalm">تعداد قطره‌چکان هر نخل</span><input name="emitters_per_plant" type="number" value="4"></label>
+                <label class="field"><span data-i18n="efficiency">راندمان کاربرد آب (۰ تا ۱)</span><input name="irrigation_efficiency" type="number" step=".01" value=".80"></label>
+                <label class="field"><span data-i18n="density">تراکم (نخل در هکتار)</span><input name="planting_density_per_ha" type="number" value="100"></label>
+                <label class="field"><span data-i18n="area">مساحت (هکتار)</span><input name="area_ha" type="number" step=".1" value="1"></label>
+              </div>
+              <div class="form-actions"><span class="muted small" data-i18n="profileSaveNote">در نسخه نمایشی، اطلاعات فقط در همین مرورگر نگهداری می‌شود.</span><button class="button button-primary" type="submit" data-i18n="saveProfile">ذخیره پروفایل</button></div>
+              <p class="form-feedback" id="farmFeedback" role="status" aria-live="polite"></p>
+            </form>
+            <aside class="panel side-note">
+              <span class="note-icon">✳</span><h3 data-i18n="whyInputsMatter">چرا این اطلاعات مهم‌اند؟</h3>
+              <p data-i18n="whyInputsText">محاسبه TAW و RAW به FC، WP، عمق ریشه و ضریب p وابسته است. ارتفاع محل نیز در برآورد فشار و تابش ورودی ET₀ اثر دارد.</p>
+              <div class="formula-card"><span>TAW = 1000 × (θFC − θWP) × Zr</span><span>RAW = p × TAW</span></div>
+              <p class="small muted" data-i18n="inputCaution">مقادیر خاک و Kc باید از اندازه‌گیری یا منبع معتبر محلی بیایند؛ مقادیر پیش‌فرض صرفاً برای نمونه هستند.</p>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" data-view="irrigation" hidden>
+          <div class="page-heading"><div><p class="eyebrow" data-i18n="planEyebrow">برنامه‌ریزی مبتنی بر تراز آب</p><h1 data-i18n="planTitle">برنامه آبیاری</h1><p class="muted" data-i18n="planSub">ورودی‌ها را بررسی کنید و خروجی مدل را همراه با فرض‌ها ببینید.</p></div><span class="pill pill-warning" data-i18n="notOperational">غیرعملیاتی · نمونه</span></div>
+          <div class="plan-layout">
+            <form class="panel form-panel" id="planForm">
+              <div class="panel-heading"><div><span class="eyebrow" data-i18n="planInputs">ورودی‌های محاسبه</span><h2 data-i18n="soilWaterBalance">تراز آب ناحیه ریشه</h2></div><span class="form-step">01</span></div>
+              <div class="field-grid">
+                <label class="field"><span data-i18n="currentDepletion">تخلیه اولیه (mm)</span><input name="depletion" type="number" min="0" step=".1" value="65" required></label>
+                <label class="field"><span data-i18n="dailyEtc">ETc روزانه (mm/day)</span><input name="etc" type="number" min="0" step=".1" value="4.7" required></label>
+                <label class="field"><span data-i18n="rainfall">بارش مؤثر روزانه (mm)</span><input name="rain" type="number" min="0" step=".1" value="0"></label>
+                <label class="field"><span data-i18n="areaSqm">مساحت مزرعه (m²)</span><input name="area" type="number" min=".1" value="10000" required></label>
+                <label class="field"><span data-i18n="applicationEfficiency">راندمان کاربرد (۰ تا ۱)</span><input name="efficiency" type="number" min=".01" max="1" step=".01" value=".8" required></label>
+                <label class="field"><span data-i18n="effectiveRainFraction">ضریب بارش مؤثر</span><input name="rainFraction" type="number" min="0" max="1" step=".01" value=".7" required></label>
+              </div>
+              <div class="form-divider"></div>
+              <div class="field-grid">
+                <label class="field"><span data-i18n="taw">آب قابل استفاده کل TAW (mm)</span><input name="taw" type="number" min=".1" value="150" required></label>
+                <label class="field"><span data-i18n="pFraction">ضریب تخلیه مجاز p</span><input name="p" type="number" min=".01" max="1" step=".01" value=".4" required></label>
+                <label class="field"><span data-i18n="safetyMargin">حاشیه ایمنی (mm)</span><input name="margin" type="number" min="0" step=".1" value="0"></label>
+                <label class="field"><span data-i18n="planDate">تاریخ شروع</span><input name="start" type="date" value="2026-12-09" required></label>
+              </div>
+              <div class="form-actions"><span class="muted small" data-i18n="planDemoNote">محاسبه در این صفحه فقط نمونه‌سازی است؛ API هنوز متصل نیست.</span><button class="button button-primary" type="submit" data-i18n="calculatePlan">محاسبه نمونه</button></div>
+              <p class="form-feedback" id="planFeedback" role="status" aria-live="polite"></p>
+            </form>
+            <div class="panel plan-result" id="planResult" aria-live="polite">
+              <span class="result-orb">↗</span><span class="eyebrow" data-i18n="modelOutput">خروجی مدل نمونه</span><h2 data-i18n="resultPlaceholder">نتیجه محاسبه اینجا نمایش داده می‌شود</h2><p class="muted" data-i18n="resultPlaceholderText">ورودی‌ها را بررسی و دکمه محاسبه نمونه را انتخاب کنید. نتیجه با فرض‌ها و محدودیت‌ها نمایش داده خواهد شد.</p>
+            </div>
+          </div>
+          <div class="panel warning-panel"><span>ⓘ</span><p><strong data-i18n="modelLimitTitle">محدودیت علمی مدل:</strong> <span data-i18n="modelLimitText">این نسخه از مدل سطل یکنواخت ناحیه ریشه استفاده می‌کند؛ توزیع رطوبت زیر قطره‌چکان، لایه‌بندی خاک، رواناب، صعود موئینگی و تنش واقعی گیاه را شبیه‌سازی نمی‌کند. خروجی، فرمان آبیاری خودکار نیست.</span></p></div>
+        </section>
+
+        <section class="view" data-view="observations" hidden>
+          <div class="page-heading"><div><p class="eyebrow" data-i18n="observationEyebrow">پایش مزرعه</p><h1 data-i18n="observationTitle">ثبت مشاهدات خاک</h1><p class="muted" data-i18n="observationSub">اندازه‌گیری‌ها را با عمق، روش و مبنای EC ثبت کنید.</p></div><button class="button button-primary" type="button" id="focusObservation" data-i18n="newObservation">+ مشاهده جدید</button></div>
+          <div class="observation-layout">
+            <form class="panel form-panel" id="observationForm">
+              <div class="panel-heading"><div><span class="eyebrow" data-i18n="newRecord">ثبت داده جدید</span><h2 data-i18n="soilMeasurement">اندازه‌گیری رطوبت خاک</h2></div><span class="form-step">01</span></div>
+              <div class="field-grid">
+                <label class="field"><span data-i18n="measurementDate">تاریخ مشاهده</span><input type="date" name="observed_at" value="2026-12-09" required></label>
+                <label class="field"><span data-i18n="vwc">رطوبت حجمی (m³/m³)</span><input type="number" name="theta_vwc" min="0" max="1" step=".001" placeholder="مثلاً 0.24"></label>
+                <label class="field"><span data-i18n="depletion">تخلیه ناحیه ریشه (mm)</span><input type="number" name="depletion_mm" min="0" step=".1" placeholder="مثلاً 42"></label>
+                <label class="field"><span data-i18n="ecValue">هدایت الکتریکی (dS/m)</span><input type="number" name="ec_ds_m" min="0" step=".01" placeholder="مثلاً 1.2"></label>
+                <label class="field"><span data-i18n="ecBasis">مبنای EC</span><select name="ec_basis"><option value="">انتخاب کنید</option><option value="ECe">ECe · عصاره اشباع خاک</option><option value="ECw">ECw · آب آبیاری</option><option value="unknown">نامشخص</option></select></label>
+                <label class="field"><span data-i18n="depth">عمق نمونه‌برداری (cm)</span><input type="number" name="measurement_depth_cm" min=".1" step=".1" placeholder="مثلاً 30"></label>
+                <label class="field field-wide"><span data-i18n="methodSensor">روش / شناسه حسگر</span><input name="sensor_or_method" placeholder="TDR، پروب خازنی، روش وزنی..."></label>
+                <label class="field field-wide"><span data-i18n="notes">یادداشت</span><textarea name="notes" rows="3" placeholder="شرایط مشاهده، محل نمونه‌برداری و ..."></textarea></label>
+              </div>
+              <div class="form-actions"><span class="muted small" data-i18n="ecCaution">ECe و ECw را با هم مخلوط نکنید.</span><button class="button button-primary" type="submit" data-i18n="saveObservation">ذخیره مشاهده</button></div>
+              <p class="form-feedback" id="observationFeedback" role="status" aria-live="polite"></p>
+            </form>
+            <aside class="panel observation-guide"><span class="note-icon">⌁</span><h3 data-i18n="goodMeasurement">یک اندازه‌گیری قابل استفاده</h3><p data-i18n="measurementGuide">برای تفسیر درست، زمان، عمق، روش اندازه‌گیری و محل نمونه‌برداری را ثبت کنید. یک مقدار VWC بدون مشخص بودن عمق، نماینده کل ناحیه ریشه نیست.</p><div class="guide-row"><span>01</span><div><strong data-i18n="guideOne">عمق مشخص</strong><small data-i18n="guideOneText">مثلاً ۳۰ سانتی‌متر</small></div></div><div class="guide-row"><span>02</span><div><strong data-i18n="guideTwo">روش مشخص</strong><small data-i18n="guideTwoText">حسگر یا روش آزمایشگاهی</small></div></div><div class="guide-row"><span>03</span><div><strong data-i18n="guideThree">مبنای EC مشخص</strong><small data-i18n="guideThreeText">ECe، ECw یا نامشخص</small></div></div></aside>
+          </div>
+          <div class="panel records-panel"><div class="panel-heading"><div><span class="eyebrow" data-i18n="recentRecords">آخرین ورودی‌ها</span><h2 data-i18n="observationLog">دفتر ثبت مشاهدات</h2></div><span class="source-label"><span class="source-dot"></span><span data-i18n="sessionOnly">فقط این نشست</span></span></div><div id="observationList" class="empty-state"><span>⌁</span><strong data-i18n="noObservations">هنوز مشاهده‌ای ثبت نشده است.</strong><p data-i18n="noObservationsText">پس از ثبت اولین اندازه‌گیری، سوابق این نشست در این بخش دیده می‌شوند.</p></div></div>
+        </section>
+
+        <section class="view" data-view="assistant" hidden>
+          <div class="page-heading"><div><p class="eyebrow" data-i18n="assistantEyebrow">راهنمای تصمیم‌گیری</p><h1 data-i18n="assistantTitle">دستیار زراعی</h1><p class="muted" data-i18n="assistantSub">پاسخ‌های محاسباتی شفاف، با اعلام داده‌های لازم و محدودیت‌ها.</p></div><span class="pill pill-neutral" data-i18n="rulesEngine">موتور محاسباتی</span></div>
+          <div class="assistant-layout">
+            <div class="panel assistant-chat">
+              <div class="assistant-header"><span class="assistant-avatar">✳</span><div><strong>VariaJarvis</strong><small data-i18n="assistantOnline">راهنمای محاسباتی · بدون کنترل تجهیزات</small></div><span class="online-dot"></span></div>
+              <div class="chat-thread" id="chatThread" aria-live="polite">
+                <div class="chat-message assistant-message"><span class="chat-avatar">V</span><div><p data-i18n="assistantWelcome">سلام! برای ارزیابی علمی آبیاری می‌توانم به محاسبه ETc، بررسی TAW و RAW و تفسیر ورودی‌های خاک کمک کنم. برای شروع یکی از موضوعات زیر را انتخاب کنید.</p><small data-i18n="assistantCaveat">این نسخه پاسخ‌گوی قانون‌محور است؛ مدل زبانی یا مشاوره میدانی جایگزین نشده است.</small></div></div>
+              </div>
+              <div class="quick-prompts"><button type="button" data-prompt="etc" data-i18n="promptEtc">ETc چیست؟</button><button type="button" data-prompt="raw" data-i18n="promptRaw">آستانه RAW را توضیح بده</button><button type="button" data-prompt="data" data-i18n="promptData">چه داده‌هایی کم است؟</button></div>
+              <form class="chat-compose" id="chatForm"><label class="sr-only" for="chatInput" data-i18n="chatPlaceholder">سؤال خود را بنویسید...</label><input id="chatInput" name="message" maxlength="4000" placeholder="سؤال خود را بنویسید..." autocomplete="off"><button type="submit" aria-label="ارسال پیام">↑</button></form>
+            </div>
+            <aside class="panel assistant-context"><span class="eyebrow" data-i18n="contextTitle">زمینه فعلی</span><h2 data-i18n="contextFarm">نخلستان مضافتی بم</h2><div class="context-item"><span data-i18n="contextCrop">محصول</span><strong data-i18n="contextDatePalm">خرمای مضافتی</strong></div><div class="context-item"><span data-i18n="contextMethod">روش آبیاری</span><strong data-i18n="contextDrip">قطره‌ای</strong></div><div class="context-item"><span data-i18n="contextKc">Kc نمونه</span><strong>0.90</strong></div><div class="context-item"><span data-i18n="contextSoil">پارامتر خاک</span><strong>FC 0.30 · WP 0.15</strong></div><button type="button" class="button button-outline full-width" data-page="farm" data-i18n="editContext">ویرایش اطلاعات مزرعه</button></aside>
+          </div>
+        </section>
+
+        <section class="view" data-view="history" hidden>
+          <div class="page-heading"><div><p class="eyebrow" data-i18n="historyEyebrow">ردیابی و شفافیت</p><h1 data-i18n="historyTitle">سوابق و گزارش‌ها</h1><p class="muted" data-i18n="historySub">تاریخچه تصمیم‌ها، ورودی‌ها و منبع داده را دنبال کنید.</p></div><span class="pill pill-neutral" data-i18n="demoHistory">نمونه تاریخی</span></div>
+          <div class="metric-grid history-metrics"><article class="metric-card"><div class="metric-top"><span class="metric-label" data-i18n="irrigationCount">تعداد رخداد آبیاری</span></div><div class="metric-value">۳ <small data-i18n="events">رخداد</small></div><div class="metric-foot" data-i18n="sampleHistory">نمونه نمایشی</div></article><article class="metric-card"><div class="metric-top"><span class="metric-label" data-i18n="soilCount">مشاهدات خاک</span></div><div class="metric-value">۲ <small data-i18n="records">ثبت</small></div><div class="metric-foot" data-i18n="sampleHistory">نمونه نمایشی</div></article><article class="metric-card"><div class="metric-top"><span class="metric-label" data-i18n="planCount">برنامه‌های ذخیره‌شده</span></div><div class="metric-value">۱ <small data-i18n="plans">برنامه</small></div><div class="metric-foot" data-i18n="sampleHistory">نمونه نمایشی</div></article><article class="metric-card"><div class="metric-top"><span class="metric-label" data-i18n="waterRecorded">حجم آب ثبت‌شده</span></div><div class="metric-value">۴۵ <small>m³</small></div><div class="metric-foot" data-i18n="sampleHistory">نمونه نمایشی</div></article></div>
+          <div class="panel records-panel"><div class="panel-heading"><div><span class="eyebrow" data-i18n="timeline">خط زمانی</span><h2 data-i18n="recentActivity">فعالیت‌های اخیر</h2></div><span class="source-label"><span class="source-dot"></span><span data-i18n="illustrative">نمایشی</span></span></div><div class="timeline"><div class="timeline-item"><span class="timeline-mark mark-green"></span><div><strong data-i18n="eventIrrigation">ثبت رخداد آبیاری</strong><p data-i18n="eventIrrigationText">آبیاری قطره‌ای · ۱۲ mm خالص · داده ساختگی</p><small>۰۸ دسامبر ۲۰۲۶</small></div><span class="timeline-tag" data-i18n="recorded">ثبت شده</span></div><div class="timeline-item"><span class="timeline-mark mark-blue"></span><div><strong data-i18n="eventSoil">ثبت مشاهده خاک</strong><p>VWC = 0.18 · depth 30 cm · synthetic</p><small>۰۷ دسامبر ۲۰۲۶</small></div><span class="timeline-tag" data-i18n="recorded">ثبت شده</span></div><div class="timeline-item"><span class="timeline-mark mark-amber"></span><div><strong data-i18n="eventPlan">ایجاد برنامه آبیاری</strong><p data-i18n="eventPlanText">مدل سطل ناحیه ریشه · وضعیت پیشنهادی</p><small>۰۶ دسامبر ۲۰۲۶</small></div><span class="timeline-tag" data-i18n="proposed">پیشنهادی</span></div></div></div>
+        </section>
+
+        <footer class="app-footer"><span>© 2026 VariaJarvis · Varia Studio</span><span data-i18n="footerDisclaimer">ابزار پشتیبان تصمیم است؛ نه جایگزین اندازه‌گیری و قضاوت متخصص.</span></footer>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-heading"><div><span class="eyebrow" data-i18n="connection">اتصال و دسترسی</span><h2 id="settingsTitle" data-i18n="settingsTitle">تنظیم اتصال API</h2></div><button class="icon-button" type="button" data-close-modal aria-label="بستن">×</button></div>
+      <p class="muted small" data-i18n="settingsIntro">برای اتصال به بک‌اند، آدرس API و access token معتبر لازم است. توکن فقط تا پایان این نشست مرورگر نگهداری می‌شود.</p>
+      <form id="settingsForm">
+        <label class="field"><span data-i18n="apiUrl">آدرس پایه API</span><input name="apiBase" type="url" placeholder="https://api.example.com" autocomplete="url"></label>
+        <label class="field"><span data-i18n="accessToken">Access token</span><input name="token" type="password" placeholder="Bearer token" autocomplete="off"></label>
+        <div class="security-note"><span>🔒</span><span data-i18n="tokenNote">توکن در این نسخه به سرویس ثالث ارسال نمی‌شود و در storage دائمی ذخیره نمی‌شود. از توکن آزمایشی یا کوتاه‌عمر استفاده کنید.</span></div>
+        <div class="modal-actions"><button type="button" class="button button-quiet" id="disconnectApi" data-i18n="disconnectApi">قطع اتصال</button><button type="button" class="button button-quiet" data-close-modal data-i18n="cancel">انصراف</button><button type="submit" class="button button-primary" data-i18n="testConnection">ذخیره و بررسی اتصال</button></div>
+      </form>
+      <p class="form-feedback" id="settingsFeedback" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="mobile-scrim" id="mobileScrim"></div>
+</body>
+</html>
