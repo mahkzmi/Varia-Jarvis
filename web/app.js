@@ -170,7 +170,11 @@
     if (state.refreshToken) store.setItem("vj_refresh_token",state.refreshToken);
   }
   async function refreshAuthSession() {
-    if (!state.refreshToken) return false;
+    if (!state.refreshToken) {
+      state.token = "";
+      store.removeItem("vj_token");
+      return false;
+    }
     try {
       const session = await authRequest("/auth/v1/token?grant_type=refresh_token",{refresh_token:state.refreshToken});
       saveAuthSession(session);
@@ -187,7 +191,11 @@
       ...options,
       headers:{"Accept":"application/json",...(options.body?{"Content-Type":"application/json"}:{}),"Authorization":"Bearer "+state.token,...(options.headers||{})}
     });
-    if (response.status === 401 && retry && await refreshAuthSession()) return apiRequest(path,options,false);
+    if (response.status === 401 && retry) {
+      if (await refreshAuthSession()) return apiRequest(path,options,false);
+      setConnectionState(false);
+      renderFarmSelector();
+    }
     const body = response.status === 204 ? null : await response.json().catch(()=>null);
     if (!response.ok) {
       const detail = body?.detail || ("HTTP "+response.status);
