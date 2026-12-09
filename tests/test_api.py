@@ -13,6 +13,9 @@ def auth(token="token-a"):
 
 def test_auth_required_and_health(tmp_path):
     c = make_client(tmp_path)
+    root = c.get("/")
+    assert root.status_code == 200
+    assert root.json()["service"] == "VariaJarvis API"
     health = c.get("/health")
     assert health.status_code == 200
     assert health.json()["auth_configured"] is True
