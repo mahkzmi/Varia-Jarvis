@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 
 import jwt
 from jwt import PyJWKClient
+from jwt.exceptions import InvalidTokenError, PyJWKClientError
 
 
 _ASYMMETRIC_ALGORITHMS = ("ES256", "RS256", "EdDSA")
@@ -65,7 +66,7 @@ def create_supabase_owner_resolver(
                 )
             subject = claims.get("sub")
             return subject if isinstance(subject, str) and subject.strip() else None
-        except (jwt.InvalidTokenError, jwt.PyJWKClientError, ValueError, TypeError):
+        except (InvalidTokenError, PyJWKClientError, ValueError, TypeError):
             return None
 
     return resolve

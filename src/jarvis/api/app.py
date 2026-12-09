@@ -5,6 +5,7 @@ from datetime import date
 from typing import Any, Callable
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -13,6 +14,7 @@ from ..agent.engine import VariaJarvisAgent
 from ..agent.models import AgentRequest, FarmProfile
 from ..agent.profile_store import InMemoryFarmProfileStore
 from ..planning import DailyForecastInput, plan_irrigation
+from ..auth import owner_resolver_from_env
 
 
 class FarmCreate(BaseModel):
