@@ -337,6 +337,8 @@ def create_app(
             return result
         except StorageNotFoundError:
             raise HTTPException(404, detail="Farm not found")
+        except WeatherProviderError:
+            raise HTTPException(status_code=502, detail="Weather provider unavailable for this date; try a different date later")
         except (KeyError, TypeError, ValueError) as exc:
             raise HTTPException(422, detail=str(exc))
 
