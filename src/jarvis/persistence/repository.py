@@ -61,7 +61,7 @@ class FarmRepository:
             raise StorageValidationError(str(exc)) from exc
         farm_id, now = _id(), _now()
         with self.db.connect() as conn:
-            conn.execute('INSERT INTO farms(id,owner_id,name,location_name,latitude,longitude,crop,cultivar,profile_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+            conn.execute('INSERT INTO farms(id,owner_id,name,location_name,latitude,longitude,crop,cultivar,profile_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?, ?,?::jsonb,?,?)',
                          (farm_id, owner_id, name, location_name, lat, lon, crop, cultivar, _json(profile), now, now))
             self._audit(conn, owner_id, farm_id, 'farm.created', farm_id, {'name': name})
         return self.get_farm(owner_id, farm_id)
@@ -108,7 +108,7 @@ class FarmRepository:
                     merged_profile = validate_profile_payload(profile, base=merged_profile)
                 except ProfileValidationError as exc:
                     raise StorageValidationError(str(exc)) from exc
-            assignments = ['profile_json=?', 'updated_at=?'] + [f'{key}=?' for key in fields]
+            assignments = ['profile_json=?::jsonb', 'updated_at=?'] + [f'{key}=?' for key in fields]
             values = [_json(merged_profile), _now(), *fields.values(), owner_id, farm_id]
             cur = conn.execute(
                 f"UPDATE farms SET {','.join(assignments)} WHERE owner_id=? AND id=? AND archived_at IS NULL",
@@ -174,7 +174,7 @@ class FarmRepository:
             raise StorageValidationError('end_date must not precede start_date')
         plan_id, now = _id(), _now()
         with self.db.connect() as conn:
-            conn.execute('INSERT INTO irrigation_plans(id,owner_id,farm_id,created_at,start_date,end_date,status,inputs_json,results_json,assumptions_json) VALUES(?,?,?,?,?,?,?,?,?,?)',
+            conn.execute('INSERT INTO irrigation_plans(id,owner_id,farm_id,created_at,start_date,end_date,status,inputs_json,results_json,assumptions_json) VALUES(?,?,?,?,?,?,?,?::jsonb,?::jsonb,?::jsonb)',
                          (plan_id,owner_id,farm_id,now,start_date,end_date,status,_json(inputs),_json(results),_json(assumptions or {})))
             self._audit(conn,owner_id,farm_id,'irrigation_plan.created',plan_id,{'status':status})
         return self.get_irrigation_plan(owner_id,plan_id)
@@ -186,7 +186,8 @@ class FarmRepository:
             raise StorageNotFoundError('Irrigation plan not found')
         item=dict(row)
         for key in ('inputs_json','results_json','assumptions_json'):
-            item[key[:-5]] = json.loads(item.pop(key))
+            value = item.pop(key)
+            item[key[:-5]] = json.loads(value) if isinstance(value, str) else value
         return item
 
     def list_irrigation_plans(self, owner_id: str, farm_id: str, *, limit=50) -> list[dict]:
@@ -236,9 +237,9 @@ class FarmRepository:
 
     @staticmethod
     def _farm_dict(row):
-        item=dict(row); item['profile']=json.loads(item.pop('profile_json')); return item
+        item=dict(row); value=item.pop('profile_json'); item['profile']=json.loads(value) if isinstance(value, str) else value; return item
 
     @staticmethod
     def _audit(conn, owner_id, farm_id, event_type, entity_id, details):
-        conn.execute('INSERT INTO audit_events(owner_id,farm_id,event_type,entity_id,details_json,occurred_at) VALUES(?,?,?,?,?,?)',
+        conn.execute('INSERT INTO audit_events(owner_id,farm_id,event_type,entity_id,details_json,occurred_at) VALUES(?,?,?,?,?,?::jsonb)',
                      (owner_id,farm_id,event_type,entity_id,_json(details),_now()))
