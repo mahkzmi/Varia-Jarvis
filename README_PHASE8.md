@@ -1,33 +1,41 @@
-# VariaJarvis Phase 08 — API & Integration Layer
+# VariaJarvis — Phase 08 API & Integration Layer
 
-Phase 08 adds a versioned FastAPI application around the farm repository, agent and irrigation planner. It also packages the Phase 03–07 code required by these routes so this patch can be tested independently.
+This repository contains the integrated Phase 03–08 backend and the first bilingual web preview. For product overview and local setup, see [README.md](README.md).
 
-## Install in an isolated environment
-```powershell
-python -m pip install -r requirements-phase8.txt pytest httpx
-$env:PYTHONPATH = "src"
-python -m pytest -q
-```
+## API factory
 
-## Create the app
 ```python
 from jarvis.api import create_app
-app = create_app(database_path="data/variajarvis.sqlite3", owner_resolver=your_real_token_validator)
+from jarvis.weather.workflow import assess_farm_day
+
+app = create_app(
+    database_path="data/variajarvis.sqlite3",
+    owner_resolver=your_identity_provider_token_validator,
+    weather_assessor=assess_farm_day,
+)
 ```
 
-`owner_resolver(token)` MUST validate the token with the actual identity provider and return the stable account ID. Protected endpoints deliberately return 401 if it is not configured. Do not use a client-supplied owner ID or a fixed production token.
+If `owner_resolver` is omitted, the API loads the Supabase-compatible resolver when `SUPABASE_URL` is configured. Modern asymmetric JWT keys are read from JWKS; legacy HS256 projects may use `SUPABASE_JWT_SECRET`. Configure exact frontend origins through `VARIAJARVIS_CORS_ORIGINS`.
 
-## Included
-- FastAPI app factory and Pydantic request contracts
-- owner-scoped farm CRUD/archive endpoints
-- irrigation and soil history endpoints
-- irrigation planning and plan lifecycle endpoints
-- chat endpoint with persistent farm profile updates
-- optional daily weather assessment endpoint (inject `assess_farm_day`)
-- generated OpenAPI/Swagger documentation
-- regression tests for Phases 03–07 plus Phase 08 API tests
+## API capabilities
+
+- Owner-scoped farm create/read/update/archive.
+- Irrigation-event and soil-observation history.
+- Deterministic irrigation-plan creation and lifecycle status.
+- Rule-based agent responses and validated farm-profile updates.
+- Optional NASA POWER → FAO-56 ET₀ → ETc daily assessment.
+- Supabase-compatible JWT verification, security headers, allowlisted CORS and generated OpenAPI docs at `/docs`.
+- Structured soil EC basis with SQLite schema migration v2 and profile-field validation.
 
 ## Validation
-Tested in the isolated package environment: **53 passed**. Tests use temporary SQLite databases and mocked identity resolution. NASA POWER live network access, production JWT validation, and deployment were not tested. This package has not been installed into the user's Windows repository.
 
-See `docs/08_API_AND_INTEGRATION.md` for routes, authentication contract, payloads, and production limitations.
+The latest successful GitHub Actions run on the current feature branch:
+- **81 Python tests passed**.
+- Frontend JavaScript syntax check passed.
+- One Starlette/httpx test-client deprecation warning remains.
+
+The suite uses temporary SQLite databases and mocked identity resolution. It does not certify a production Supabase project, managed database deployment, browser E2E, live weather quality or a real field pilot.
+
+## Production boundary
+
+The current SQLite adapter, unconfigured production auth project, non-durable chat sessions and unvalidated local crop coefficients prevent production launch. See [docs/09_PRODUCT_READINESS.md](docs/09_PRODUCT_READINESS.md).
