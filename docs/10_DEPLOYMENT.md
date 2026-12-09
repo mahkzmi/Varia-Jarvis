@@ -8,7 +8,8 @@
 - Framework: static / no framework
 - Branch: `feat/market-ready-mvp`
 - Deployment target: preview
-- The preview project has Vercel SSO protection enabled; the owner must sign in to Vercel to view the deployment.
+- The production alias is `https://variajarvis-preview.vercel.app`.
+- SSO and password protection are disabled for this public preview.
 
 The static preview has response security headers in `web/vercel.json`. It does not host the Python API.
 
@@ -45,21 +46,20 @@ Configure these in the backend host's secret/environment settings, never in Git:
 | `SUPABASE_JWT_SECRET` | Only for legacy HS256 | Legacy symmetric JWT secret; do not set when using modern asymmetric signing unless required by the project |
 | `VARIAJARVIS_CORS_ORIGINS` | Yes for cross-origin web/API | Comma-separated exact frontend origins, e.g. the Vercel preview origin and later the production domain |
 | `VARIAJARVIS_DB_PATH` | Local SQLite only | Local database file path |
-| `DATABASE_URL` | Pending PostgreSQL adapter | Private PostgreSQL connection URI; do not put it in frontend variables |
+| `DATABASE_URL` | Yes in hosted API | Supabase PostgreSQL connection URI (backend secret only); use SSL and never expose it to the browser |
 
 The JWT resolver validates the token's signature, issuer, audience (`authenticated`), expiry and required claims. The authenticated Supabase user UUID (`sub`) becomes the owner scope.
 
-## Production API database
+## PostgreSQL application adapter
 
-The Supabase PostgreSQL database and RLS schema now exist, but the application repository still uses a SQLite-specific adapter. The schema provisioning is not yet a completed application database integration.
+The API now selects `PostgresDatabase` when `DATABASE_URL` is configured and retains SQLite for local development/tests. The adapter uses psycopg 3, TLS, per-unit-of-work transactions, PostgreSQL UUID adaptation, JSONB casts, and the provisioned schema. The repository continues to scope every operation by the authenticated owner UUID. The hosted API is not deploy-ready until the private `DATABASE_URL` has been entered in the backend host's secret manager and the live PostgreSQL integration tests pass.
 
-Before a production API deployment:
-1. Implement and test a PostgreSQL repository/transaction adapter against this schema.
-2. Establish a secure backend-only database connection mechanism and store its credential in the backend host's secret manager.
-3. Add end-to-end authentication (signup, login, refresh, logout) to the web application and verify the Supabase JWT flow.
-4. Migrate existing local SQLite records only if/when real user data exists; do not migrate demo data.
-5. Test tenant isolation, concurrent writes, backup/restore and failure recovery.
-6. Configure the API's exact CORS allowlist, rate limits, monitoring and Supabase Auth email settings.
+Remaining hosted integration gates:
+1. Deploy the Python API to a backend host in Frankfurt and set `DATABASE_URL`, `SUPABASE_URL`, and exact `VARIAJARVIS_CORS_ORIGINS` as server-side environment variables.
+2. Add end-to-end signup, login, refresh and logout to the web application; use only the publishable key in the browser.
+3. Migrate real SQLite records only if/when real user data exists; never migrate demo data.
+4. Test tenant isolation, concurrent writes, backup/restore and failure recovery.
+5. Configure rate limits, monitoring, alerts and Supabase Auth email settings.
 
 ## Current release boundary
 
