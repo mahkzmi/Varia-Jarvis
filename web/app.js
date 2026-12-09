@@ -361,7 +361,7 @@
     selector.value = state.activeFarmId || "";
   }
   function clearFarmForm() {
-    $("#farmForm input").forEach(input => { input.value = ""; });
+    $("input", $("#farmForm")).forEach(input => { input.value = ""; });
     $("#farmFeedback").textContent = isFa() ? "برای ایجاد مزرعه، اطلاعات واقعی را وارد کنید؛ مقادیر نمونه پاک شده‌اند." : "Enter real farm details to create a farm; demo defaults have been cleared.";
   }
   function clearPlanInputs(){
