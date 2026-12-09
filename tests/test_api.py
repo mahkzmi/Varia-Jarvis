@@ -132,3 +132,14 @@ def test_production_entrypoint_wires_weather_assessor():
     from jarvis.weather import assess_farm_day
 
     assert production_app.state.weather_assessor is assess_farm_day
+
+
+def test_weather_assessment_can_be_enabled_for_render_factory(tmp_path, monkeypatch):
+    from jarvis.weather import assess_farm_day
+
+    monkeypatch.setenv("VARIAJARVIS_ENABLE_WEATHER_ASSESSMENT", "true")
+    app = create_app(
+        database_path=str(tmp_path / "weather-enabled.sqlite3"),
+        owner_resolver=lambda token: "alice" if token == "token-a" else None,
+    )
+    assert app.state.weather_assessor is assess_farm_day
