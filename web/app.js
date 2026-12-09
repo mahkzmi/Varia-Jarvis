@@ -62,7 +62,7 @@
     eventIrrigation:"ثبت رخداد آبیاری",eventIrrigationText:"آبیاری قطره‌ای · ۱۲ mm خالص · داده ساختگی",eventSoil:"ثبت مشاهده خاک",eventPlan:"ایجاد برنامه آبیاری",eventPlanText:"مدل سطل ناحیه ریشه · وضعیت پیشنهادی",recorded:"ثبت شده",proposed:"پیشنهادی",
     footerDisclaimer:"ابزار پشتیبان تصمیم است؛ نه جایگزین اندازه‌گیری و قضاوت متخصص.",connection:"حساب کاربری",settingsTitle:"ورود به VariaJarvis",settingsIntro:"با ایمیل خود وارد شوید یا یک حساب کاربری بسازید. اتصال به مزرعه شما پس از ورود به‌صورت خودکار برقرار می‌شود.",
     emailLabel:"ایمیل",passwordLabel:"رمز عبور",tokenNote:"رمز عبور مستقیماً به Supabase Auth ارسال می‌شود؛ توکن نشست فقط در حافظه نشست همین مرورگر نگهداری می‌شود.",
-    cancel:"انصراف",signIn:"ورود",signUp:"ساخت حساب",signOut:"خروج از حساب"
+    realDataLabel:"ثبت داده واقعی",recordIrrigationTitle:"ثبت رخداد آبیاری",eventDate:"تاریخ آبیاری",netDepth:"عمق خالص (mm)",grossDepth:"عمق ناخالص (mm)",volumeLiters:"حجم آب (L)",durationMinutes:"مدت آبیاری (دقیقه)",irrigationMethod:"روش آبیاری",selectMethod:"انتخاب کنید",dripMethod:"قطره‌ای",surfaceMethod:"سطحی",sprinklerMethod:"بارانی",otherMethod:"سایر",notes:"یادداشت",saveEvent:"ذخیره رخداد",farmOnlyNote:"اطلاعات فقط برای مزرعه انتخاب‌شده ذخیره می‌شود.",accountData:"داده حساب کاربری",basedOnEvents:"بر اساس رخدادهای ثبت‌شده",selectFarm:"مزرعه را انتخاب کنید",signInSelectFarm:"برای مشاهده سوابق، وارد حساب شوید و یک مزرعه انتخاب کنید.",noFarmHistory:"هنوز سابقه‌ای برای این مزرعه ثبت نشده است.",loadingFarmRecords:"در حال دریافت سوابق مزرعه…",loadHistoryFailed:"دریافت سوابق ناموفق: ",savingEvent:"در حال ذخیره رخداد…",eventSaved:"رخداد آبیاری در سوابق مزرعه ذخیره شد.",saveFailed:"ذخیره ناموفق: ",irrigationEventTitle:"رخداد آبیاری",soilObservationTitle:"مشاهده خاک",irrigationPlanTitle:"برنامه آبیاری",accountDataBadge:"داده واقعی حساب",historyFromApi:"دریافت‌شده از API",awaitingFarm:"در انتظار انتخاب مزرعه",cancel:"انصراف",signIn:"ورود",signUp:"ساخت حساب",signOut:"خروج از حساب"
   };
   const en = {
     skip:"Skip to main content",brandTag:"Smart irrigation copilot",workspace:"FARM WORKSPACE",
@@ -110,7 +110,7 @@
     eventIrrigation:"Irrigation event recorded",eventIrrigationText:"Drip irrigation · 12 mm net · synthetic data",eventSoil:"Soil observation recorded",eventPlan:"Irrigation plan created",eventPlanText:"Root-zone bucket model · proposed status",recorded:"RECORDED",proposed:"PROPOSED",
     footerDisclaimer:"Decision-support tool; not a substitute for measurement or professional judgement.",connection:"ACCOUNT",settingsTitle:"Sign in to VariaJarvis",settingsIntro:"Sign in with your email or create an account. Your farm API connection is established automatically after sign-in.",
     emailLabel:"Email",passwordLabel:"Password",tokenNote:"Your password is sent directly to Supabase Auth; the session token stays in this browser session only.",
-    cancel:"Cancel",signIn:"Sign in",signUp:"Create account",signOut:"Sign out"
+    realDataLabel:"LIVE RECORD",recordIrrigationTitle:"Record irrigation event",eventDate:"Irrigation date",netDepth:"Net depth (mm)",grossDepth:"Gross depth (mm)",volumeLiters:"Water volume (L)",durationMinutes:"Duration (minutes)",irrigationMethod:"Irrigation method",selectMethod:"Select",dripMethod:"Drip",surfaceMethod:"Surface",sprinklerMethod:"Sprinkler",otherMethod:"Other",notes:"Notes",saveEvent:"Save event",farmOnlyNote:"This record is saved only to the selected farm.",accountData:"Account data",basedOnEvents:"From saved irrigation events",selectFarm:"Select a farm",signInSelectFarm:"Sign in and select a farm to view records.",noFarmHistory:"No records have been saved for this farm yet.",loadingFarmRecords:"Loading farm records…",loadHistoryFailed:"Could not load farm history: ",savingEvent:"Saving irrigation event…",eventSaved:"Irrigation event saved to farm history.",saveFailed:"Save failed: ",irrigationEventTitle:"Irrigation event",soilObservationTitle:"Soil observation",irrigationPlanTitle:"Irrigation plan",accountDataBadge:"ACCOUNT DATA",historyFromApi:"LOADED FROM API",awaitingFarm:"AWAITING FARM",cancel:"Cancel",signIn:"Sign in",signUp:"Create account",signOut:"Sign out"
   };
   const dict = () => state.locale === "fa" ? fa : en;
   const t = key => dict()[key] || key;
@@ -287,7 +287,7 @@
   async function loadFarmData(farmId) {
     if(!state.connected || !farmId){renderHistory();return;}
     const feedback=$("#historyFeedback");
-    feedback.textContent=isFa()?"در حال دریافت سوابق مزرعه…":"Loading farm records…";
+    feedback.textContent=t("loadingFarmRecords");
     try{
       const base="/v1/farms/"+encodeURIComponent(farmId);
       const [events,observations,plans,summary]=await Promise.all([
@@ -303,7 +303,7 @@
       state.historySummary=summary;
       renderObservations();renderHistory();
       feedback.textContent="";
-    }catch(error){feedback.textContent=(isFa()?"دریافت سوابق ناموفق: ":"Could not load farm history: ")+error.message;}
+    }catch(error){feedback.textContent=t("loadHistoryFailed")+error.message;}
   }
   function formatRecordDate(value){
     if(!value)return "—";
@@ -319,17 +319,17 @@
     $("#planCountValue").textContent=fmt(summary.irrigation_plan_count);
     $("#waterRecordedValue").textContent=fmt((Number(summary.recorded_irrigation_volume_liters)||0)/1000);
     const live=Boolean(state.connected&&state.activeFarmId);
-    $("#historySourceBadge").textContent=live?(isFa()?"داده واقعی حساب":"ACCOUNT DATA"):(isFa()?"مزرعه انتخاب نشده":"NO FARM SELECTED");
-    $("#historySourceLabel").textContent=live?(isFa()?"دریافت‌شده از API":"LOADED FROM API"):(isFa()?"در انتظار انتخاب مزرعه":"AWAITING FARM");
+    $("#historySourceBadge").textContent=live?t("accountDataBadge"):t("selectFarm");
+    $("#historySourceLabel").textContent=live?t("historyFromApi"):t("awaitingFarm");
     const items=[
-      ...state.irrigationEvents.map(x=>({kind:"irrigation",date:x.occurred_at,title:isFa()?"رخداد آبیاری":"Irrigation event",description:[x.method,x.net_depth_mm!=null?x.net_depth_mm+" mm net":null,x.volume_liters!=null?fmt(x.volume_liters)+" L":null,x.duration_minutes!=null?fmt(x.duration_minutes)+" min":null].filter(Boolean).join(" · ")||x.notes||"—",status:isFa()?"ثبت شده":"RECORDED"})),
-      ...state.observations.map(x=>({kind:"soil",date:x.observed_at,title:isFa()?"مشاهده خاک":"Soil observation",description:[x.theta_vwc!=null?"VWC "+x.theta_vwc:null,x.depletion_mm!=null?x.depletion_mm+" mm depletion":null,x.ec_ds_m!=null?"EC "+x.ec_ds_m+" dS/m ("+(x.ec_basis||"?")+")":null,x.measurement_depth_cm!=null?x.measurement_depth_cm+" cm":null].filter(Boolean).join(" · ")||x.notes||"—",status:isFa()?"ثبت شده":"RECORDED"})),
-      ...state.irrigationPlans.map(x=>({kind:"plan",date:x.created_at||x.start_date,title:isFa()?"برنامه آبیاری":"Irrigation plan",description:(x.start_date||"")+" → "+(x.end_date||"")+" · "+(x.status||"proposed"),status:x.status||"proposed"}))
+      ...state.irrigationEvents.map(x=>({kind:"irrigation",date:x.occurred_at,title:t("irrigationEventTitle"),description:[x.method,x.net_depth_mm!=null?x.net_depth_mm+" mm net":null,x.volume_liters!=null?fmt(x.volume_liters)+" L":null,x.duration_minutes!=null?fmt(x.duration_minutes)+" min":null].filter(Boolean).join(" · ")||x.notes||"—",status:isFa()?"ثبت شده":"RECORDED"})),
+      ...state.observations.map(x=>({kind:"soil",date:x.observed_at,title:t("soilObservationTitle"),description:[x.theta_vwc!=null?"VWC "+x.theta_vwc:null,x.depletion_mm!=null?x.depletion_mm+" mm depletion":null,x.ec_ds_m!=null?"EC "+x.ec_ds_m+" dS/m ("+(x.ec_basis||"?")+")":null,x.measurement_depth_cm!=null?x.measurement_depth_cm+" cm":null].filter(Boolean).join(" · ")||x.notes||"—",status:isFa()?"ثبت شده":"RECORDED"})),
+      ...state.irrigationPlans.map(x=>({kind:"plan",date:x.created_at||x.start_date,title:t("irrigationPlanTitle"),description:(x.start_date||"")+" → "+(x.end_date||"")+" · "+(x.status||"proposed"),status:x.status||"proposed"}))
     ].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0)).slice(0,30);
     const timeline=$("#historyTimeline");
     if(!live||!items.length){
       timeline.className="timeline empty-state";
-      timeline.textContent=!live?(isFa()?"برای مشاهده سوابق، وارد حساب شوید و یک مزرعه انتخاب کنید.":"Sign in and select a farm to view its records."):(isFa()?"هنوز سابقه‌ای برای این مزرعه ثبت نشده است.":"No records have been saved for this farm yet.");
+      timeline.textContent=!live?t("signInSelectFarm"):t("noFarmHistory");
       return;
     }
     timeline.className="timeline";
@@ -459,12 +459,12 @@
     if(!state.connected||!state.activeFarmId){feedback.textContent=isFa()?"ابتدا وارد حساب شوید و یک مزرعه انتخاب کنید.":"Sign in and select a farm first.";return;}
     const raw=Object.fromEntries(new FormData(form).entries()),payload={};
     for(const [key,value] of Object.entries(raw)){if(value==="")continue;payload[key]=["net_depth_mm","gross_depth_mm","volume_liters","duration_minutes"].includes(key)?Number(value):value;}
-    feedback.textContent=isFa()?"در حال ذخیره رخداد…":"Saving irrigation event…";
+    feedback.textContent=t("savingEvent");
     try{
       await apiRequest("/v1/farms/"+encodeURIComponent(state.activeFarmId)+"/irrigation-events",{method:"POST",body:JSON.stringify(payload)});
       await loadFarmData(state.activeFarmId);form.reset();form.elements.occurred_at.value=new Date().toISOString().slice(0,10);
-      feedback.textContent=isFa()?"رخداد آبیاری در سوابق مزرعه ذخیره شد.":"Irrigation event saved to farm history.";
-    }catch(error){feedback.textContent=(isFa()?"ذخیره ناموفق: ":"Save failed: ")+error.message;}
+      feedback.textContent=t("eventSaved");
+    }catch(error){feedback.textContent=t("saveFailed")+error.message;}
   }
   const answers={
     etc:{
