@@ -74,16 +74,16 @@
 
           <div class="demo-notice" role="note">
             <span class="notice-symbol">i</span>
-            <p><strong data-i18n="demoNoticeTitle">این یک پیش‌نمایش تعاملی است.</strong> <span data-i18n="demoNoticeBody">اعداد و مزرعه نمایش‌داده‌شده داده آزمایشی هستند؛ هیچ توصیه‌ای برای اجرای واقعی آبیاری محسوب نمی‌شوند.</span></p>
+            <p><strong id="demoNoticeTitle" data-i18n="demoNoticeTitle">این یک پیش‌نمایش تعاملی است.</strong> <span id="demoNoticeBody" data-i18n="demoNoticeBody">اعداد و مزرعه نمایش‌داده‌شده داده آزمایشی هستند؛ هیچ توصیه‌ای برای اجرای واقعی آبیاری محسوب نمی‌شوند.</span></p>
             <button type="button" class="text-button" id="connectFromNotice" data-i18n="connectApi">اتصال به API</button>
           </div>
 
           <div class="farm-banner">
             <div class="farm-banner-copy">
-              <span class="banner-kicker" data-i18n="activeFarm">مزرعه فعال · نمونه سناریو</span>
-              <h2 data-i18n="farmTitle">نخلستان مضافتی بم</h2>
-              <p data-i18n="farmDescription">نخل بالغ بارده · آبیاری قطره‌ای · اقلیم گرم و خشک</p>
-              <div class="banner-tags"><span data-i18n="cropTag">خرمای مضافتی</span><span data-i18n="irrigationTag">قطره‌ای</span><span data-i18n="climateTag">گرم و خشک</span></div>
+              <span class="banner-kicker" id="overviewFarmKicker" data-i18n="activeFarm">مزرعه فعال · نمونه سناریو</span>
+              <h2 id="overviewFarmTitle" data-i18n="farmTitle">نخلستان مضافتی بم</h2>
+              <p id="overviewFarmDescription" data-i18n="farmDescription">نخل بالغ بارده · آبیاری قطره‌ای · اقلیم گرم و خشک</p>
+              <div class="banner-tags"><span id="overviewCropTag" data-i18n="cropTag">خرمای مضافتی</span><span id="overviewIrrigationTag" data-i18n="irrigationTag">قطره‌ای</span><span id="overviewClimateTag" data-i18n="climateTag">گرم و خشک</span></div>
             </div>
             <div class="palm-art" aria-hidden="true">
               <svg viewBox="0 0 330 210">
@@ -105,7 +105,7 @@
             <span class="source-label"><span class="source-dot"></span><span data-i18n="sampleData">داده نمونه</span></span>
           </div>
 
-          <div class="metric-grid">
+          <div class="metric-grid" id="overviewDemoMetrics">
             <article class="metric-card">
               <div class="metric-top"><span class="metric-icon sun-icon">☼</span><span class="metric-label" data-i18n="et0Label">تبخیر و تعرق مرجع</span><span class="metric-info" title="ET0">i</span></div>
               <div class="metric-value">۵٫۲ <small>mm/day</small></div>
@@ -128,7 +128,7 @@
             </article>
           </div>
 
-          <div class="dashboard-grid">
+          <div class="dashboard-grid" id="overviewDemoDashboard">
             <article class="panel decision-panel">
               <div class="panel-heading">
                 <div><span class="eyebrow" data-i18n="decisionEyebrow">تصمیم پیشنهادی مدل</span><h2 data-i18n="decisionTitle">زمان بررسی آبیاری فرا رسیده است</h2></div>
@@ -166,7 +166,7 @@
             </article>
           </div>
 
-          <div class="bottom-grid">
+          <div class="bottom-grid" id="overviewDemoBottom">
             <article class="panel trend-panel">
               <div class="panel-heading"><div><span class="eyebrow" data-i18n="waterBalance">تراز آب خاک</span><h2 data-i18n="depletionTrend">روند تخلیه رطوبتی</h2></div><span class="source-label"><span class="source-dot"></span><span data-i18n="illustrative">نمایشی</span></span></div>
               <div class="chart-legend"><span><i class="legend-line"></i><span data-i18n="depletionSeries">تخلیه نمونه</span></span><span><i class="legend-dash"></i><span data-i18n="rawSeries">آستانه RAW</span></span></div>
@@ -190,6 +190,25 @@
               <button type="button" class="button button-outline full-width" data-page="farm"><span data-i18n="reviewInputs">بازبینی داده‌های ورودی</span><span>←</span></button>
             </article>
           </div>
+        <section class="panel live-overview-panel" id="overviewLivePanel" hidden>
+            <div class="panel-heading"><div><span class="eyebrow" data-i18n="accountOverview">نمای حساب کاربری</span><h2 id="overviewLiveTitle" data-i18n="selectFarm">یک مزرعه انتخاب کنید</h2></div><span class="pill pill-neutral" data-i18n="accountDataBadge">داده واقعی حساب</span></div>
+            <div class="metric-grid">
+              <article class="metric-card"><div class="metric-top"><span class="metric-label" data-i18n="latestDepletion">آخرین تخلیه ثبت‌شده</span></div><div class="metric-value"><span id="overviewDepletion">—</span> <small>mm</small></div><div class="metric-foot" id="overviewDepletionDate">—</div></article>
+              <article class="metric-card"><div class="metric-top"><span class="metric-label" data-i18n="rawThreshold">آستانه RAW</span></div><div class="metric-value"><span id="overviewRaw">—</span> <small>mm</small></div><div class="metric-foot" data-i18n="calculatedFromProfile">محاسبه از FC، WP، عمق ریشه و p</div></article>
+              <article class="metric-card"><div class="metric-top"><span class="metric-label" data-i18n="recordedEvents">رخدادهای آبیاری</span></div><div class="metric-value"><span id="overviewEvents">0</span></div><div class="metric-foot" data-i18n="accountData">داده حساب کاربری</div></article>
+              <article class="metric-card"><div class="metric-top"><span class="metric-label" data-i18n="waterRecorded">حجم آب ثبت‌شده</span></div><div class="metric-value"><span id="overviewWater">0</span> <small>m³</small></div><div class="metric-foot" data-i18n="basedOnEvents">بر اساس رخدادهای ثبت‌شده</div></article>
+            </div>
+            <div class="live-overview-details">
+              <div><span class="eyebrow" data-i18n="irrigationStatus">وضعیت آبیاری</span><strong id="overviewDecision">—</strong><p id="overviewDecisionNote" class="muted small" data-i18n="addSoilData">برای ارزیابی آستانه، داده خاک و مشاهده رطوبت ثبت کنید.</p></div>
+              <div><span class="eyebrow" data-i18n="historicalWeather">ارزیابی هواشناسی تاریخی</span><strong id="overviewWeather">—</strong><p id="overviewWeatherNote" class="muted small" data-i18n="noWeatherAssessment">هنوز ارزیابی روزانه‌ای ثبت نشده است.</p></div>
+            </div>
+            <div class="decision-actions">
+              <button class="button button-primary" type="button" data-page="irrigation"><span data-i18n="viewPlan">بررسی برنامه آبیاری</span><span aria-hidden="true">←</span></button>
+              <button class="button button-quiet" type="button" data-page="observations" data-i18n="addObservation">ثبت مشاهده خاک</button>
+              <button class="button button-quiet" type="button" data-page="history" data-i18n="viewHistory">مشاهده سوابق</button>
+            </div>
+            <p class="method-note"><span>ⓘ</span><span data-i18n="liveOverviewLimit">این خلاصه فقط داده‌های ثبت‌شده را نمایش می‌دهد؛ پیش‌بینی هواشناسی یا فرمان خودکار آبیاری ارائه نمی‌کند.</span></p>
+          </section>
         </section>
 
         <section class="view" data-view="farm" hidden>
