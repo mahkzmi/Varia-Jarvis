@@ -177,7 +177,7 @@ def create_app(
             raise HTTPException(status_code=422, detail=str(exc))
         raise exc
 
-    @app.get("/", tags=["system"])
+    @app.api_route("/", methods=["GET", "HEAD"], tags=["system"])
     def root():
         return {"service": "VariaJarvis API", "status": "ok", "docs": "/docs", "health": "/health"}
 
