@@ -82,3 +82,42 @@ def test_patch_farm_preserves_existing_profile_and_merges_partial_updates(tmp_pa
         "theta_fc": 0.30,
         "theta_wp": 0.15,
     }
+
+def test_farm_create_rejects_out_of_range_elevation_and_inconsistent_soil_profile(tmp_path):
+    app = create_app(
+        database_path=str(tmp_path / "profile-validation.sqlite3"),
+        owner_resolver=lambda token: "owner-1" if token == "valid" else None,
+    )
+    client = TestClient(app)
+    headers = {"Authorization": "Bearer valid"}
+    bad_elevation = client.post(
+        "/v1/farms", headers=headers,
+        json={"name": "Bad elevation", "profile": {"elevation_m": 9500}},
+    )
+    bad_soil = client.post(
+        "/v1/farms", headers=headers,
+        json={"name": "Bad soil", "profile": {"theta_fc": 0.15, "theta_wp": 0.20}},
+    )
+    assert bad_elevation.status_code == 422
+    assert bad_soil.status_code == 422
+
+
+def test_partial_profile_update_validates_merged_scientific_fields(tmp_path):
+    app = create_app(
+        database_path=str(tmp_path / "profile-merge-validation.sqlite3"),
+        owner_resolver=lambda token: "owner-1" if token == "valid" else None,
+    )
+    client = TestClient(app)
+    headers = {"Authorization": "Bearer valid"}
+    farm = client.post(
+        "/v1/farms", headers=headers,
+        json={"name": "Farm", "profile": {"theta_fc": 0.30, "theta_wp": 0.15, "elevation_m": 1060}},
+    )
+    farm_id = farm.json()["id"]
+    invalid = client.patch(
+        f"/v1/farms/{farm_id}", headers=headers,
+        json={"profile": {"theta_wp": 0.35}},
+    )
+    assert invalid.status_code == 422
+    saved = client.get(f"/v1/farms/{farm_id}", headers=headers).json()
+    assert saved["profile"]["theta_wp"] == 0.15

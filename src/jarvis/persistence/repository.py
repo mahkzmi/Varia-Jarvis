@@ -7,7 +7,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from .database import Database
+from .database import Database\nfrom ..agent.validation import ProfileValidationError, validate_profile_payload
 
 class StorageNotFoundError(LookupError):
     pass
@@ -54,8 +54,10 @@ class FarmRepository:
         lat = _optional_number(latitude, 'latitude', -90, 90)
         lon = _optional_number(longitude, 'longitude', -180, 180)
         profile = {} if profile is None else profile
-        if not isinstance(profile, dict):
-            raise StorageValidationError('profile must be an object')
+        try:
+            profile = validate_profile_payload(profile)
+        except ProfileValidationError as exc:
+            raise StorageValidationError(str(exc)) from exc
         farm_id, now = _id(), _now()
         with self.db.connect() as conn:
             conn.execute('INSERT INTO farms(id,owner_id,name,location_name,latitude,longitude,crop,cultivar,profile_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
@@ -101,7 +103,10 @@ class FarmRepository:
                 raise StorageNotFoundError('Farm not found')
             merged_profile = json.loads(row['profile_json'])
             if profile is not None:
-                merged_profile.update(profile)
+                try:
+                    merged_profile = validate_profile_payload(profile, base=merged_profile)
+                except ProfileValidationError as exc:
+                    raise StorageValidationError(str(exc)) from exc
             assignments = ['profile_json=?', 'updated_at=?'] + [f'{key}=?' for key in fields]
             values = [_json(merged_profile), _now(), *fields.values(), owner_id, farm_id]
             cur = conn.execute(
