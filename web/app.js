@@ -178,10 +178,12 @@
     try {
       const result = await apiRequest("/v1/farms");
       state.farms = Array.isArray(result?.items) ? result.items : [];
-      state.activeFarmId = state.farms[0]?.id || "";
+      state.activeFarmId = "";
+      store.removeItem("vj_farm_id");
       store.setItem("vj_api_base",state.apiBase); store.setItem("vj_token",state.token);
-      if (state.activeFarmId) store.setItem("vj_farm_id",state.activeFarmId);
       setConnectionState(true);
+      renderFarmSelector();
+      clearFarmForm();
       feedback.textContent = isFa()
         ? "اتصال موفق؛ "+state.farms.length+" مزرعه پیدا شد. شاخص‌های نمایشی صفحه اصلی همچنان داده نمونه‌اند."
         : "Connected; "+state.farms.length+" farm(s) found. Overview metrics remain demo values until live assessment is integrated.";
@@ -189,6 +191,33 @@
     } catch(error) {
       setConnectionState(false);
       feedback.textContent = (isFa() ? "اتصال ناموفق: " : "Connection failed: ")+error.message;
+    }
+  }
+  function renderFarmSelector() {
+    const selector = $("#farmSelector");
+    selector.hidden = !state.connected;
+    selector.innerHTML = '<option value="">' + (isFa() ? "انتخاب مزرعه…" : "Select a farm…") + '</option>' +
+      state.farms.map(farm => '<option value="' + escapeHtml(farm.id) + '">' + escapeHtml(farm.name) + '</option>').join("");
+    selector.value = state.activeFarmId || "";
+  }
+  function clearFarmForm() {
+    $("#farmForm input").forEach(input => { input.value = ""; });
+    $("#farmFeedback").textContent = isFa() ? "برای ایجاد مزرعه، اطلاعات واقعی را وارد کنید؛ مقادیر نمونه پاک شده‌اند." : "Enter real farm details to create a farm; demo defaults have been cleared.";
+  }
+  async function loadFarm(farmId) {
+    if (!farmId) { state.activeFarmId = ""; clearFarmForm(); return; }
+    try {
+      const farm = await apiRequest("/v1/farms/" + encodeURIComponent(farmId));
+      state.activeFarmId = farm.id;
+      store.setItem("vj_farm_id", farm.id);
+      const values = {...(farm.profile || {}), ...farm};
+      Object.entries(values).forEach(([key,value]) => {
+        const input = $("#farmForm").elements.namedItem(key);
+        if (input && value != null && typeof value !== "object") input.value = value;
+      });
+      $("#farmFeedback").textContent = isFa() ? "پروفایل مزرعه از حساب شما بارگذاری شد." : "Farm profile loaded from your account.";
+    } catch(error) {
+      $("#farmFeedback").textContent = (isFa() ? "بارگذاری ناموفق: " : "Could not load farm: ") + error.message;
     }
   }
   function profilePayload(form) {
@@ -211,6 +240,10 @@
         const path = state.activeFarmId ? "/v1/farms/"+encodeURIComponent(state.activeFarmId) : "/v1/farms";
         const result = await apiRequest(path,{method:state.activeFarmId?"PATCH":"POST",body:JSON.stringify(payload)});
         state.activeFarmId = result.id; store.setItem("vj_farm_id",state.activeFarmId);
+        const index = state.farms.findIndex(item => item.id === result.id);
+        if (index >= 0) state.farms[index] = result; else state.farms.push(result);
+        renderFarmSelector();
+        $("#farmSelector").value = state.activeFarmId;
         feedback.textContent = isFa() ? "پروفایل در حساب شما ذخیره شد." : "Farm profile saved to your account.";
       } else {
         store.setItem("vj_demo_profile",JSON.stringify(payload));
@@ -349,6 +382,7 @@
   document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("#settingsModal").hidden)closeSettings();});
   $("#settingsForm").addEventListener("submit",event=>{event.preventDefault();testConnection();});
   $("#farmForm").addEventListener("submit",saveFarm);
+  $("#farmSelector").addEventListener("change",event => loadFarm(event.target.value));
   $("#observationForm").addEventListener("submit",saveObservation);
   $("#planForm").addEventListener("submit",calculatePlan);
   $("#focusObservation").addEventListener("click",()=>$("#observationForm").elements.observed_at.focus());
@@ -362,7 +396,7 @@
   applyLocale();renderObservations();setConnectionState(false);
   if(state.apiBase&&state.token){
     apiRequest("/v1/farms").then(result=>{
-      state.farms=result.items||[];state.activeFarmId=state.farms[0]?.id||state.activeFarmId;setConnectionState(true);
+      state.farms=result.items||[];state.activeFarmId="";setConnectionState(true);renderFarmSelector();clearFarmForm();
     }).catch(()=>setConnectionState(false));
   }
 })();

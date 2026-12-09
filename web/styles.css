@@ -265,3 +265,21 @@ h3{font-size:14px;margin:0 0 8px}
 @media(max-width:900px){:root{--sidebar:260px}.sidebar{transform:translateX(105%);transition:transform .25s ease;box-shadow:0 0 50px rgba(0,0,0,.15)}[dir=ltr] .sidebar{transform:translateX(-105%)}.sidebar.open{transform:translateX(0)}.main-column{margin:0!important}.mobile-menu{display:grid;border:1px solid var(--line);background:#fff;color:var(--muted-dark)}.topbar{height:64px;padding-inline:20px}.main-content{padding:26px 20px}.mobile-scrim.show{display:block;position:fixed;inset:0;background:rgba(15,31,22,.32);z-index:25}.dashboard-grid,.bottom-grid,.form-layout,.plan-layout,.observation-layout,.assistant-layout{grid-template-columns:1fr}.side-note,.observation-guide,.assistant-context{order:2}.palm-art{inset-inline-end:7%;width:260px}.banner-index{display:none}}
 @media(max-width:600px){body{font-size:13px}.topbar{padding-inline:13px}.topbar-start,.topbar-actions{gap:8px}.crumb{font-size:9px;gap:6px}.demo-pill{padding:6px 8px;font-size:8px}.settings-button{width:32px;height:32px}.language-switch{height:29px;min-width:34px}.main-content{padding:20px 13px}.page-heading{align-items:flex-start;flex-direction:column;gap:10px;margin-bottom:17px}h1{font-size:21px}.heading-meta{width:100%}.farm-banner{min-height:180px;padding:21px 19px;align-items:flex-start}.farm-banner h2{font-size:20px}.farm-banner p{max-width:240px;font-size:9px}.palm-art{width:180px;inset-inline-end:-1%;opacity:.55}.farm-banner-copy{z-index:3}.demo-notice{align-items:flex-start;flex-wrap:wrap;padding:10px}.demo-notice p{flex-basis:calc(100% - 40px)}.demo-notice .text-button{margin-inline-start:32px}.section-head{margin-top:23px}.metric-grid{gap:9px}.metric-card{padding:13px 12px}.metric-label{font-size:9px}.metric-value{font-size:23px;margin:10px 0 5px}.metric-foot{font-size:8px}.metric-status{font-size:13px}.panel{padding:16px;border-radius:15px}.decision-stats{gap:7px}.decision-stats span{font-size:8px}.decision-stats strong{font-size:16px}.threshold-caption{font-size:7px}.app-footer{flex-direction:column;gap:4px;padding-top:20px}.field-grid{grid-template-columns:1fr;gap:12px}.field-wide{grid-column:auto}.form-panel{padding:16px}.form-actions{align-items:stretch;flex-direction:column}.form-actions .button{width:100%}.heading-meta{flex-wrap:wrap}.trend-chart{height:145px}.chat-thread{min-height:240px;padding:15px}.assistant-header{padding:13px}.modal{padding:19px}.history-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.timeline-tag{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.connected-pill{background:#edf6ed;color:#426b49;border-color:#dbe9dc}
+.farm-selector{max-width:180px;min-width:130px;height:32px;padding:0 9px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted-dark);font-size:9px}
+.result-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:18px 0}
+.result-metrics>div{display:grid;gap:3px;padding:11px;border:1px solid #e6ede3;border-radius:10px;background:rgba(255,255,255,.78)}
+.result-metrics>div.wide{grid-column:1/-1}
+.result-metrics span{font-size:9px;color:var(--muted)}
+.result-metrics strong{font:700 16px "DM Sans","Vazirmatn",sans-serif;color:#34513b;direction:ltr;text-align:start}
+.result-caveat{font-size:9px;color:#987b52;line-height:1.9;border-top:1px solid #e8eee5;padding-top:12px;margin:12px 0 0}
+.observation-items{display:grid}
+.observation-row{display:flex;align-items:flex-start;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}
+.observation-row:last-child{border-bottom:0}
+.observation-mark{width:28px;height:28px;display:grid;place-items:center;flex:0 0 auto;border-radius:9px;background:#edf4eb;color:#638768}
+.observation-row>div{flex:1;min-width:0}
+.observation-row strong{font-size:10px}
+.observation-row p{font-size:9px;color:var(--muted);margin:2px 0}
+.observation-row small{font-size:8px;color:#a0aaa1}
+@media(max-width:600px){.farm-selector{max-width:115px;min-width:90px;font-size:8px}.result-metrics strong{font-size:14px}}
