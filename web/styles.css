@@ -19,7 +19,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .skip-link:focus{transform:translateY(0)}
 .app-shell{min-height:100vh}
 .sidebar{position:fixed;inset-block:0;inset-inline-start:0;width:var(--sidebar);background:var(--forest);color:#e8f0e8;padding:26px 18px 18px;display:flex;flex-direction:column;z-index:30}
-[dir=rtl] .sidebar{inset-inline-start:auto;inset-inline-end:0}
+/* Keep the sidebar on logical inline-start: right in RTL, left in LTR. */
 .brand{display:flex;align-items:center;gap:12px;padding:0 8px 29px;border-bottom:1px solid rgba(255,255,255,.12)}
 .brand-mark{width:42px;height:42px;display:grid;place-items:center;background:rgba(220,237,216,.12);border:1px solid rgba(220,237,216,.18);border-radius:14px;color:#d9e8d8}
 .brand-mark svg{width:31px;height:31px}
