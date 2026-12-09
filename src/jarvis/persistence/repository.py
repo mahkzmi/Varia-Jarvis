@@ -140,15 +140,17 @@ class FarmRepository:
             rows = conn.execute('SELECT * FROM irrigation_events WHERE owner_id=? AND farm_id=? ORDER BY occurred_at DESC LIMIT ?', (owner_id,farm_id,limit)).fetchall()
         return [dict(r) for r in rows]
 
-    def add_soil_observation(self, owner_id: str, farm_id: str, observed_at: str, *, theta_vwc=None, depletion_mm=None, ec_ds_m=None, measurement_depth_cm=None, sensor_or_method=None, notes=None) -> dict:
+    def add_soil_observation(self, owner_id: str, farm_id: str, observed_at: str, *, theta_vwc=None, depletion_mm=None, ec_ds_m=None, ec_basis=None, measurement_depth_cm=None, sensor_or_method=None, notes=None) -> dict:
         self._ensure_farm(owner_id,farm_id)
         vals = [_optional_number(theta_vwc,'theta_vwc',0,1),_optional_number(depletion_mm,'depletion_mm',0),_optional_number(ec_ds_m,'ec_ds_m',0),_optional_number(measurement_depth_cm,'measurement_depth_cm',0)]
+        if ec_basis not in {None, 'ECw', 'ECe', 'unknown'}:
+            raise StorageValidationError('ec_basis must be ECw, ECe, or unknown')
         if measurement_depth_cm is not None and vals[3] == 0:
             raise StorageValidationError('measurement_depth_cm must be > 0')
         obs_id, now = _id(), _now()
         with self.db.connect() as conn:
-            conn.execute('INSERT INTO soil_observations(id,owner_id,farm_id,observed_at,theta_vwc,depletion_mm,ec_ds_m,measurement_depth_cm,sensor_or_method,notes,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-                         (obs_id,owner_id,farm_id,_required_text(observed_at,'observed_at'),*vals,sensor_or_method,notes,now))
+            conn.execute('INSERT INTO soil_observations(id,owner_id,farm_id,observed_at,theta_vwc,depletion_mm,ec_ds_m,measurement_depth_cm,sensor_or_method,notes,created_at,ec_basis) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',
+                         (obs_id,owner_id,farm_id,_required_text(observed_at,'observed_at'),*vals,sensor_or_method,notes,now,ec_basis))
             self._audit(conn,owner_id,farm_id,'soil.observation_recorded',obs_id,{})
         return self._get_child(owner_id,obs_id,'soil_observations','Soil observation not found')
 

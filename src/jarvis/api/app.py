@@ -222,10 +222,9 @@ def create_app(
 
     @app.post("/v1/farms/{farm_id}/soil-observations", status_code=201, tags=["history"])
     def add_soil_observation(farm_id: str, body: SoilObservationIn, owner: str = Depends(current_owner)):
-        data = body.model_dump(exclude={"ec_basis"})
+        data = body.model_dump()
         if body.ec_ds_m is not None and body.ec_basis is None:
             raise HTTPException(422, "ec_basis is required when ec_ds_m is supplied (ECw, ECe, or unknown)")
-        data["notes"] = ((data.get("notes") or "") + (f" [EC basis: {body.ec_basis}]" if body.ec_basis else "")).strip() or None
         try:
             return repo.add_soil_observation(owner, farm_id, **data)
         except (StorageNotFoundError, StorageValidationError) as exc:

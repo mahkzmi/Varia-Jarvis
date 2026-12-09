@@ -33,6 +33,8 @@ def test_farm_history_and_summary(tmp_path):
     assert event.status_code == 201, event.text
     soil = c.post(f"/v1/farms/{fid}/soil-observations", headers=auth(), json={"observed_at":"2026-12-08", "theta_vwc":0.24, "ec_ds_m":1.2, "ec_basis":"ECe"})
     assert soil.status_code == 201, soil.text
+    assert soil.json()["ec_basis"] == "ECe"
+    assert "[EC basis:" not in (soil.json().get("notes") or "")
     assert c.get(f"/v1/farms/{fid}/history-summary", headers=auth()).status_code == 200
 
 

@@ -48,4 +48,33 @@ def test_archived_farm_hidden(repo):
     assert repo.list_farms('u',include_archived=True)[0]['archived_at'] is not None
 
 def test_db_health(repo):
-    assert repo.db.health()=={'ok':True,'integrity':'ok','schema_version':1}
+    assert repo.db.health()=={'ok':True,'integrity':'ok','schema_version':2}
+
+
+def test_legacy_schema_migrates_ec_basis_without_losing_observations(tmp_path):
+    import sqlite3
+    from jarvis.persistence import Database
+
+    path = tmp_path / "legacy.sqlite3"
+    conn = sqlite3.connect(path)
+    conn.executescript("""
+        CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY, applied_at TEXT);
+        INSERT INTO schema_migrations(version) VALUES (1);
+        CREATE TABLE soil_observations (
+            id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, farm_id TEXT NOT NULL,
+            observed_at TEXT NOT NULL, theta_vwc REAL, depletion_mm REAL,
+            ec_ds_m REAL, measurement_depth_cm REAL, sensor_or_method TEXT,
+            notes TEXT, created_at TEXT NOT NULL
+        );
+        INSERT INTO soil_observations(id,owner_id,farm_id,observed_at,ec_ds_m,created_at)
+        VALUES ('obs-legacy','owner','farm','2026-12-01',1.4,'2026-12-01T00:00:00Z');
+    """)
+    conn.close()
+
+    db = Database(path)
+    with db.connect() as migrated:
+        row = migrated.execute("SELECT ec_ds_m, ec_basis FROM soil_observations WHERE id='obs-legacy'").fetchone()
+        version = migrated.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0]
+    assert row["ec_ds_m"] == 1.4
+    assert row["ec_basis"] is None
+    assert version == 2
