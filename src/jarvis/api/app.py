@@ -15,6 +15,7 @@ from ..agent.models import AgentRequest, FarmProfile
 from ..agent.profile_store import InMemoryFarmProfileStore
 from ..planning import DailyForecastInput, plan_irrigation
 from ..auth import owner_resolver_from_env
+from ..weather.nasa_power import WeatherProviderError
 
 
 class FarmCreate(BaseModel):
@@ -142,6 +143,7 @@ def create_app(
         )
     bearer = HTTPBearer(auto_error=False)
     app.state.repository = repo
+    app.state.weather_assessor = weather_assessor
 
     @app.middleware("http")
     async def security_headers(request, call_next):
