@@ -150,7 +150,7 @@
   }
   async function apiRequest(path, options={}) {
     if (!state.apiBase || !state.token) throw new Error(isFa() ? "ابتدا آدرس API و توکن را تنظیم کنید." : "Set the API URL and access token first.");
-    const response = await fetch(state.apiBase.replace(/\\/+$/,"")+path,{
+    const response = await fetch(state.apiBase.replace(/\/+$/,"")+path,{
       ...options,
       headers:{"Accept":"application/json",...(options.body?{"Content-Type":"application/json"}:{}),"Authorization":"Bearer "+state.token,...(options.headers||{})}
     });
@@ -169,8 +169,8 @@
   }
   async function testConnection() {
     const form = $("#settingsForm"), feedback = $("#settingsFeedback");
-    const base = form.elements.apiBase.value.trim().replace(/\\/+$/,""), token = form.elements.token.value.trim();
-    if (!/^https?:\\/\\//i.test(base) || !token) {
+    const base = form.elements.apiBase.value.trim().replace(/\/+$/,""), token = form.elements.token.value.trim();
+    if (!(base.startsWith("https://") || base.startsWith("http://")) || !token) {
       feedback.textContent = isFa() ? "آدرس API و توکن معتبر را وارد کنید." : "Enter a valid API URL and access token."; return;
     }
     state.apiBase = base; state.token = token;
