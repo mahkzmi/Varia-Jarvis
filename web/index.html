@@ -259,7 +259,8 @@
                 <label class="field"><span data-i18n="safetyMargin">حاشیه ایمنی (mm)</span><input name="margin" type="number" min="0" step=".1" value="0"></label>
                 <label class="field"><span data-i18n="planDate">تاریخ شروع</span><input name="start" type="date" value="2026-12-09" required></label>
               </div>
-              <div class="form-actions"><span class="muted small" data-i18n="planDemoNote">محاسبه در این صفحه فقط نمونه‌سازی است؛ API هنوز متصل نیست.</span><button class="button button-primary" type="submit" data-i18n="calculatePlan">محاسبه نمونه</button></div>
+              <div class="form-actions"><span class="muted small" data-i18n="planDemoNote">در حساب متصل، برنامه در سرور ذخیره می‌شود؛ بدون حساب فقط محاسبه نمونه انجام می‌شود.</span><button class="button button-quiet" type="button" id="fetchWeatherAssessment" data-i18n="fetchWeather">دریافت ET₀ و ETc از NASA POWER</button><button class="button button-primary" type="submit" data-i18n="calculatePlan">محاسبه سناریو</button></div>
+              <p class="form-feedback" id="weatherFeedback" role="status" aria-live="polite"></p>
               <p class="form-feedback" id="planFeedback" role="status" aria-live="polite"></p>
             </form>
             <div class="panel plan-result" id="planResult" aria-live="polite">
