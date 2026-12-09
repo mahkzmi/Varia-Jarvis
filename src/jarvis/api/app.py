@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from dataclasses import asdict
+
 import os
 from datetime import date
 from typing import Any, Callable
