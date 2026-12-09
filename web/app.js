@@ -132,6 +132,8 @@
     $("#currentCrumb").textContent = t(navKeys[page]);
     $("#todayLabel").textContent = new Intl.DateTimeFormat(isFa() ? "fa-IR" : "en-GB",{year:"numeric",month:"long",day:"numeric"}).format(new Date());
     store.setItem("vj_locale",state.locale);
+    const now=new Date();
+    $("#todayLabel").textContent=new Intl.DateTimeFormat(isFa()?"fa-IR":"en-US",{dateStyle:"full"}).format(now);
     renderOverview();
     renderHistory();
   }
@@ -263,6 +265,7 @@
   function renderOverview(){
     const connected=state.connected;
     $("#overviewDemoMetrics").hidden=connected;
+    $("#overviewDemoSignalsHeading").hidden=connected;
     $("#overviewDemoDashboard").hidden=connected;
     $("#overviewDemoBottom").hidden=connected;
     $("#overviewLivePanel").hidden=!connected;
@@ -270,6 +273,7 @@
     $("#demoNoticeTitle").textContent=connected?t("liveNoticeTitle"):t("demoNoticeTitle");
     $("#demoNoticeBody").textContent=connected?t("liveNoticeBody"):t("demoNoticeBody");
     if(!connected){
+      $("#overviewLocationChip").textContent=t("bamLocation");
       $("#overviewFarmKicker").textContent=t("activeFarm");
       $("#overviewFarmTitle").textContent=t("farmTitle");
       $("#overviewFarmDescription").textContent=t("farmDescription");
@@ -281,6 +285,7 @@
     const farm=state.activeFarm,profile=farm?.profile||{},obs=state.observations[0],summary=state.historySummary||{};
     const fmt=n=>Number(n).toLocaleString(isFa()?"fa-IR":"en-US",{maximumFractionDigits:1});
     if(!farm){
+      $("#overviewLocationChip").textContent=t("notSet");
       $("#overviewFarmKicker").textContent=t("accountFarm");
       $("#overviewFarmTitle").textContent=t("selectFarm");
       $("#overviewFarmDescription").textContent=t("createOrSelectFarm");
@@ -296,6 +301,7 @@
     }
     const location=farm.location_name||(farm.latitude!=null&&farm.longitude!=null?String(farm.latitude)+", "+String(farm.longitude):t("notSet"));
     const crop=farm.crop||profile.crop||t("notSet"),cultivar=farm.cultivar||profile.cultivar||"";
+    $("#overviewLocationChip").textContent=location;
     $("#overviewFarmKicker").textContent=t("accountFarm");
     $("#overviewFarmTitle").textContent=farm.name||t("unnamedFarm");
     $("#overviewFarmDescription").textContent=[location,crop,cultivar].filter(Boolean).join(" · ");
