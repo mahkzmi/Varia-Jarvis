@@ -13,7 +13,7 @@
     refreshToken: store.getItem("vj_refresh_token") || "",
     farms: [], activeFarmId: store.getItem("vj_farm_id") || "", activeFarm: null,
     observations: JSON.parse(store.getItem("vj_observations") || "[]"),
-    irrigationEvents: [], irrigationPlans: [], historySummary: null,
+    irrigationEvents: [], irrigationPlans: [], historySummary: null, lastAssessment: null,
     connected: false, returnFocus: null
   };
   const fa = {
@@ -62,7 +62,7 @@
     eventIrrigation:"ثبت رخداد آبیاری",eventIrrigationText:"آبیاری قطره‌ای · ۱۲ mm خالص · داده ساختگی",eventSoil:"ثبت مشاهده خاک",eventPlan:"ایجاد برنامه آبیاری",eventPlanText:"مدل سطل ناحیه ریشه · وضعیت پیشنهادی",recorded:"ثبت شده",proposed:"پیشنهادی",
     footerDisclaimer:"ابزار پشتیبان تصمیم است؛ نه جایگزین اندازه‌گیری و قضاوت متخصص.",connection:"حساب کاربری",settingsTitle:"ورود به VariaJarvis",settingsIntro:"با ایمیل خود وارد شوید یا یک حساب کاربری بسازید. اتصال به مزرعه شما پس از ورود به‌صورت خودکار برقرار می‌شود.",
     emailLabel:"ایمیل",passwordLabel:"رمز عبور",tokenNote:"رمز عبور مستقیماً به Supabase Auth ارسال می‌شود؛ توکن نشست فقط در حافظه نشست همین مرورگر نگهداری می‌شود.",
-    fetchWeather:"ارزیابی روزانه تاریخی NASA POWER",weatherDate:"تاریخ داده تاریخی هواشناسی",fetchingWeather:"در حال دریافت داده‌های تاریخی NASA POWER…",weatherLoaded:"ارزیابی روزانه دریافت شد. این داده تاریخی است، نه پیش‌بینی هواشناسی.",weatherNeedsFarm:"ابتدا وارد حساب شوید و مزرعه را انتخاب کنید.",weatherNeedsKc:"برای محاسبه ETc، مقدار Kc و منبع آن را در پروفایل مزرعه تکمیل کنید.",weatherFailed:"دریافت هواشناسی ناموفق: ",weatherSource:"منبع: NASA POWER؛ Kc از پروفایل مزرعه. این مقادیر را به‌عنوان پیش‌بینی آینده استفاده نکنید.",thresholdReached:"تخلیه به آستانه آبیاری رسیده است.",belowThreshold:"تخلیه هنوز به آستانه آبیاری نرسیده است.",realDataLabel:"ثبت داده واقعی",recordIrrigationTitle:"ثبت رخداد آبیاری",eventDate:"تاریخ آبیاری",netDepth:"عمق خالص (mm)",grossDepth:"عمق ناخالص (mm)",volumeLiters:"حجم آب (L)",durationMinutes:"مدت آبیاری (دقیقه)",irrigationMethod:"روش آبیاری",selectMethod:"انتخاب کنید",dripMethod:"قطره‌ای",surfaceMethod:"سطحی",sprinklerMethod:"بارانی",otherMethod:"سایر",notes:"یادداشت",saveEvent:"ذخیره رخداد",farmOnlyNote:"اطلاعات فقط برای مزرعه انتخاب‌شده ذخیره می‌شود.",accountData:"داده حساب کاربری",basedOnEvents:"بر اساس رخدادهای ثبت‌شده",selectFarm:"مزرعه را انتخاب کنید",signInSelectFarm:"برای مشاهده سوابق، وارد حساب شوید و یک مزرعه انتخاب کنید.",noFarmHistory:"هنوز سابقه‌ای برای این مزرعه ثبت نشده است.",loadingFarmRecords:"در حال دریافت سوابق مزرعه…",loadHistoryFailed:"دریافت سوابق ناموفق: ",savingEvent:"در حال ذخیره رخداد…",eventSaved:"رخداد آبیاری در سوابق مزرعه ذخیره شد.",saveFailed:"ذخیره ناموفق: ",irrigationEventTitle:"رخداد آبیاری",soilObservationTitle:"مشاهده خاک",irrigationPlanTitle:"برنامه آبیاری",accountDataBadge:"داده واقعی حساب",historyFromApi:"دریافت‌شده از API",awaitingFarm:"در انتظار انتخاب مزرعه",cancel:"انصراف",signIn:"ورود",signUp:"ساخت حساب",signOut:"خروج از حساب"
+    fetchWeather:"ارزیابی روزانه تاریخی NASA POWER",weatherDate:"تاریخ داده تاریخی هواشناسی",fetchingWeather:"در حال دریافت داده‌های تاریخی NASA POWER…",weatherLoaded:"ارزیابی روزانه دریافت شد. این داده تاریخی است، نه پیش‌بینی هواشناسی.",weatherNeedsFarm:"ابتدا وارد حساب شوید و مزرعه را انتخاب کنید.",weatherNeedsKc:"برای محاسبه ETc، مقدار Kc و منبع آن را در پروفایل مزرعه تکمیل کنید.",weatherFailed:"دریافت هواشناسی ناموفق: ",weatherSource:"منبع: NASA POWER؛ Kc از پروفایل مزرعه. این مقادیر را به‌عنوان پیش‌بینی آینده استفاده نکنید.",thresholdReached:"تخلیه به آستانه آبیاری رسیده است.",belowThreshold:"تخلیه هنوز به آستانه آبیاری نرسیده است.",liveNoticeTitle:"حساب کاربری متصل است.",liveNoticeBody:"اطلاعات زیر از مزرعه انتخاب‌شده و سوابق ثبت‌شده می‌آیند؛ هنوز پیش‌بینی هواشناسی یا فرمان خودکار ارائه نمی‌شود.",accountOverview:"نمای حساب کاربری",accountFarm:"مزرعه حساب کاربری",unnamedFarm:"مزرعه بدون نام",notSet:"ثبت نشده",createOrSelectFarm:"یک مزرعه بسازید یا از فهرست بالا انتخاب کنید.",latestDepletion:"آخرین تخلیه ثبت‌شده",calculatedFromProfile:"محاسبه از FC، WP، عمق ریشه و p",recordedEvents:"رخدادهای آبیاری",irrigationStatus:"وضعیت آبیاری",historicalWeather:"ارزیابی هواشناسی تاریخی",noWeatherAssessment:"هنوز ارزیابی روزانه‌ای ثبت نشده است.",liveOverviewLimit:"این خلاصه فقط داده‌های ثبت‌شده را نمایش می‌دهد؛ پیش‌بینی هواشناسی یا فرمان خودکار آبیاری ارائه نمی‌کند.",noSoilObservation:"هنوز مشاهده خاک ثبت نشده است.",insufficientData:"داده کافی برای ارزیابی آستانه وجود ندارد.",viewHistory:"مشاهده سوابق",realDataLabel:"ثبت داده واقعی",recordIrrigationTitle:"ثبت رخداد آبیاری",eventDate:"تاریخ آبیاری",netDepth:"عمق خالص (mm)",grossDepth:"عمق ناخالص (mm)",volumeLiters:"حجم آب (L)",durationMinutes:"مدت آبیاری (دقیقه)",irrigationMethod:"روش آبیاری",selectMethod:"انتخاب کنید",dripMethod:"قطره‌ای",surfaceMethod:"سطحی",sprinklerMethod:"بارانی",otherMethod:"سایر",notes:"یادداشت",saveEvent:"ذخیره رخداد",farmOnlyNote:"اطلاعات فقط برای مزرعه انتخاب‌شده ذخیره می‌شود.",accountData:"داده حساب کاربری",basedOnEvents:"بر اساس رخدادهای ثبت‌شده",selectFarm:"مزرعه را انتخاب کنید",signInSelectFarm:"برای مشاهده سوابق، وارد حساب شوید و یک مزرعه انتخاب کنید.",noFarmHistory:"هنوز سابقه‌ای برای این مزرعه ثبت نشده است.",loadingFarmRecords:"در حال دریافت سوابق مزرعه…",loadHistoryFailed:"دریافت سوابق ناموفق: ",savingEvent:"در حال ذخیره رخداد…",eventSaved:"رخداد آبیاری در سوابق مزرعه ذخیره شد.",saveFailed:"ذخیره ناموفق: ",irrigationEventTitle:"رخداد آبیاری",soilObservationTitle:"مشاهده خاک",irrigationPlanTitle:"برنامه آبیاری",accountDataBadge:"داده واقعی حساب",historyFromApi:"دریافت‌شده از API",awaitingFarm:"در انتظار انتخاب مزرعه",cancel:"انصراف",signIn:"ورود",signUp:"ساخت حساب",signOut:"خروج از حساب"
   };
   const en = {
     skip:"Skip to main content",brandTag:"Smart irrigation copilot",workspace:"FARM WORKSPACE",
@@ -110,7 +110,7 @@
     eventIrrigation:"Irrigation event recorded",eventIrrigationText:"Drip irrigation · 12 mm net · synthetic data",eventSoil:"Soil observation recorded",eventPlan:"Irrigation plan created",eventPlanText:"Root-zone bucket model · proposed status",recorded:"RECORDED",proposed:"PROPOSED",
     footerDisclaimer:"Decision-support tool; not a substitute for measurement or professional judgement.",connection:"ACCOUNT",settingsTitle:"Sign in to VariaJarvis",settingsIntro:"Sign in with your email or create an account. Your farm API connection is established automatically after sign-in.",
     emailLabel:"Email",passwordLabel:"Password",tokenNote:"Your password is sent directly to Supabase Auth; the session token stays in this browser session only.",
-    fetchWeather:"Run historical NASA POWER daily assessment",weatherDate:"Historical weather data date",fetchingWeather:"Fetching historical NASA POWER data…",weatherLoaded:"Daily assessment retrieved. This is historical data, not a weather forecast.",weatherNeedsFarm:"Sign in and select a farm first.",weatherNeedsKc:"Enter Kc and its source in the farm profile to calculate ETc.",weatherFailed:"Weather request failed: ",weatherSource:"Source: NASA POWER; Kc from farm profile. Do not treat these values as a future forecast.",thresholdReached:"Root-zone depletion has reached the irrigation threshold.",belowThreshold:"Root-zone depletion is below the irrigation threshold.",realDataLabel:"LIVE RECORD",recordIrrigationTitle:"Record irrigation event",eventDate:"Irrigation date",netDepth:"Net depth (mm)",grossDepth:"Gross depth (mm)",volumeLiters:"Water volume (L)",durationMinutes:"Duration (minutes)",irrigationMethod:"Irrigation method",selectMethod:"Select",dripMethod:"Drip",surfaceMethod:"Surface",sprinklerMethod:"Sprinkler",otherMethod:"Other",notes:"Notes",saveEvent:"Save event",farmOnlyNote:"This record is saved only to the selected farm.",accountData:"Account data",basedOnEvents:"From saved irrigation events",selectFarm:"Select a farm",signInSelectFarm:"Sign in and select a farm to view records.",noFarmHistory:"No records have been saved for this farm yet.",loadingFarmRecords:"Loading farm records…",loadHistoryFailed:"Could not load farm history: ",savingEvent:"Saving irrigation event…",eventSaved:"Irrigation event saved to farm history.",saveFailed:"Save failed: ",irrigationEventTitle:"Irrigation event",soilObservationTitle:"Soil observation",irrigationPlanTitle:"Irrigation plan",accountDataBadge:"ACCOUNT DATA",historyFromApi:"LOADED FROM API",awaitingFarm:"AWAITING FARM",cancel:"Cancel",signIn:"Sign in",signUp:"Create account",signOut:"Sign out"
+    fetchWeather:"Run historical NASA POWER daily assessment",weatherDate:"Historical weather data date",fetchingWeather:"Fetching historical NASA POWER data…",weatherLoaded:"Daily assessment retrieved. This is historical data, not a weather forecast.",weatherNeedsFarm:"Sign in and select a farm first.",weatherNeedsKc:"Enter Kc and its source in the farm profile to calculate ETc.",weatherFailed:"Weather request failed: ",weatherSource:"Source: NASA POWER; Kc from farm profile. Do not treat these values as a future forecast.",thresholdReached:"Root-zone depletion has reached the irrigation threshold.",belowThreshold:"Root-zone depletion is below the irrigation threshold.",liveNoticeTitle:"Your account is connected.",liveNoticeBody:"The information below comes from the selected farm and its saved records; no weather forecast or automatic irrigation command is provided.",accountOverview:"Account overview",accountFarm:"ACCOUNT FARM",unnamedFarm:"Unnamed farm",notSet:"Not provided",createOrSelectFarm:"Create a farm or select one from the list above.",latestDepletion:"Latest recorded depletion",calculatedFromProfile:"Calculated from FC, WP, root depth and p",recordedEvents:"Irrigation events",irrigationStatus:"Irrigation status",historicalWeather:"Historical weather assessment",noWeatherAssessment:"No daily assessment has been run yet.",liveOverviewLimit:"This summary displays saved records only; it does not provide a weather forecast or automatic irrigation command.",noSoilObservation:"No soil observation has been recorded yet.",insufficientData:"Not enough data to assess the irrigation threshold.",viewHistory:"View history",realDataLabel:"LIVE RECORD",recordIrrigationTitle:"Record irrigation event",eventDate:"Irrigation date",netDepth:"Net depth (mm)",grossDepth:"Gross depth (mm)",volumeLiters:"Water volume (L)",durationMinutes:"Duration (minutes)",irrigationMethod:"Irrigation method",selectMethod:"Select",dripMethod:"Drip",surfaceMethod:"Surface",sprinklerMethod:"Sprinkler",otherMethod:"Other",notes:"Notes",saveEvent:"Save event",farmOnlyNote:"This record is saved only to the selected farm.",accountData:"Account data",basedOnEvents:"From saved irrigation events",selectFarm:"Select a farm",signInSelectFarm:"Sign in and select a farm to view records.",noFarmHistory:"No records have been saved for this farm yet.",loadingFarmRecords:"Loading farm records…",loadHistoryFailed:"Could not load farm history: ",savingEvent:"Saving irrigation event…",eventSaved:"Irrigation event saved to farm history.",saveFailed:"Save failed: ",irrigationEventTitle:"Irrigation event",soilObservationTitle:"Soil observation",irrigationPlanTitle:"Irrigation plan",accountDataBadge:"ACCOUNT DATA",historyFromApi:"LOADED FROM API",awaitingFarm:"AWAITING FARM",cancel:"Cancel",signIn:"Sign in",signUp:"Create account",signOut:"Sign out"
   };
   const dict = () => state.locale === "fa" ? fa : en;
   const t = key => dict()[key] || key;
@@ -163,7 +163,7 @@
     return body || {};
   }
   function clearUserData(){
-    state.connected=false;state.farms=[];state.activeFarmId="";state.activeFarm=null;state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;
+    state.connected=false;state.farms=[];state.activeFarmId="";state.activeFarm=null;state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;state.lastAssessment=null;
     store.removeItem("vj_farm_id");
     setConnectionState(false);renderFarmSelector();clearFarmForm();clearPlanInputs();renderObservations();renderHistory();
   }
@@ -252,17 +252,77 @@
   }
   async function disconnectApi() {
     if(state.token){try{await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+state.token}});}catch(_){}}
-    state.token="";state.refreshToken="";state.connected=false;state.farms=[];state.activeFarmId="";state.activeFarm=null;state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;$("#disconnectApi").hidden=true;
+    state.token="";state.refreshToken="";state.connected=false;state.farms=[];state.activeFarmId="";state.activeFarm=null;state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;state.lastAssessment=null;$("#disconnectApi").hidden=true;
     ["vj_token","vj_refresh_token","vj_farm_id","vj_observations","vj_demo_profile"].forEach(key=>store.removeItem(key));
     setConnectionState(false);renderFarmSelector();clearFarmForm();renderObservations();renderHistory();
     $("#settingsFeedback").textContent=isFa()?"از حساب خارج شدید.":"You have signed out.";
     toast($("#settingsFeedback").textContent);
+  }
+  function renderOverview(){
+    const connected=state.connected;
+    $("#overviewDemoMetrics").hidden=connected;
+    $("#overviewDemoDashboard").hidden=connected;
+    $("#overviewDemoBottom").hidden=connected;
+    $("#overviewLivePanel").hidden=!connected;
+    $("#connectFromNotice").hidden=connected;
+    $("#demoNoticeTitle").textContent=connected?t("liveNoticeTitle"):t("demoNoticeTitle");
+    $("#demoNoticeBody").textContent=connected?t("liveNoticeBody"):t("demoNoticeBody");
+    if(!connected)return;
+    const farm=state.activeFarm,profile=farm?.profile||{},obs=state.observations[0],summary=state.historySummary||{};
+    const fmt=n=>Number(n).toLocaleString(isFa()?"fa-IR":"en-US",{maximumFractionDigits:1});
+    if(!farm){
+      $("#overviewFarmKicker").textContent=t("accountFarm");
+      $("#overviewFarmTitle").textContent=t("selectFarm");
+      $("#overviewFarmDescription").textContent=t("createOrSelectFarm");
+      $("#overviewCropTag").textContent=t("notSet");
+      $("#overviewIrrigationTag").textContent=t("notSet");
+      $("#overviewClimateTag").textContent=t("notSet");
+      $("#overviewLiveTitle").textContent=t("selectFarm");
+      $("#overviewDepletion").textContent="—";$("#overviewDepletionDate").textContent=t("noSoilObservation");
+      $("#overviewRaw").textContent="—";$("#overviewEvents").textContent="0";$("#overviewWater").textContent="0";
+      $("#overviewDecision").textContent=t("insufficientData");$("#overviewDecisionNote").textContent=t("createOrSelectFarm");
+      $("#overviewWeather").textContent="—";$("#overviewWeatherNote").textContent=t("noWeatherAssessment");
+      return;
+    }
+    const location=farm.location_name||(farm.latitude!=null&&farm.longitude!=null?String(farm.latitude)+", "+String(farm.longitude):t("notSet"));
+    const crop=farm.crop||profile.crop||t("notSet"),cultivar=farm.cultivar||profile.cultivar||"";
+    $("#overviewFarmKicker").textContent=t("accountFarm");
+    $("#overviewFarmTitle").textContent=farm.name||t("unnamedFarm");
+    $("#overviewFarmDescription").textContent=[location,crop,cultivar].filter(Boolean).join(" · ");
+    $("#overviewCropTag").textContent=cultivar||crop;
+    $("#overviewIrrigationTag").textContent=profile.irrigation_method||farm.irrigation_method||t("notSet");
+    $("#overviewClimateTag").textContent=profile.climate||t("notSet");
+    $("#overviewLiveTitle").textContent=farm.name||t("unnamedFarm");
+    const depletion=obs?.depletion_mm==null?null:Number(obs.depletion_mm);
+    const soilReady=["theta_fc","theta_wp","root_depth_m","depletion_fraction_p"].every(key=>profile[key]!=null);
+    const taw=soilReady?1000*(Number(profile.theta_fc)-Number(profile.theta_wp))*Number(profile.root_depth_m):null;
+    const raw=taw==null?null:taw*Number(profile.depletion_fraction_p);
+    $("#overviewDepletion").textContent=depletion==null?"—":fmt(depletion);
+    $("#overviewDepletionDate").textContent=obs?formatRecordDate(obs.observed_at):t("noSoilObservation");
+    $("#overviewRaw").textContent=raw==null?"—":fmt(raw);
+    $("#overviewEvents").textContent=fmt(summary.irrigation_event_count||0);
+    $("#overviewWater").textContent=fmt((Number(summary.recorded_irrigation_volume_liters)||0)/1000);
+    if(depletion!=null&&raw!=null){
+      $("#overviewDecision").textContent=depletion>=raw?t("thresholdReached"):t("belowThreshold");
+      $("#overviewDecisionNote").textContent=fmt(depletion)+" mm / RAW "+fmt(raw)+" mm";
+    }else{
+      $("#overviewDecision").textContent=t("insufficientData");
+      $("#overviewDecisionNote").textContent=t("addSoilData");
+    }
+    if(state.lastAssessment){
+      const assessment=state.lastAssessment,et0=Number(assessment.et0?.et0_mm_day),etc=Number(assessment.etc?.etc_mm_day);
+      $("#overviewWeather").textContent="ET₀ "+fmt(et0)+" · ETc "+fmt(etc)+" mm/day";
+      $("#overviewWeatherNote").textContent=assessment.date+" · "+(assessment.weather?.source||"NASA POWER")+" · "+(isFa()?"داده تاریخی، نه پیش‌بینی":"Historical data, not a forecast");
+    }else{
+      $("#overviewWeather").textContent="—";$("#overviewWeatherNote").textContent=t("noWeatherAssessment");
+    }
   }
   function setConnectionState(connected) {
     state.connected = connected;
     $(".demo-pill").classList.toggle("connected-pill",connected);
     $(".demo-pill span").textContent = connected ? (isFa() ? "اتصال API برقرار" : "API CONNECTED") : t("demoMode");
     $(".demo-pill i").style.background = connected ? "#6d9d76" : "";
+    renderOverview();
   }
   async function testConnection() {
     const feedback=$("#settingsFeedback");
@@ -313,11 +373,11 @@
     $("#planFeedback").textContent=complete?(isFa()?"ورودی‌های موجود از پروفایل و آخرین مشاهده بارگذاری شدند؛ ETc و بارش را با منبع معتبر وارد کنید.":"Available profile inputs loaded. Enter ETc and rainfall from a documented source."):(isFa()?"فقط داده‌های موجود از پروفایل بارگذاری شدند؛ خانه‌های خالی را با اندازه‌گیری یا منبع معتبر تکمیل کنید.":"Only available profile inputs were loaded; fill blank fields using measurements or documented sources.");
   }
   async function loadFarm(farmId) {
-    if (!farmId) { state.activeFarmId = "";state.activeFarm=null;clearFarmForm();clearPlanInputs();state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;renderObservations();renderHistory();return; }
+    if (!farmId) { state.activeFarmId = "";state.activeFarm=null;state.lastAssessment=null;clearFarmForm();clearPlanInputs();state.observations=[];state.irrigationEvents=[];state.irrigationPlans=[];state.historySummary=null;renderObservations();renderHistory();return; }
     try {
       const farm = await apiRequest("/v1/farms/" + encodeURIComponent(farmId));
       state.activeFarmId = farm.id;
-      state.activeFarm = farm;
+      state.activeFarm = farm;state.lastAssessment=null;
       store.setItem("vj_farm_id", farm.id);
       const values = {...(farm.profile || {}), ...farm};
       Object.entries(values).forEach(([key,value]) => {
@@ -349,7 +409,7 @@
       state.observations=observations.items||[];
       state.irrigationPlans=plans.items||[];
       state.historySummary=summary;
-      renderObservations();renderHistory();
+      renderObservations();renderHistory();renderOverview();
       prefillPlanInputs(state.activeFarm);
       feedback.textContent="";
     }catch(error){feedback.textContent=t("loadHistoryFailed")+error.message;}
@@ -492,6 +552,7 @@
     button.disabled=true;feedback.textContent=t("fetchingWeather");
     try{
       const result=await apiRequest("/v1/farms/"+encodeURIComponent(state.activeFarmId)+"/daily-assessment",{method:"POST",body:JSON.stringify(payload)});
+      state.lastAssessment=result;renderOverview();
       const etc=Number(result.etc?.etc_mm_day),rain=Number(result.weather?.precipitation_mm_day),et0=Number(result.et0?.et0_mm_day);
       if(!Number.isFinite(etc)||!Number.isFinite(et0))throw new Error("ET0/ETc was missing from the assessment response.");
       const warning=(result.warnings||[]).slice(0,2).join(" ");
