@@ -8,10 +8,10 @@ The initial scientific reference scenario is a mature, fruit-bearing Mazafati da
 
 ## Repository map
 
-- `src/jarvis/` — Python agronomy engines, NASA POWER weather adapter, Supabase-compatible JWT resolver, agent and FastAPI API.
+- `src/jarvis/` — Python agronomy engines, NASA POWER weather adapter, Supabase JWT resolver, agent and FastAPI API.
 - `tests/` — calculation, weather, persistence, API, auth/security and web-contract tests.
-- `web/` — responsive Persian RTL / English LTR product preview.
-- `docs/` — API contract and product/launch-readiness notes.
+- `web/` — responsive Persian RTL / English LTR web application.
+- `docs/` — API contract, scientific validation protocol and product/launch-readiness notes.
 
 ## Run tests
 
@@ -22,40 +22,35 @@ python -m pip install -r requirements-phase8.txt pytest httpx
 PYTHONPATH=src python -m pytest -q
 ```
 
-GitHub Actions also checks JavaScript syntax with `node --check web/app.js` and runs the Python suite on feature branches and pull requests.
+GitHub Actions checks JavaScript syntax with `node --check web/app.js` and runs the Python suite on feature branches and pull requests.
 
 ## Run the API locally
 
 ```bash
 python -m pip install -r requirements.txt
-PYTHONPATH=src python -m uvicorn jarvis.main:app --reload
+PYTHONPATH=src python -m uvicorn jarvis.api.app:create_app --factory --reload
 ```
 
 - API documentation: `http://127.0.0.1:8000/docs`
 - Health check: `http://127.0.0.1:8000/health`
 
-### Authentication and CORS configuration
+## Hosted architecture
 
-The API fails closed when no owner resolver is configured. A Supabase-compatible resolver is included:
+- **Web:** Vercel static deployment.
+- **API:** Render-hosted FastAPI service in Frankfurt.
+- **Database:** Supabase PostgreSQL 17 in Frankfurt.
+- **Identity:** Supabase Auth email/password; the browser uses only the publishable key.
+- **Persistence:** PostgreSQL in the hosted API; SQLite remains the local development/test default.
 
-- Set `SUPABASE_URL` to the project URL.
-- For modern asymmetric signing, the resolver reads the project's JWKS endpoint automatically.
-- For legacy HS256 projects only, set `SUPABASE_JWT_SECRET` as a secret environment variable.
-- Set `VARIAJARVIS_CORS_ORIGINS` to a comma-separated allowlist of exact frontend origins.
+The hosted API's health endpoint has been manually verified to report PostgreSQL with database integrity `ok`. The backend validates Supabase JWT signatures, issuer, audience, expiry and required claims, and scopes records to the authenticated JWT `sub`.
 
-The resolver validates signature, issuer, audience, expiry and required claims, and scopes records to the JWT `sub`. Never accept an owner ID from request payloads or commit secrets.
+Configure `SUPABASE_URL`, `DATABASE_URL`, `VARIAJARVIS_REQUIRE_POSTGRES=true` and exact `VARIAJARVIS_CORS_ORIGINS` in the backend host's secret manager. For asymmetric Supabase signing keys, the resolver reads the project's JWKS endpoint. Only legacy HS256 projects require `SUPABASE_JWT_SECRET`. Never commit database credentials or expose service-role/secret keys in the browser.
 
-## Web preview
+## Web experience
 
-Open `web/index.html` through a static file server. The preview includes:
-- Farm profile entry and validation.
-- A deterministic one-day irrigation scenario calculator.
-- Soil observation entry.
-- An educational rule-based agronomy helper.
-- Persian RTL / English LTR, responsive navigation and explicit data provenance.
-- Session-only demo mode and optional bearer-token API connection.
+The bilingual web application provides farm profile entry, soil observations, irrigation history, irrigation-plan workflows and an educational agronomy assistant. Email/password sign-up and sign-in use Supabase Auth; successful authentication connects the user's session to the API automatically. Access and refresh tokens are held in browser session storage, and the app refreshes sessions after API 401 responses.
 
-**Demo data is synthetic.** Demo entries stay in browser session storage; they are not sent to the backend. When an API is connected, farm selection is explicit so sample values are not silently written over a real farm.
+The preview's overview dashboard still contains clearly labelled synthetic reference values. Those values are not live farm measurements or operational recommendations. New user data is stored in PostgreSQL only after authentication and explicit entry.
 
 See [web/README.md](web/README.md), [docs/09_PRODUCT_READINESS.md](docs/09_PRODUCT_READINESS.md), [docs/10_DEPLOYMENT.md](docs/10_DEPLOYMENT.md) and [docs/11_BAM_VALIDATION_PROTOCOL.md](docs/11_BAM_VALIDATION_PROTOCOL.md).
 
@@ -66,9 +61,8 @@ See [web/README.md](web/README.md), [docs/09_PRODUCT_READINESS.md](docs/09_PRODU
 - The irrigation planner uses a uniform root-zone bucket. It does not represent the three-dimensional drip wetting pattern, layered soil, runoff, capillary rise or dynamic crop stress.
 - Forecast ETc and rainfall must be supplied with provenance; the planner does not invent forecasts.
 - The API does not control pumps, valves or irrigation hardware.
-- The current persistence layer is SQLite. It is suitable for local development and tests, not a multi-instance production deployment.
 - Chat session history is not durable yet.
 
 ## Production status
 
-This repository is an engineering MVP and interactive preview, **not yet a market-ready production service**. A Supabase-compatible auth resolver and CORS/security middleware exist, but no production Supabase project is configured. Durable managed storage, deployment of the API, local agronomic calibration, browser E2E testing and a real farm pilot remain release gates. Do not use sample outputs to operate irrigation equipment.
+The hosted API, PostgreSQL connection, Supabase owner-scoped schema and web authentication interface are deployed on the feature preview branch. This is still a controlled engineering preview, **not a market-ready production service**. Live email confirmation/sign-in, authenticated PostgreSQL CRUD, two-account tenant-isolation tests, browser E2E, security/operational hardening, local agronomic validation and a supervised farm pilot remain release gates. Do not use synthetic values or unvalidated model outputs to operate irrigation equipment.
