@@ -6,6 +6,9 @@ PostgreSQL schema. DATABASE_URL must be a backend-only secret.
 """
 from __future__ import annotations
 
+from datetime import date, datetime
+import re
+import uuid
 from typing import Any
 
 import psycopg
@@ -33,7 +36,18 @@ class _PostgresConnection:
         return self._connection.__exit__(exc_type, exc, tb)
 
     def execute(self, query: str, params: tuple[Any, ...] | list[Any] = ()):
-        return self._connection.execute(_qmark_to_pyformat(query), params)
+        adapted = []
+        for value in params:
+            if isinstance(value, str):
+                try:
+                    value = uuid.UUID(value)
+                except (ValueError, AttributeError):
+                    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+                        value = date.fromisoformat(value)
+                    elif "T" in value and (value.endswith("Z") or "+" in value[10:]):
+                        value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            adapted.append(value)
+        return self._connection.execute(_qmark_to_pyformat(query), tuple(adapted))
 
 
 class PostgresDatabase:
