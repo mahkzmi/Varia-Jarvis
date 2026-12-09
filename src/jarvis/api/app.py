@@ -111,13 +111,39 @@ def create_app(
     owner_resolver: Callable[[str], str] | None = None,
     agent_factory: Callable[[], VariaJarvisAgent] = VariaJarvisAgent,
     weather_assessor: Callable[..., dict] | None = None,
+    cors_origins: list[str] | None = None,
 ) -> FastAPI:
     """Create the API. Production MUST inject an owner_resolver that validates bearer tokens."""
     path = database_path or os.getenv("VARIAJARVIS_DB_PATH", "data/variajarvis.sqlite3")
     repo = FarmRepository(Database(path))
-    app = FastAPI(title="VariaJarvis API", version="0.8.0", description="Agricultural irrigation decision support API")
+    if owner_resolver is None:
+        owner_resolver = owner_resolver_from_env()
+    app = FastAPI(title="VariaJarvis API", version="0.9.0", description="Agricultural irrigation decision support API")
+    origins = cors_origins if cors_origins is not None else [
+        item.strip() for item in os.getenv("VARIAJARVIS_CORS_ORIGINS", "").split(",") if item.strip()
+    ]
+    if origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=origins,
+            allow_credentials=False,
+            allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+            allow_headers=["Authorization", "Content-Type", "Accept"],
+            max_age=600,
+        )
     bearer = HTTPBearer(auto_error=False)
     app.state.repository = repo
+
+    @app.middleware("http")
+    async def security_headers(request, call_next):
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        if request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https":
+            response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        return response
 
     def current_owner(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)) -> str:
         if credentials is None or owner_resolver is None:
