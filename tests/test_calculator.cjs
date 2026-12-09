@@ -14,7 +14,7 @@ assert.equal(result.flowPerPalmLph, 32);
 assert.equal(result.totalNetLiters, 12000);
 assert.ok(Math.abs(result.totalGrossLiters - (12000 / 0.9)) < 1e-8);
 assert.equal(result.zoneFlowLph, 3200);
-assert.equal(result.runtimeMinutes, 250);
+assert.ok(Math.abs(result.runtimeMinutes - 250) < 1e-9);
 assert.equal(result.roundedRuntimeMinutes, 250);
 
 assert.throws(() => calculateIrrigation({
