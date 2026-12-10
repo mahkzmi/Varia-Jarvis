@@ -50,9 +50,9 @@
     const runtimeZoneMinutes = zoneGrossLiters / zoneFlowLph * 60;
     const warnings = [
       "Single uniform root-zone bucket: drip wetting geometry, layered soil, runoff, capillary rise and spatial variability are not represented.",
-      "ETc is calculated from the supplied ET0 and Kc; local crop-coefficient validation is required before operational use.",
+      "ETc is calculated from supplied ET0 and Kc and adjusted with a FAO-56-style Ks stress factor; both crop parameters and local stress behaviour require validation.",
       "Effective rainfall is the supplied rainfall multiplied by a user-defined fraction; this fraction is not locally calibrated.",
-      "The effective root-zone area per palm is an explicit modelling assumption and is not the full orchard spacing unless entered that way."
+      "The effective root-zone area per palm is an explicit modelling assumption and is not the full orchard spacing unless entered that way.",\n      "Salinity effects, leaching requirement, capillary rise and salt balance are not modelled."
     ];
     if (input.soilObservationSource !== "measured") warnings.push("Initial depletion is user-entered/modelled, not derived from a verified in-situ soil-moisture profile.");
     if (input.weatherSource !== "station") warnings.push("Weather values are not identified as on-farm weather-station observations.");
