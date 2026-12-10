@@ -294,7 +294,7 @@ def evaluate_cycle(
         return None
     p = number(crop.get("pFAO")) or 0.3
     efficiency = irrigation_efficiency(str(summary.get("irr_method") or ""))
-    dates = sorted(d for d in sensor_values if planting <= d <= end_date)
+    dates = sorted(d for d in sensor_values if d.year == year and planting <= d <= end_date)
     if len(dates) < 12:
         return None
 
@@ -411,6 +411,10 @@ def run(output: Path) -> dict[str, Any]:
     for (year, sensor_id), cycles in grouped.items():
         cycles.sort(key=lambda row: excel_date(row["planting_date"]))
         readings = sensor_daily_values.get(sensor_id, {})
+        year_readings = [day for day in readings if day.year == year]
+        if not year_readings:
+            skipped.append({"year": year, "sensor": sensor_id, "reason": "No sensor observations for this year"})
+            continue
         for index, row in enumerate(cycles):
             crop_name = str(row.get("crop") or "").strip()
             crop = crop_lookup.get(crop_name)
@@ -420,10 +424,9 @@ def run(output: Path) -> dict[str, Any]:
             planting = excel_date(row["planting_date"])
             if index + 1 < len(cycles):
                 next_planting = excel_date(cycles[index + 1]["planting_date"])
-                cycle_end = next_planting - timedelta(days=1)
+                cycle_end = min(next_planting - timedelta(days=1), max(year_readings))
             else:
-                cycle_end = max(readings) if readings else planting
-            cycle_end = min(cycle_end, max(readings) if readings else cycle_end)
+                cycle_end = max(year_readings)
             case_result = evaluate_cycle(
                 row,
                 readings,
