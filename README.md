@@ -42,7 +42,7 @@ The response includes data-quality warnings and an input-quality confidence labe
 
 Public results dashboard: https://variajarvis-case-study-04.onrender.com
 
-The diagnostic pipeline uses the KU Leuven RDR Flanders field dataset (2021–2023), including multi-crop sensor, soil, weather and irrigation records. It evaluates 12 crop-cycle records over 1,126 one-day pairs and compares VariaJarvis with a persistence baseline. All eligible records are reported; weak results are not removed. The three TEROS 10 probes per module are at 15 cm, while the current model predicts a depth-averaged root-zone state; this observation mismatch is a material limitation.
+The Case Study 04 pipeline uses the KU Leuven RDR Flanders field dataset (2021–2023), including multi-crop sensor, soil, weather, irrigation and manual gravimetric samples. It contains two complementary tests: a daily 15 cm sensor stress test and a sample-to-sample two-layer holdout using 0–30 cm and 30–60 cm manual soil samples. The three TEROS 10 probes per module are at 15 cm, while the current one-layer model predicts a depth-averaged root-zone state; this observation mismatch is a material limitation.
 
 Reproduction:
 
@@ -50,12 +50,12 @@ Reproduction:
 
 The pipeline downloads the public dataset and writes research/case_study_04/results_full.json.
 
-Measured Case Study 04 result: pooled VariaJarvis MAE 0.01631 m³/m³ versus 0.01182 m³/m³ for persistence (38.0% worse); irrigation-action precision 10.5%, recall 41.8%. Although 8 of 12 crop-cycle records individually beat persistence, the pooled result is worse and operational decision precision is low. This dataset covers vegetable crops in Flanders; it does not validate Mazafati date palm in Bam. The model remains a research prototype and is not ready for operational recommendations. No water-saving, yield-improvement or production-readiness claim is justified.
+Measured Case Study 04 results: the daily 15 cm sensor stress test produced pooled MAE 0.01631 m³/m³ versus 0.01182 m³/m³ for persistence (38.0% worse), with irrigation-action precision 10.5% and recall 41.8%. A separate two-layer model, evaluated against manual 0–30 cm / 30–60 cm gravimetric samples, achieved 17.8% lower MAE than persistence on 13 held-out intervals (26 layer observations); it improved the upper layer but was worse than persistence in the lower layer. The two-layer model is currently research-only and is not yet integrated into the live API. Both tests are preliminary and cover vegetable crops in Flanders, not date palm in Bam. VariaJarvis is not ready for operational recommendations; no water-saving, yield-improvement or production-readiness claim is justified.
 
 ## Current scientific limitations
 
 - The water balance is a simplified root-zone bucket; the profile estimator is depth-weighted and does not model root-density weighting or layered unsaturated flow.
-- Case Study 04 compares 15 cm point-sensor readings with a root-zone-average state; a validated observation operator and layered model are still required.
+- The live API still uses a simplified root-zone bucket. The two-layer model tested against gravimetric samples remains research-only; it needs more holdout data and integration before it can be used for recommendations.
 - It does not yet represent layered soil flow, drip wetting-front geometry, capillary rise or a complete dual-Kc soil-evaporation layer.
 - The forecast uses gridded Open-Meteo weather, not an on-farm station.
 - Kc is fixed across the forecast horizon.
