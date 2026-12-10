@@ -112,7 +112,10 @@ def estimate_root_zone_theta(
     root_depth_cm = root_depth_m * 100.0
     ordered = sorted(readings, key=lambda item: item.depth_cm)
     points: list[tuple[float, float]] = [(0.0, ordered[0].theta_vwc)]
-    coverage_depth = min(root_depth_cm, max(item.depth_cm for item in ordered))
+    coverage_depth = (
+        root_depth_cm if any(item.depth_cm >= root_depth_cm for item in ordered)
+        else max((item.depth_cm for item in ordered if item.depth_cm < root_depth_cm), default=0.0)
+    )
     for reading in ordered:
         depth = reading.depth_cm
         if depth <= root_depth_cm:
