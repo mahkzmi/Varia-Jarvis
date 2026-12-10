@@ -24,6 +24,8 @@ jobs:
         run: node tests/test_calculator.cjs
       - name: Test root-zone decision engine
         run: node tests/test_decision_engine.cjs
+      - name: Test Case Study 04 page
+        run: node tests/test_case_study_page.cjs
       - name: Run test suite
         env:
           PYTHONPATH: src
