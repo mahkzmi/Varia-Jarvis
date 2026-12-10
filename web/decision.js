@@ -18,7 +18,7 @@
       low: "اطمینان پایین",
       medium: "اطمینان متوسط",
       missingRuntime: "ورودی دبی لازم است",
-      source: (r) => "منبع هواشناسی: " + r.weather.source + " · دریافت: " + new Date(r.weather.retrieved_at).toLocaleString("fa-IR"),
+      source: (r) => "هواشناسی: " + r.weather.source + " · Kc: " + r.crop.kc_source + " · خاک: " + r.soil.source + " · دریافت: " + new Date(r.weather.retrieved_at).toLocaleString("fa-IR"),
       errors: "درخواست ناموفق بود. اتصال API را بررسی کن."
     },
     en: {
@@ -34,7 +34,7 @@
       low: "Low confidence",
       medium: "Medium confidence",
       missingRuntime: "Flow inputs required",
-      source: (r) => "Weather source: " + r.weather.source + " · Retrieved: " + new Date(r.weather.retrieved_at).toLocaleString("en-GB"),
+      source: (r) => "Weather: " + r.weather.source + " · Kc: " + r.crop.kc_source + " · Soil: " + r.soil.source + " · Retrieved: " + new Date(r.weather.retrieved_at).toLocaleString("en-GB"),
       errors: "Request failed. Check the API connection."
     }
   };
@@ -158,7 +158,7 @@
     }).join("");
     $("planRows").innerHTML = html;
     $("sourceLine").textContent = messages[language].source(result);
-    $("warningList").innerHTML = result.warnings.map((w) => "<li>" + escapeHtml(w) + "</li>").join("");
+    $("warningList").innerHTML = [result.decision.confidence_note].concat(result.warnings).map((w) => "<li>" + escapeHtml(w) + "</li>").join("");
   }
 
   $("decisionForm").addEventListener("submit", async (event) => {
