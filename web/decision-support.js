@@ -38,6 +38,8 @@
       if (parts.length !== 4 || !/^\d{4}-\d{2}-\d{2}$/.test(parts[0])) {
         throw new RangeError("Invalid daily row " + (index + 1) + ". Expected date,ET0,Kc,rainfall.");
       }
+      const date = new Date(parts[0] + "T00:00:00Z");
+      if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== parts[0]) throw new RangeError("Invalid calendar date in row " + (index + 1));
       const values = parts.slice(1).map(Number);
       if (values.some(x => !Number.isFinite(x))) throw new RangeError("Non-numeric value in daily row " + (index + 1));
       return { date: parts[0], et0MmDay: values[0], kc: values[1], rainfallMm: values[2], source: "user_supplied" };
@@ -89,6 +91,7 @@
   form.addEventListener("submit", event => {
     event.preventDefault();
     error.textContent = "";
+    if (!form.reportValidity()) return;
     try {
       const report = window.VariaDecisionEngine.simulatePeriod(readProfile(), readDays());
       render(report);
