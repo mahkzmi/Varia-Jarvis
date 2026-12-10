@@ -30,13 +30,26 @@
   <article><small data-fa="تغییر MAE تجمیعی" data-en="Pooled MAE change">Pooled MAE change</small><strong id="improvement">—</strong><span data-fa="درصد نسبت به persistence؛ مثبت بهتر است" data-en="Percent vs persistence; positive is better">Percent vs persistence; positive is better</span></article><article><small data-fa="دقت / بازیابی تصمیم آبیاری" data-en="Irrigation decision precision / recall">Irrigation decision precision / recall</small><strong id="decisionScore">—</strong><span data-fa="روی روزهای دارای ثبت صریح آبیاری" data-en="On days with explicit irrigation records">On days with explicit irrigation records</span></article>
 </section>
 <section class="section">
-  <div class="section-head"><div><small data-fa="نتایج بدون گزینش" data-en="NO-CHERRY-PICKING RESULTS">NO-CHERRY-PICKING RESULTS</small><h2 data-fa="نتیجه به تفکیک هر چرخه زراعی" data-en="Results by crop cycle">Results by crop cycle</h2></div><span id="caseCount">—</span></div>
+  <div class="section-head"><div><small data-fa="نتایج بدون گزینش" data-en="NO-CHERRY-PICKING RESULTS">NO-CHERRY-PICKING RESULTS</small><h2 data-fa="نتیجه آزمون روزانه سنسور ۱۵ سانتی‌متری" data-en="Daily 15 cm sensor stress-test results">Daily 15 cm sensor stress-test results</h2></div><span id="caseCount">—</span></div>
   <div class="table-wrap">
     <table><thead><tr>
       <th data-fa="سال" data-en="Year">Year</th><th data-fa="محصول" data-en="Crop">Crop</th><th data-fa="موقعیت" data-en="Location">Location</th><th data-fa="روش آبیاری" data-en="Irrigation">Irrigation</th><th>n</th><th data-fa="MAE جرویس" data-en="Jarvis MAE">Jarvis MAE</th><th data-fa="MAE خط مبنا" data-en="Baseline MAE">Baseline MAE</th><th data-fa="تغییر MAE" data-en="MAE change">MAE change</th><th>R²</th><th data-fa="Precision / Recall" data-en="Precision / Recall">Precision / Recall</th>
     </tr></thead><tbody id="caseRows"><tr><td colspan="10">Loading results…</td></tr></tbody></table>
   </div>
   <p class="table-note" data-fa="همه چرخه‌های دارای داده کافی گزارش می‌شوند؛ نتایج ضعیف حذف نشده‌اند. MAE کمتر بهتر است. مقدار مثبت در ستون تغییر MAE یعنی مدل از persistence بهتر عمل کرده است." data-en="All crop cycles with sufficient data are shown; weak results are not hidden. Lower MAE is better. A positive MAE change means Jarvis outperformed persistence.">All crop cycles with sufficient data are shown; weak results are not hidden. Lower MAE is better. A positive MAE change means Jarvis outperformed persistence.</p>
+</section>
+<section class="section" id="gravimetric">
+  <div class="section-head"><div><small data-fa="آزمون مستقل نمونه‌های وزنی خاک" data-en="INDEPENDENT GRAVIMETRIC SAMPLE HOLDOUT">INDEPENDENT GRAVIMETRIC SAMPLE HOLDOUT</small><h2 data-fa="مدل دو‌لایه در برابر خط مبنا" data-en="Two-layer model vs persistence">Two-layer model vs persistence</h2></div><span id="gravTestCount">—</span></div>
+  <div class="kpis profile-kpis">
+    <article><small data-fa="بازه‌های آموزش" data-en="Training intervals">Training intervals</small><strong id="gravTrain">—</strong><span data-fa="برای انتخاب پارامتر" data-en="For parameter selection">For parameter selection</span></article>
+    <article><small data-fa="بازه‌های آزمون" data-en="Held-out intervals">Held-out intervals</small><strong id="gravTest">—</strong><span data-fa="ترتیبی و خارج از آموزش" data-en="Chronological holdout">Chronological holdout</span></article>
+    <article><small data-fa="بهبود MAE مدل پیش‌فرض" data-en="Default model MAE improvement">Default model MAE improvement</small><strong id="gravDefaultImprove">—</strong><span data-fa="نسبت به persistence" data-en="Vs persistence">Vs persistence</span></article>
+    <article><small data-fa="بهبود MAE مدل کالیبره" data-en="Calibrated model MAE improvement">Calibrated model MAE improvement</small><strong id="gravCalibratedImprove">—</strong><span data-fa="نسبت به persistence" data-en="Vs persistence">Vs persistence</span></article>
+  </div>
+  <div class="table-wrap">
+    <table><thead><tr><th data-fa="مدل / لایه" data-en="Model / layer">Model / layer</th><th data-fa="MAE مدل" data-en="Model MAE">Model MAE</th><th data-fa="RMSE مدل" data-en="Model RMSE">Model RMSE</th><th data-fa="MAE خط مبنا" data-en="Baseline MAE">Baseline MAE</th><th data-fa="تغییر MAE" data-en="MAE change">MAE change</th></tr></thead><tbody id="gravRows"><tr><td colspan="5">Loading gravimetric holdout…</td></tr></tbody></table>
+  </div>
+  <p class="table-note" id="gravNote" data-fa="این آزمون از نمونه‌های دستی ۰–۳۰ و ۳۰–۶۰ سانتی‌متر استفاده می‌کند. چگالی ظاهری اندازه‌گیری‌شده در ۱۵ سانتی‌متر برای هر دو لایه فرض شده است. مدل دو‌لایه هنوز در API زنده ادغام نشده و نتیجه مقدماتی است." data-en="This test uses manual 0–30 cm and 30–60 cm samples. Bulk density measured at 15 cm is assumed for both layers. The two-layer model is not yet integrated into the live API; this is preliminary evidence.">This test uses manual 0–30 cm and 30–60 cm samples. Bulk density measured at 15 cm is assumed for both layers. The two-layer model is not yet integrated into the live API; this is preliminary evidence.</p>
 </section>
 <section class="two-panels">
   <article class="panel">
