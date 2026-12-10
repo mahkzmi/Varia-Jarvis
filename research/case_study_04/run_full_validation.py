@@ -14,6 +14,7 @@ import io
 import json
 import math
 import statistics
+import shutil
 import urllib.request
 import zipfile
 import xml.etree.ElementTree as ET
@@ -496,6 +497,20 @@ def run(output: Path) -> dict[str, Any]:
     }
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    # Publish the calculator and decision-support UI alongside the research dashboard.
+    public_dir = Path("public")
+    web_dir = Path("web")
+    for filename in ("app.js", "calculator.js", "styles.css", "decision.js", "decision.css", "favicon.svg"):
+        source = web_dir / filename
+        if source.exists():
+            shutil.copy2(source, public_dir / filename)
+    calculator_html = web_dir / "index.html"
+    if calculator_html.exists():
+        shutil.copy2(calculator_html, public_dir / "calculator.html")
+    decision_html = web_dir / "decision.html"
+    if decision_html.exists():
+        page = decision_html.read_text(encoding="utf-8").replace('href="index.html"', 'href="calculator.html"')
+        (public_dir / "decision.html").write_text(page, encoding="utf-8")
     print(json.dumps({"study": report["study"], "overall": overall, "case_cycles": results, "skipped_cycles": skipped}, ensure_ascii=False))
     return report
 
