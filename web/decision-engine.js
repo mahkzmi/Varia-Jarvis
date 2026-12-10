@@ -58,7 +58,7 @@
     if (input.weatherSource !== "station") warnings.push("Weather values are not identified as on-farm weather-station observations.");
     return {
       date: String(input.date || ""),
-      et0MmDay: eto, kc: kc, etcMmDay: etc, rainfallMm: rain,
+      et0MmDay: eto, kc: kc, etcPotentialMmDay: etcPotential, ks: ks, etcMmDay: etc, rainfallMm: rain,
       effectiveRainfallMm: effectiveRain, tawMm: taw, rawMm: raw,
       depletionStartMm: start, depletionBeforeDecisionMm: depletionBeforeDecision,
       irrigate: irrigate, netIrrigationDepthMm: netDepth, grossIrrigationDepthMm: grossDepth,
