@@ -11,3 +11,6 @@ footer{background:var(--forest);color:#c8d6c6;padding:19px clamp(20px,6vw,88px);
 [dir=rtl] .hero h1,[dir=rtl] .section-head h2,[dir=rtl] .panel h2{text-align:right}
 @media(max-width:800px){.kpis{grid-template-columns:1fr 1fr}.two-panels{grid-template-columns:1fr}.hero{padding-top:38px}}
 @media(max-width:540px){.top{height:65px;padding:0 14px}.live{display:none}.hero h1{font-size:29px}.kpis{gap:7px}.kpis article{padding:12px}.kpis strong{font-size:23px}.status-card{padding:14px}.status-card strong{font-size:14px}.status-card p{font-size:9px}footer{flex-direction:column;gap:3px}}
+
+.product-link{font-size:9px;color:#557a5a;text-decoration:none;border:1px solid #dfe9dc;border-radius:8px;padding:6px 9px;background:#fff;white-space:nowrap}.product-link:hover{background:#edf4e9}
+@media(max-width:540px){.product-link{font-size:8px;padding:5px 7px}.live{display:none}}
