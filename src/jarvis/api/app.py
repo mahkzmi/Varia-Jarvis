@@ -109,6 +109,7 @@ class ForecastDecisionIn(BaseModel):
     kc_locally_validated: bool = False
     theta_fc: float = Field(gt=0, le=1)
     theta_wp: float = Field(ge=0, le=1)
+    soil_source: str = Field(min_length=3, max_length=240)
     root_depth_m: float = Field(gt=0, le=5)
     depletion_fraction_p: float = Field(gt=0, le=1)
     initial_depletion_mm: float | None = Field(default=None, ge=0)
@@ -415,6 +416,7 @@ def create_app(
                 "crop": {"kc": body.kc, "kc_source": body.kc_source, "locally_validated": body.kc_locally_validated},
                 "soil": {
                     "theta_fc": body.theta_fc, "theta_wp": body.theta_wp,
+                    "source": body.soil_source,
                     "root_depth_m": body.root_depth_m, "taw_mm": taw,
                     "depletion_fraction_p": body.depletion_fraction_p,
                     "raw_mm": taw * body.depletion_fraction_p,
