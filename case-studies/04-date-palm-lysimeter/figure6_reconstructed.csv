@@ -1,0 +1,10 @@
+day_after_irrigation,soil_profile_storage_mm,implied_daily_storage_loss_mm,derivation
+0,102.4500,,polynomial intercept
+1,97.8172,4.6328,published Figure 6 polynomial
+2,92.4580,5.3592,published Figure 6 polynomial
+3,86.8044,5.6536,published Figure 6 polynomial
+4,81.2884,5.5160,published Figure 6 polynomial
+5,76.3420,4.9464,published Figure 6 polynomial
+6,72.3972,3.9448,published Figure 6 polynomial
+7,69.8860,2.5112,published Figure 6 polynomial
+8,69.2404,0.6456,published Figure 6 polynomial
