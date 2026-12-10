@@ -72,7 +72,7 @@ def test_public_forecast_plan_derives_depletion_from_recent_sensor(tmp_path):
     assert response.status_code == 200, response.text
     result = response.json()
     assert result["soil"]["state_source"] == "measured_theta_vwc"
-    assert result["soil"]["initial_depletion_mm"] == 80
+    assert abs(result["soil"]["initial_depletion_mm"] - 80) < 1e-8
     assert result["decision"]["confidence"] == "low"
 
 
