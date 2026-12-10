@@ -77,8 +77,10 @@ def sensor_daily(zip_bytes: bytes, planting: date) -> dict[date, float]:
                     mv = num(row.get(key))
                     if mv is None:
                         continue
-                    vwc = sensor_eq(mv)
-                    if 0.01 < vwc < 1.0:
+                    raw_vwc = sensor_eq(mv)
+                    if 0.01 < raw_vwc < 1.0:
+                        # Pooled TEROS calibration from Hendrickx et al. (2025), as used by SWIM2.
+                        vwc = -0.006 + 1.260 * raw_vwc
                         old = last[stamp.date()].get(key)
                         if old is None or stamp > old[0]:
                             last[stamp.date()][key] = (stamp, vwc)
@@ -295,7 +297,7 @@ def run(output: Path) -> dict[str, Any]:
             "rainfall_runoff": "SCS curve number 75",
             "initialization": first.isoformat(),
             "warmup_days_excluded": warmup,
-            "sensor_aggregation": "mean of final valid daily reading from each probe; at least two probes",
+            "sensor_aggregation": "mean of final valid daily reading from each probe; at least two probes; pooled calibration theta=-0.006+1.260*raw_theta",
             "parameter_fitting": "none; published field and FAO parameters used as supplied",
             "hindcast": "recorded ETo, rainfall and irrigation used; no future information used to initialize state",
         },
