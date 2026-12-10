@@ -19,9 +19,15 @@ jobs:
       - name: Install dependencies
         run: python -m pip install --upgrade pip && python -m pip install -r requirements-phase8.txt pytest httpx
       - name: Check frontend JavaScript syntax
-        run: node --check web/app.js && node --check web/calculator.js
+        run: node --check web/app.js && node --check web/calculator.js && node --check web/decision-engine.js && node --check web/decision-support.js
       - name: Test irrigation calculator arithmetic
         run: node tests/test_calculator.cjs
+      - name: Test root-zone decision engine
+        run: node tests/test_decision_engine.cjs
+      - name: Test Case Study 04 page
+        run: node tests/test_case_study_page.cjs
+      - name: Test decision-support UI flow
+        run: node tests/test_decision_support_ui.cjs
       - name: Run test suite
         env:
           PYTHONPATH: src
