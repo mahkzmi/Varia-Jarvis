@@ -95,6 +95,7 @@
       kc_locally_validated: $("kcValidated").checked,
       theta_fc: value("thetaFC"),
       theta_wp: value("thetaWP"),
+      soil_source: $("soilSource").value.trim(),
       root_depth_m: value("rootDepth"),
       depletion_fraction_p: value("depletionP"),
       farm_area_m2: value("area"),
@@ -193,7 +194,7 @@
     const sample = {
       latitude: 50.91549, longitude: 4.69538, forecastDays: 7, kc: 0.85,
       kcSource: "FAO crop table — witloof mid-season; not locally validated",
-      thetaFC: 0.34, thetaWP: 0.0767, rootDepth: 0.4, depletionP: 0.3,
+      thetaFC: 0.34, thetaWP: 0.0767, soilSource: "KU Leuven RDR field dataset, case C58157, 2023", rootDepth: 0.4, depletionP: 0.3,
       initialDepletion: 40, area: 1000, efficiency: 85, rainFraction: 80,
       safetyMargin: 0, emitterCount: 1000, emitterFlow: 8
     };
