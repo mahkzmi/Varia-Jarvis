@@ -230,6 +230,9 @@ def sensor_daily(data: bytes) -> dict[str, dict[date, float]]:
                         headers = [str(x or "").strip() for x in row]
                     else:
                         record = {headers[i]: row[i] for i in range(min(len(headers), len(row)))}
+                        if record.get("Datetime") is None:
+                            element.clear()
+                            continue
                         stamp = excel_datetime(record.get("Datetime"))
                         sensor = str(record.get("Sensor") or "")
                         if not sensor:
