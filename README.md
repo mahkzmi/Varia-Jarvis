@@ -46,6 +46,8 @@ node --check web/decision-engine.js
 node --check web/decision-support.js
 node tests/test_calculator.cjs
 node tests/test_decision_engine.cjs
+node tests/test_case_study_page.cjs
+node tests/test_decision_support_ui.cjs
 python -m pip install -r requirements-phase8.txt pytest httpx
 PYTHONPATH=src python -m pytest -q
 ```
