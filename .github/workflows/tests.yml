@@ -22,7 +22,9 @@ jobs:
         run: node --check web/app.js && node --check web/calculator.js && node --check web/decision-engine.js && node --check web/decision-support.js
       - name: Test irrigation calculator arithmetic
         run: node tests/test_calculator.cjs
-      - name: Test root-zone decision engine\n        run: node tests/test_decision_engine.cjs\n      - name: Run test suite
+      - name: Test root-zone decision engine
+        run: node tests/test_decision_engine.cjs
+      - name: Run test suite
         env:
           PYTHONPATH: src
         run: python -m pytest -q
