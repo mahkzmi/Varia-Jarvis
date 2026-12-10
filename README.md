@@ -25,7 +25,7 @@ The current prototype:
 - Retrieves up to 16 days of daily FAO-56 reference ET0 and precipitation from Open-Meteo.
 - Calculates crop ET using an explicitly supplied Kc.
 - Calculates TAW and RAW from field capacity, wilting point, root depth and depletion fraction.
-- Accepts either a current soil-moisture observation or a manually supplied depletion estimate.
+- Accepts a manual depletion estimate, a single current soil-moisture sensor reading, or a multi-depth sensor profile. Multi-depth readings are integrated by depth-weighted interpolation; a shallow or incomplete profile is explicitly flagged.
 - Updates the root-zone bucket using forecast ETc and effective rainfall.
 - Produces an explainable daily irrigation recommendation.
 - Converts recommended net water to gross zone volume and emitter runtime when total emitter count and measured emitter flow are supplied.
@@ -34,7 +34,7 @@ The public demo endpoint is stateless and does not save farm profiles or user in
 
 ## Input provenance and confidence
 
-Kc source and soil-parameter source are required inputs. The API does not silently invent them. A measured volumetric soil-water observation must be dated today; older observations are rejected because the current implementation does not reconstruct the intervening soil-water balance.
+Kc source and soil-parameter source are required inputs. The API does not silently invent them. Measured soil-water observations must be dated today; older observations are rejected because the current implementation does not reconstruct the intervening soil-water balance. A single sensor is treated as a low-confidence proxy for the root-zone average. Multi-depth profiles use linear interpolation and nearest-value extrapolation, so adequate depth coverage is required.
 
 The response includes data-quality warnings and an input-quality confidence label. This label is not a calibrated probability. A single constant Kc is applied across the forecast horizon; crop-stage transitions are not yet modelled.
 
@@ -54,7 +54,7 @@ This dataset covers vegetable crops in Flanders. It does not validate Mazafati d
 
 ## Current scientific limitations
 
-- The water balance is a simplified root-zone bucket.
+- The water balance is a simplified root-zone bucket; the profile estimator is depth-weighted and does not model root-density weighting or layered unsaturated flow.
 - It does not yet represent layered soil flow, drip wetting-front geometry, capillary rise or a complete dual-Kc soil-evaporation layer.
 - The forecast uses gridded Open-Meteo weather, not an on-farm station.
 - Kc is fixed across the forecast horizon.
