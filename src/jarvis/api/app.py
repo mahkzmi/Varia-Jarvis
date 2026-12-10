@@ -344,14 +344,13 @@ def create_app(
                 "The uniform root-zone bucket does not represent drip wetting-front geometry or layered soil flow.",
                 "Effective rainfall fraction and application efficiency are user-supplied assumptions, not locally calibrated values.",
                 "Open-Meteo is a gridded forecast, not an on-farm weather-station measurement.",
+                "One constant Kc is applied across the forecast horizon; crop-stage transitions are not modelled.",
             ]
             if body.theta_vwc is not None:
                 today = datetime.now(timezone.utc).date()
                 age_days = (today - body.soil_observation_date).days
-                if age_days < 0:
-                    raise ValueError("soil_observation_date cannot be in the future")
-                if age_days > 1:
-                    raise ValueError("Soil-moisture observation is older than 24–48 hours; enter a current observation or depletion estimate.")
+                if age_days != 0:
+                    raise ValueError("soil_observation_date must be today; update the soil-water state before planning from an older observation.")
                 initial_depletion = min(taw, max(0.0, (body.theta_fc - body.theta_vwc) * 1000.0 * body.root_depth_m))
                 state_source = "measured_theta_vwc"
                 if body.measurement_depth_cm is None:
