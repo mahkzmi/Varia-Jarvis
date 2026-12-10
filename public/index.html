@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#18382d">
+<meta name="description" content="VariaJarvis Case Study 04: reproducible multi-crop validation using independent 2021–2023 field sensor, weather and irrigation data.">
+<title>VariaJarvis | Case Study 04</title>
+<link rel="stylesheet" href="styles.css"><script defer src="app.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"><span class="mark">V</span><span>Varia<span class="sage">Jarvis</span><small data-fa="مطالعه موردی چهارم" data-en="CASE STUDY 04">CASE STUDY 04</small></span></a>
+  <div class="top-actions"><span class="live" id="dataStatus">Loading independent dataset results…</span><button id="lang">فا</button></div>
+</header>
+<main>
+<section class="hero">
+  <div class="eyebrow"><span class="dot"></span><span data-fa="اعتبارسنجی مستقل با داده میدانی" data-en="INDEPENDENT FIELD-DATA VALIDATION">INDEPENDENT FIELD-DATA VALIDATION</span></div>
+  <h1 data-fa="آزمایش VariaJarvis روی داده واقعی مزرعه" data-en="Testing VariaJarvis against real field data">Testing VariaJarvis against real field data</h1>
+  <p data-fa="ارزیابی بازتولیدپذیر موتور نیاز آبی، تراز آب ناحیه ریشه و زمان‌بندی آبیاری در چرخه‌های زراعی مستقل؛ با مقایسه مستقیم در برابر خط مبنای ساده." data-en="A reproducible evaluation of crop water demand, root-zone water balance and irrigation timing across independent crop cycles, benchmarked against a simple persistence baseline.">A reproducible evaluation of crop water demand, root-zone water balance and irrigation timing across independent crop cycles, benchmarked against a simple persistence baseline.</p>
+  <div class="tags"><span>Flanders · Belgium</span><span>2021–2023</span><span>CC BY 4.0 dataset</span><span>One-day-ahead hindcast</span></div>
+</section>
+<section class="status-card" id="validationStatus">
+  <div><small data-fa="وضعیت اعتبارسنجی" data-en="VALIDATION STATUS">VALIDATION STATUS</small><strong id="statusTitle">Loading…</strong><p id="statusDescription">Measured results will appear here after the independent dataset run.</p></div>
+  <span class="status-mark" id="statusMark">…</span>
+</section>
+<section class="kpis" id="kpis">
+  <article><small data-fa="چرخه‌های زراعی ارزیابی‌شده" data-en="Crop cycles evaluated">Crop cycles evaluated</small><strong id="cycles">—</strong><span data-fa="پس از کنترل کیفیت داده" data-en="After data-quality checks">After data-quality checks</span></article>
+  <article><small data-fa="جفت‌داده‌های روزانه" data-en="One-day evaluation pairs">One-day evaluation pairs</small><strong id="pairs">—</strong><span data-fa="سنسور دیروز ← پیش‌بینی امروز" data-en="Yesterday's sensor → today's prediction">Yesterday's sensor → today's prediction</span></article>
+  <article><small data-fa="چرخه‌های بهتر از خط مبنا" data-en="Cycles beating baseline">Cycles beating baseline</small><strong id="better">—</strong><span data-fa="بر اساس MAE رطوبت خاک" data-en="By soil-moisture MAE">By soil-moisture MAE</span></article>
+  <article><small data-fa="میانه بهبود MAE" data-en="Median MAE improvement">Median MAE improvement</small><strong id="improvement">—</strong><span data-fa="درصد نسبت به persistence" data-en="Percent vs persistence">Percent vs persistence</span></article>
+</section>
+<section class="section">
+  <div class="section-head"><div><small data-fa="نتایج بدون گزینش" data-en="NO-CHERRY-PICKING RESULTS">NO-CHERRY-PICKING RESULTS</small><h2 data-fa="نتیجه به تفکیک هر چرخه زراعی" data-en="Results by crop cycle">Results by crop cycle</h2></div><span id="caseCount">—</span></div>
+  <div class="table-wrap">
+    <table><thead><tr>
+      <th data-fa="سال" data-en="Year">Year</th><th data-fa="محصول" data-en="Crop">Crop</th><th data-fa="موقعیت" data-en="Location">Location</th><th data-fa="روش آبیاری" data-en="Irrigation">Irrigation</th><th>n</th><th data-fa="MAE جرویس" data-en="Jarvis MAE">Jarvis MAE</th><th data-fa="MAE خط مبنا" data-en="Baseline MAE">Baseline MAE</th><th data-fa="تغییر MAE" data-en="MAE change">MAE change</th><th>R²</th><th data-fa="Recall آبیاری" data-en="Irrigation recall">Irrigation recall</th>
+    </tr></thead><tbody id="caseRows"><tr><td colspan="10">Loading results…</td></tr></tbody></table>
+  </div>
+  <p class="table-note" data-fa="همه چرخه‌های دارای داده کافی گزارش می‌شوند؛ نتایج ضعیف حذف نشده‌اند. MAE کمتر بهتر است. مقدار مثبت در ستون تغییر MAE یعنی مدل از persistence بهتر عمل کرده است." data-en="All crop cycles with sufficient data are shown; weak results are not hidden. Lower MAE is better. A positive MAE change means Jarvis outperformed persistence.">All crop cycles with sufficient data are shown; weak results are not hidden. Lower MAE is better. A positive MAE change means Jarvis outperformed persistence.</p>
+</section>
+<section class="two-panels">
+  <article class="panel">
+    <small data-fa="روش آزمایش" data-en="TEST DESIGN">TEST DESIGN</small><h2 data-fa="چه چیزی را سنجیدیم؟" data-en="What was tested?">What was tested?</h2>
+    <ol>
+      <li data-fa="رطوبت اندازه‌گیری‌شده روز قبل، وضعیت اولیه ناحیه ریشه را مقداردهی می‌کند." data-en="The previous day's measured soil moisture initializes the root-zone state.">The previous day's measured soil moisture initializes the root-zone state.</li>
+      <li data-fa="ET₀، بارندگی و آبیاری ثبت‌شده همان روز وارد تراز آب می‌شوند." data-en="Measured ET₀, rainfall and recorded irrigation drive the daily water balance.">Measured ET₀, rainfall and recorded irrigation drive the daily water balance.</li>
+      <li data-fa="مدل، رطوبت روز جاری و تصمیم آبیاری را محاسبه می‌کند." data-en="The model predicts current-day moisture and evaluates the RAW irrigation trigger.">The model predicts current-day moisture and evaluates the RAW irrigation trigger.</li>
+      <li data-fa="پیش‌بینی با سنسور واقعی و خط مبنای persistence مقایسه می‌شود." data-en="Predictions are compared with the actual sensor and a persistence baseline.">Predictions are compared with the actual sensor and a persistence baseline.</li>
+    </ol>
+  </article>
+  <article class="panel">
+    <small data-fa="موتور محصول" data-en="PRODUCT ENGINE">PRODUCT ENGINE</small><h2 data-fa="زنجیره محاسبات" data-en="Calculation chain">Calculation chain</h2>
+    <div class="chain"><span>ET₀</span><b>× Kc</b><span>ETc</span><b>+</b><span>Rain + Irrigation</span><b>→</b><span>Root-zone balance</span><b>→</b><span>RAW trigger</span></div>
+    <p data-fa="خروجی تصمیم‌یار شامل نیاز آبی، وضعیت تخلیه خاک، زمان توصیه‌شده آبیاری و تبدیل حجم آب به زمان کارکرد سامانه است." data-en="The decision-support output combines crop demand, soil-water depletion, an irrigation trigger and conversion of required water volume into system runtime.">The decision-support output combines crop demand, soil-water depletion, an irrigation trigger and conversion of required water volume into system runtime.</p>
+  </article>
+</section>
+<section class="limitations">
+  <small data-fa="شفافیت علمی" data-en="SCIENTIFIC TRANSPARENCY">SCIENTIFIC TRANSPARENCY</small><h2 data-fa="محدودیت‌هایی که پنهان نمی‌کنیم" data-en="Limitations we do not hide">Limitations we do not hide</h2>
+  <ul id="limitations"><li>Loading documented limitations…</li></ul>
+</section>
+<section class="sources">
+  <small data-fa="منابع داده و بازتولید" data-en="DATA & REPRODUCIBILITY">DATA & REPRODUCIBILITY</small>
+  <p>Hendrickx et al. (2025), <em>Soil moisture measurements and field data from agricultural fields in Flanders (2021–2023)</em>, KU Leuven RDR, DOI 10.48804/FQAAAM.</p>
+  <div class="source-links"><a href="https://doi.org/10.48804/FQAAAM" target="_blank" rel="noopener">Dataset DOI ↗</a><a href="https://github.com/hrishikesh-web/smart_irrigation_system" target="_blank" rel="noopener">Data mirror ↗</a><a href="https://github.com/MaritHendrickx/SWIM2" target="_blank" rel="noopener">Published preprocessing/model ↗</a></div>
+</section>
+</main>
+<footer><span>VariaJarvis · Varia Studio</span><span data-fa="نتیجه پژوهشی؛ نه ادعای صرفه‌جویی آب یا افزایش عملکرد." data-en="Research result; not a claim of water savings or yield improvement.">Research result; not a claim of water savings or yield improvement.</span></footer>
+</body></html>
