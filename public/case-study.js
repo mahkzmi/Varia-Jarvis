@@ -12,12 +12,30 @@
   }
   function render(r){
     report=r;
-    const o=r.overall||{}, median=o.median_mae_improvement_vs_persistence_percent, pooled=o.pooled_mae_improvement_vs_persistence_percent, action=o.aggregate_irrigation_decision||{};
+    const o=r.overall||{}, median=o.median_mae_improvement_vs_persistence_percent, pooled=o.pooled_mae_improvement_vs_persistence_percent, action=o.aggregate_irrigation_decision||{}, g=r.gravimetric_two_layer_validation||{}, gd=g.default_test||{}, gc=g.calibrated_test||{};
     $("cycles").textContent=fmt(o.case_cycles_evaluated,0);
     $("pairs").textContent=fmt(o.total_one_day_pairs,0);
     $("better").textContent=fmt(o.cycles_beating_persistence_mae,0)+" / "+fmt(o.case_cycles_evaluated,0);
     $("improvement").textContent=pct(pooled);
     $("decisionScore").textContent=(action.precision==null?"—":fmt(action.precision*100,1)+"%")+" / "+(action.recall==null?"—":fmt(action.recall*100,1)+"%");
+    $("gravTrain").textContent=fmt(g.train_intervals,0);
+    $("gravTest").textContent=fmt(g.test_intervals,0);
+    $("gravTestCount").textContent=fmt(g.test_intervals,0)+" "+(lang==="fa"?"بازه آزمون":"held-out intervals");
+    $("gravDefaultImprove").textContent=pct(gd.mae_improvement_vs_persistence_percent);
+    $("gravCalibratedImprove").textContent=pct(gc.mae_improvement_vs_persistence_percent);
+    const gravRows=[];
+    const addGravRow=(label,model,base)=>{
+      if(!model||!base)return;
+      const change=base.mae_m3_m3?((base.mae_m3_m3-model.mae_m3_m3)/base.mae_m3_m3*100):null;
+      gravRows.push("<tr><td>"+label+"</td><td>"+fmt(model.mae_m3_m3)+"</td><td>"+fmt(model.rmse_m3_m3)+"</td><td>"+fmt(base.mae_m3_m3)+"</td><td class='"+(change>0?"good":"bad")+"'>"+pct(change)+"</td></tr>");
+    };
+    addGravRow(lang==="fa"?"پیش‌فرض · ترکیبی":"Default · combined",gd.combined,gd.persistence_baseline);
+    addGravRow(lang==="fa"?"پیش‌فرض · ۰–۳۰ cm":"Default · 0–30 cm",gd.layer_0_30?.model,gd.layer_0_30?.persistence);
+    addGravRow(lang==="fa"?"پیش‌فرض · ۳۰–۶۰ cm":"Default · 30–60 cm",gd.layer_30_60?.model,gd.layer_30_60?.persistence);
+    addGravRow(lang==="fa"?"کالیبره · ترکیبی":"Calibrated · combined",gc.combined,gc.persistence_baseline);
+    addGravRow(lang==="fa"?"کالیبره · ۰–۳۰ cm":"Calibrated · 0–30 cm",gc.layer_0_30?.model,gc.layer_0_30?.persistence);
+    addGravRow(lang==="fa"?"کالیبره · ۳۰–۶۰ cm":"Calibrated · 30–60 cm",gc.layer_30_60?.model,gc.layer_30_60?.persistence);
+    $("gravRows").innerHTML=gravRows.length?gravRows.join(""):"<tr><td colspan='5'>"+(lang==="fa"?"داده کافی موجود نیست":"Insufficient data")+"</td></tr>";
     $("caseCount").textContent=fmt((r.case_cycles||[]).length,0)+" "+(lang==="fa"?"چرخه":"cycles");
     const validated=pooled!=null&&pooled>0&&o.case_cycles_evaluated>0&&(o.cycles_beating_persistence_mae/o.case_cycles_evaluated)>=.5;
     $("validationStatus").classList.toggle("positive",validated);
@@ -36,7 +54,7 @@
       const pr=(prec==null?"—":fmt(prec*100,0)+"%")+" / "+(rec==null?"—":fmt(rec*100,0)+"%");
       return "<tr><td>"+esc(x.year)+"</td><td>"+esc(x.crop)+"</td><td>"+esc(x.location)+"</td><td>"+esc(x.irrigation_method)+"</td><td>"+fmt(x.evaluated_one_day_pairs,0)+"</td><td>"+fmt(x.variajarvis.mae_m3_m3)+"</td><td>"+fmt(x.persistence_baseline.mae_m3_m3)+"</td><td class='"+(imp>0?"good":"bad")+"'>"+pct(imp)+"</td><td>"+fmt(x.variajarvis.r2,2)+"</td><td>"+pr+"</td></tr>";
     }).join(""):"<tr><td colspan='10'>"+(lang==="fa"?"هیچ چرخه‌ای با داده کافی ارزیابی نشد.":"No crop cycles met the data sufficiency threshold.")+"</td></tr>";
-    $("limitations").innerHTML=(r.limitations||[]).map(x=>"<li>"+esc(x)+"</li>").join("");
+    $("limitations").innerHTML=[...(r.limitations||[]),...(g.limitations||[])].map(x=>"<li>"+esc(x)+"</li>").join("");
     $("dataStatus").textContent=lang==="fa"?"نتایج مستقل بارگذاری شد":"Independent results loaded";
   }
   async function load(){
