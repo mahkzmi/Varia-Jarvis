@@ -32,7 +32,8 @@
     const rows=(r.case_cycles||[]).slice().sort((a,b)=>a.year-b.year||String(a.sensor).localeCompare(String(b.sensor)));
     $("caseRows").innerHTML=rows.length?rows.map(x=>{
       const imp=x.mae_improvement_vs_persistence_percent;
-      const rec=x.irrigation_action_agreement?.recall;
+      const prec=x.irrigation_action_agreement?.precision, rec=x.irrigation_action_agreement?.recall;
+      const pr=(prec==null?"—":fmt(prec*100,0)+"%")+" / "+(rec==null?"—":fmt(rec*100,0)+"%");
       return "<tr><td>"+esc(x.year)+"</td><td>"+esc(x.crop)+"</td><td>"+esc(x.location)+"</td><td>"+esc(x.irrigation_method)+"</td><td>"+fmt(x.evaluated_one_day_pairs,0)+"</td><td>"+fmt(x.variajarvis.mae_m3_m3)+"</td><td>"+fmt(x.persistence_baseline.mae_m3_m3)+"</td><td class='"+(imp>0?"good":"bad")+"'>"+pct(imp)+"</td><td>"+fmt(x.variajarvis.r2,2)+"</td><td>"+pr+"</td></tr>";
     }).join(""):"<tr><td colspan='10'>"+(lang==="fa"?"هیچ چرخه‌ای با داده کافی ارزیابی نشد.":"No crop cycles met the data sufficiency threshold.")+"</td></tr>";
     $("limitations").innerHTML=(r.limitations||[]).map(x=>"<li>"+esc(x)+"</li>").join("");
