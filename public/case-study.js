@@ -12,27 +12,28 @@
   }
   function render(r){
     report=r;
-    const o=r.overall||{}, median=o.median_mae_improvement_vs_persistence_percent;
+    const o=r.overall||{}, median=o.median_mae_improvement_vs_persistence_percent, pooled=o.pooled_mae_improvement_vs_persistence_percent, action=o.aggregate_irrigation_decision||{};
     $("cycles").textContent=fmt(o.case_cycles_evaluated,0);
     $("pairs").textContent=fmt(o.total_one_day_pairs,0);
     $("better").textContent=fmt(o.cycles_beating_persistence_mae,0)+" / "+fmt(o.case_cycles_evaluated,0);
-    $("improvement").textContent=pct(median);
+    $("improvement").textContent=pct(pooled);
+    $("decisionScore").textContent=(action.precision==null?"—":fmt(action.precision*100,1)+"%")+" / "+(action.recall==null?"—":fmt(action.recall*100,1)+"%");
     $("caseCount").textContent=fmt((r.case_cycles||[]).length,0)+" "+(lang==="fa"?"چرخه":"cycles");
-    const validated=median!=null&&median>0&&(o.cycles_beating_persistence_mae/o.case_cycles_evaluated)>=.5;
+    const validated=pooled!=null&&pooled>0&&o.case_cycles_evaluated>0&&(o.cycles_beating_persistence_mae/o.case_cycles_evaluated)>=.5;
     $("validationStatus").classList.toggle("positive",validated);
     $("validationStatus").classList.toggle("caution",!validated);
     $("statusTitle").textContent=validated
-      ?(lang==="fa"?"شواهد اولیه بهبود نسبت به خط مبنا":"Initial evidence of improvement over baseline")
-      :(lang==="fa"?"برتری پیش‌بینی هنوز اثبات نشده":"Predictive superiority not yet established");
+      ?(lang==="fa"?"شواهد اولیه بهبود؛ هنوز نیازمند پایلوت":"Initial improvement evidence; pilot still required")
+      :(lang==="fa"?"هنوز برای تصمیم عملیاتی اعتبارسنجی نشده":"Not yet validated for operational decisions");
     $("statusDescription").textContent=validated
-      ?(lang==="fa"?"در حداقل نیمی از چرخه‌ها و در میانه نتایج، MAE از خط مبنا کمتر است؛ اعتبارسنجی مزرعه‌ای آینده همچنان لازم است.":"Median MAE improves and at least half the crop cycles beat the baseline; prospective field validation is still required.")
-      :(lang==="fa"?"مدل در این مجموعه‌داده به‌طور پایدار از persistence بهتر نیست. این نتیجه را پنهان نمی‌کنیم؛ برای نسخه بعدی باید مدل خاک، تبخیر سطحی و هندسه خیس‌شدگی اصلاح شود.":"The model does not consistently outperform persistence on this dataset. We report this openly; the next version needs better soil, surface-evaporation and wetting-geometry physics.");
+      ?(lang==="fa"?"MAE تجمیعی از persistence بهتر است و حداقل نیمی از چرخه‌ها نیز بهبود دارند؛ بااین‌حال پایلوت آینده همچنان لازم است.":"Pooled MAE beats persistence and at least half the crop cycles improve; prospective field validation is still required.")
+      :(lang==="fa"?"MAE تجمیعی "+pct(pooled)+" نسبت به persistence است؛ "+fmt(o.cycles_beating_persistence_mae,0)+" از "+fmt(o.case_cycles_evaluated,0)+" چرخه به‌صورت جداگانه بهترند، اما دقت تصمیم آبیاری "+(action.precision==null?"—":fmt(action.precision*100,1)+"%")+" است. مدل هنوز برای توصیه عملیاتی قابل اتکا نیست.":"Pooled MAE change is "+pct(pooled)+" vs persistence. "+fmt(o.cycles_beating_persistence_mae,0)+" of "+fmt(o.case_cycles_evaluated,0)+" cycles improve individually, but irrigation-decision precision is "+(action.precision==null?"—":fmt(action.precision*100,1)+"%")+". The model is not yet reliable for operational recommendations.");
     $("statusMark").textContent=validated?"✓":"!";
     const rows=(r.case_cycles||[]).slice().sort((a,b)=>a.year-b.year||String(a.sensor).localeCompare(String(b.sensor)));
     $("caseRows").innerHTML=rows.length?rows.map(x=>{
       const imp=x.mae_improvement_vs_persistence_percent;
       const rec=x.irrigation_action_agreement?.recall;
-      return "<tr><td>"+esc(x.year)+"</td><td>"+esc(x.crop)+"</td><td>"+esc(x.location)+"</td><td>"+esc(x.irrigation_method)+"</td><td>"+fmt(x.evaluated_one_day_pairs,0)+"</td><td>"+fmt(x.variajarvis.mae_m3_m3)+"</td><td>"+fmt(x.persistence_baseline.mae_m3_m3)+"</td><td class='"+(imp>0?"good":"bad")+"'>"+pct(imp)+"</td><td>"+fmt(x.variajarvis.r2,2)+"</td><td>"+(rec==null?"—":fmt(rec*100,0)+"%")+"</td></tr>";
+      return "<tr><td>"+esc(x.year)+"</td><td>"+esc(x.crop)+"</td><td>"+esc(x.location)+"</td><td>"+esc(x.irrigation_method)+"</td><td>"+fmt(x.evaluated_one_day_pairs,0)+"</td><td>"+fmt(x.variajarvis.mae_m3_m3)+"</td><td>"+fmt(x.persistence_baseline.mae_m3_m3)+"</td><td class='"+(imp>0?"good":"bad")+"'>"+pct(imp)+"</td><td>"+fmt(x.variajarvis.r2,2)+"</td><td>"+pr+"</td></tr>";
     }).join(""):"<tr><td colspan='10'>"+(lang==="fa"?"هیچ چرخه‌ای با داده کافی ارزیابی نشد.":"No crop cycles met the data sufficiency threshold.")+"</td></tr>";
     $("limitations").innerHTML=(r.limitations||[]).map(x=>"<li>"+esc(x)+"</li>").join("");
     $("dataStatus").textContent=lang==="fa"?"نتایج مستقل بارگذاری شد":"Independent results loaded";
