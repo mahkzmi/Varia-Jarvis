@@ -27,7 +27,7 @@ The prototype accepts daily ET0, Kc and rainfall values manually. Its prefilled 
 
 ## Case Study 04
 
-The new case study reconstructs the published Figure 6 date-palm lysimeter soil-moisture curve from Abdelhadi et al. (2020). The water-storage accounting reproduces the published fitted curve. This is a reproducible curve-reconstruction / implementation test, not blind prediction validation or a VariaJarvis field trial. The source paper does not publish its original daily Diviner Excel export. See case-studies/04-date-palm-lysimeter/README.md.
+The presentation page is web/case-study-04.html. The case study reconstructs the published Figure 6 date-palm lysimeter soil-moisture curve from Abdelhadi et al. (2020). The water-storage accounting reproduces the published fitted curve. This is a reproducible curve-reconstruction / implementation test, not blind prediction validation or a VariaJarvis field trial. The source paper does not publish its original daily Diviner Excel export. See case-studies/04-date-palm-lysimeter/README.md.
 
 ## UX and architecture
 
