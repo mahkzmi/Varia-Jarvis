@@ -35,7 +35,9 @@
     const taw = 1000 * (fc - wp) * rootDepth;
     const start = finite("depletionStartMm", depletionStartMm, 0, taw);
     const raw = taw * p;
-    const etc = eto * kc;
+    const etcPotential = eto * kc;
+    const ks = start <= raw || raw >= taw ? 1 : Math.max(0, (taw - start) / (taw - raw));
+    const etc = etcPotential * ks;
     const effectiveRain = rain * rainFraction;
     const depletionBeforeDecision = Math.min(taw, Math.max(0, start + etc - effectiveRain));
     const irrigate = depletionBeforeDecision > 0 && depletionBeforeDecision >= raw;
