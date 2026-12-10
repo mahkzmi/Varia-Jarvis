@@ -18,7 +18,7 @@
       low: "اطمینان پایین",
       medium: "اطمینان متوسط",
       missingRuntime: "ورودی دبی لازم است",
-      source: (r) => "هواشناسی: " + r.weather.source + " · Kc: " + r.crop.kc_source + " · خاک: " + r.soil.source + " · وضعیت خاک: " + r.soil.state_source + (r.soil.theta_root_zone_estimate == null ? "" : " · رطوبت میانگین ناحیه ریشه: " + fmt(r.soil.theta_root_zone_estimate, 3)) + " · دریافت: " + new Date(r.weather.retrieved_at).toLocaleString("fa-IR"),
+      source: (r) => "هواشناسی: " + r.weather.source + " · Kc: " + r.crop.kc_source + " · خاک: " + r.soil.source + " · وضعیت خاک: " + r.soil.state_source + (r.soil.theta_root_zone_estimate == null ? "" : " · رطوبت برآوردی میانگین ناحیه ریشه: " + fmt(r.soil.theta_root_zone_estimate, 3)) + " · دریافت: " + new Date(r.weather.retrieved_at).toLocaleString("fa-IR"),
       errors: "درخواست ناموفق بود. اتصال API را بررسی کن."
     },
     en: {
@@ -34,7 +34,7 @@
       low: "Low confidence",
       medium: "Medium confidence",
       missingRuntime: "Flow inputs required",
-      source: (r) => "Weather: " + r.weather.source + " · Kc: " + r.crop.kc_source + " · Soil: " + r.soil.source + " · State: " + r.soil.state_source + (r.soil.theta_root_zone_estimate == null ? "" : " · Root-zone θv: " + fmt(r.soil.theta_root_zone_estimate, 3)) + " · Retrieved: " + new Date(r.weather.retrieved_at).toLocaleString("en-GB"),
+      source: (r) => "Weather: " + r.weather.source + " · Kc: " + r.crop.kc_source + " · Soil: " + r.soil.source + " · State: " + r.soil.state_source + (r.soil.theta_root_zone_estimate == null ? "" : " · Estimated root-zone θv: " + fmt(r.soil.theta_root_zone_estimate, 3)) + " · Retrieved: " + new Date(r.weather.retrieved_at).toLocaleString("en-GB"),
       errors: "Request failed. Check the API connection."
     }
   };
