@@ -17,7 +17,7 @@ The paper reports the fitted curves for Figure 6:
 - Linear segment, first five days: storage = -5.4063 × day + 103.21, R² = 0.9997.
 - Polynomial segment, days 1–8: storage = 0.072 × day³ - 0.5792 × day² - 4.1256 × day + 102.45, R² = 0.9996.
 
-The curve shows an initially near-linear decline followed by a flattening that the authors interpret as the onset of soil-moisture limitation to evapotranspiration.
+The curve shows an initially near-linear decline followed by a flattening that the authors interpret as the onset of soil-moisture limitation to evapotranspiration. Their field rule was to irrigate when at least two of three replicate trees showed a change in depletion-curve slope; straight-line depletion indicated no soil-moisture stress.
 
 ## Reproducible work performed
 
@@ -42,7 +42,7 @@ The article says the original Diviner measurements were exported to Excel, but t
 
 Consequently this case study does **not** establish:
 - independent daily ET0/ETc prediction accuracy;
-- correct RAW or irrigation trigger calibration;
+- correct RAW or irrigation trigger calibration; the prototype does not yet reproduce the paper’s two-of-three-replicate slope-change rule;
 - a validated irrigation interval or recommended volume for Mazafati palms in Bam;
 - water savings, yield improvement or commercial field performance.
 
