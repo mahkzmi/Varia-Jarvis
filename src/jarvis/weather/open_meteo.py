@@ -8,12 +8,15 @@ from __future__ import annotations
 import json
 from datetime import date, datetime, timezone
 from math import isfinite
+from time import monotonic
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 
 BASE_URL = "https://api.open-meteo.com/v1/forecast"
 SOURCE_URL = "https://open-meteo.com/en/docs"
+_CACHE: dict[tuple[float, float, int], tuple[float, dict]] = {}
+_CACHE_TTL_SECONDS = 1800
 
 
 class ForecastProviderError(RuntimeError):
@@ -45,6 +48,12 @@ def fetch_daily_forecast(
     if isinstance(forecast_days, bool) or not 1 <= int(forecast_days) <= 16:
         raise ValueError("forecast_days must be between 1 and 16")
 
+    cache_key = (round(lat, 4), round(lon, 4), int(forecast_days))
+    if opener is None:
+        cached = _CACHE.get(cache_key)
+        if cached and monotonic() - cached[0] < _CACHE_TTL_SECONDS:
+            return cached[1]
+
     params = {
         "latitude": lat,
         "longitude": lon,
@@ -75,7 +84,7 @@ def fetch_daily_forecast(
                 "rainfall_mm": _finite_nonnegative("precipitation", raw_rain),
                 "source": "Open-Meteo daily forecast (FAO-56 ET0)",
             })
-        return {
+        result = {
             "latitude": payload.get("latitude", lat),
             "longitude": payload.get("longitude", lon),
             "timezone": payload.get("timezone"),
@@ -84,6 +93,9 @@ def fetch_daily_forecast(
             "retrieved_at": datetime.now(timezone.utc).isoformat(),
             "days": days,
         }
+        if opener is None:
+            _CACHE[cache_key] = (monotonic(), result)
+        return result
     except ForecastProviderError:
         raise
     except Exception as exc:
