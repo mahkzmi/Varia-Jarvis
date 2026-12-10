@@ -519,6 +519,8 @@ def run(output: Path) -> dict[str, Any]:
             "source_repository": "https://github.com/hrishikesh-web/smart_irrigation_system",
             "model_source_repository": "https://github.com/MaritHendrickx/SWIM2",
             "sensor_calibration": "Pooled calibration theta_cal = -0.006 + 1.260 * theta_raw, following the published SWIM2 preprocessing code.",
+            "sensor_depth_cm": 15,
+            "sensors_per_module": 3,
         },
         "protocol": {
             "design": "Retrospective one-day-ahead hindcast with previous-day sensor initialization.",
@@ -535,8 +537,8 @@ def run(output: Path) -> dict[str, Any]:
         "skipped_cycles": skipped,
         "limitations": [
             "The dataset covers vegetable crops in Flanders, not Mazafati date palm in Bam.",
-            "The sensor readings are point measurements; the modelled state is a root-zone bucket average.",
-            "The current bucket does not represent layered flow, drip wetting-front geometry, capillary rise or a full dual-Kc evaporation layer.",
+            "The TEROS 10 observations are at 15 cm depth (three sensors per module); the modelled state is a root-zone bucket average. Treating the 15 cm reading as a root-zone state is a proxy, not a validated observation operator.",
+            "The current bucket does not represent layered flow, the 15 cm sensor observation operator, drip wetting-front geometry, capillary rise or a full dual-Kc evaporation layer.",
             "Irrigation efficiency and runoff curve number are assumptions, not measured for every case.",
             "Recorded weather and irrigation are used retrospectively; this does not validate live weather-forecast skill.",
             "The one-day test uses the previous day's measured soil moisture as state initialization; it does not validate long-horizon free-running predictions.",
