@@ -74,6 +74,33 @@
     };
   }
 
+  function updateStorageBalance(input) {
+    const start = finite("storageStartMm", input.storageStartMm, 0, 100000);
+    const etc = finite("cropEtMm", input.cropEtMm, 0, 1000);
+    const rain = finite("effectiveRainfallMm", input.effectiveRainfallMm || 0, 0, 1000);
+    const irrigation = finite("netIrrigationMm", input.netIrrigationMm || 0, 0, 1000);
+    const drainage = finite("drainageMm", input.drainageMm || 0, 0, 1000);
+    const raw = start + rain + irrigation - etc - drainage;
+    return Object.freeze({
+      storageStartMm: start, cropEtMm: etc, effectiveRainfallMm: rain,
+      netIrrigationMm: irrigation, drainageMm: drainage,
+      storageEndMm: Math.max(0, raw),
+      unmetEtMm: Math.max(0, -raw)
+    });
+  }
+
+  function simulateStorageSeries(initialStorageMm, days) {
+    if (!Array.isArray(days) || days.length < 1 || days.length > 366) {
+      throw new RangeError("days must contain 1 to 366 daily records");
+    }
+    let storage = finite("initialStorageMm", initialStorageMm, 0, 100000);
+    return days.map((day) => {
+      const result = updateStorageBalance({ ...day, storageStartMm: storage });
+      storage = result.storageEndMm;
+      return { date: String(day.date || ""), ...result };
+    });
+  }
+
   function simulatePeriod(profile, days) {
     if (!Array.isArray(days) || days.length < 1 || days.length > 90) {
       throw new RangeError("days must contain 1 to 90 daily records");
@@ -111,5 +138,5 @@
     };
   }
 
-  return Object.freeze({ assessDay, simulatePeriod });
+  return Object.freeze({ assessDay, simulatePeriod, updateStorageBalance, simulateStorageSeries });
 });
