@@ -421,6 +421,8 @@ def create_app(
                     state_source = "single_sensor_proxy"
                     if body.measurement_depth_cm < body.root_depth_m * 100:
                         warnings.append("A single point sensor is being used as a proxy for root-zone average water content; this is a low-confidence approximation.")
+                if theta_root_zone_estimate < body.theta_wp or theta_root_zone_estimate > body.theta_fc:
+                    warnings.append("Estimated root-zone water content is outside the supplied PWP–FC interval; depletion is clipped to the modelled available-water range.")
             else:
                 initial_depletion = body.initial_depletion_mm
                 state_source = "user_supplied_depletion_estimate"
