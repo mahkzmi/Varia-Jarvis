@@ -56,7 +56,7 @@
     $("resultRows").innerHTML = report.days.map(row => {
       const decision = row.irrigate ? labels[language].irrigate : labels[language].wait;
       return "<tr><td>" + row.date + "</td><td>" + fmt(row.etcMmDay, 2) +
-        "</td><td>" + fmt(row.rawMm, 1) + "</td><td>" + fmt(row.depletionBeforeDecisionMm, 1) +
+        "</td><td>" + fmt(row.ks, 2) + "</td><td>" + fmt(row.rawMm, 1) + "</td><td>" + fmt(row.depletionBeforeDecisionMm, 1) +
         '</td><td class="' + (row.irrigate ? "decision-yes" : "decision-no") + '">' + decision +
         "</td><td>" + fmt(row.grossLitersPerPalm, 1) + "</td><td>" + fmt(row.runtimeMinutesPerPalm, 1) + "</td></tr>";
     }).join("");
