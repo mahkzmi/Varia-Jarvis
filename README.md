@@ -1,61 +1,76 @@
 # VariaJarvis
 
-VariaJarvis is a focused irrigation micro-tool by Varia Studio.
+VariaJarvis is an irrigation decision-support prototype by Varia Studio. It is being developed from a transparent runtime calculator toward a weather-, crop- and soil-aware daily irrigation planner.
 
-## First customer problem
+## Product surfaces
 
-**Calculate drip irrigation runtime for an irrigation zone from a pre-determined net water target and measured emitter specifications.**
+### 1. Drip runtime calculator
 
-The user enters:
-- Net target water volume per palm (litres).
-- Number of emitters per palm.
-- Measured emitter discharge (litres/hour).
-- Application efficiency (percent).
-- Number of palms irrigated simultaneously in the zone.
+Open web/index.html.
 
-The tool calculates gross water per palm, net and gross zone volumes, total zone flow and runtime. Runtime is rounded up to the next whole minute.
+Calculates gross water volume, total zone flow and irrigation runtime from a supplied water target and measured emitter specifications. This component runs locally in the browser.
 
-## Explicit product boundary
+### 2. Forecast-based irrigation decision support
 
-VariaJarvis v1 does **not** determine the crop water requirement, irrigation interval, soil-water depletion, Kc, weather forecast or the correct irrigation target. The target must come from the grower's existing irrigation plan or a qualified agronomist. It does not control pumps or valves.
+Open web/decision.html.
 
-The calculation assumes that the entered emitter discharge is representative and that all emitters in the selected zone operate simultaneously. Different irrigation zones or materially different emitter setups should be calculated separately.
+The decision-support interface calls the stateless API:
 
-## UX and architecture
+- API: https://variajarvis-decision-api.onrender.com
+- OpenAPI docs: https://variajarvis-decision-api.onrender.com/docs
+- Health: https://variajarvis-decision-api.onrender.com/health
+- Endpoint: POST /v1/demo/forecast-plan
 
-- Single-page, Persian-first responsive experience with English language switch.
-- No account, external API, analytics, tracking, server submission or browser storage.
-- All calculations run locally in the browser.
-- No external fonts or runtime dependencies.
-- Result can be copied or printed.
+The current prototype:
+- Retrieves up to 16 days of daily FAO-56 reference ET0 and precipitation from Open-Meteo.
+- Calculates crop ET using an explicitly supplied Kc.
+- Calculates TAW and RAW from field capacity, wilting point, root depth and depletion fraction.
+- Accepts either a current soil-moisture observation or a manually supplied depletion estimate.
+- Updates the root-zone bucket using forecast ETc and effective rainfall.
+- Produces an explainable daily irrigation recommendation.
+- Converts recommended net water to gross zone volume and emitter runtime when total emitter count and measured emitter flow are supplied.
 
-## Calculation
+The public demo endpoint is stateless and does not save farm profiles or user inputs. It does not operate pumps or valves.
 
-Let:
-- (V_n) = net target water per palm (L/palm)
-- (E_a) = application efficiency as a fraction
-- (N_e) = emitters per palm
-- (q_e) = measured flow per emitter (L/h)
-- (N_p) = palms in the irrigation zone
+## Input provenance and confidence
 
-Then:
-- Gross volume per palm = (V_n / E_a)
-- Flow per palm = (N_e \times q_e)
-- Runtime (h) = gross volume per palm / flow per palm
-- Total net zone volume = (V_n \times N_p)
-- Total gross zone volume = gross volume per palm \(\times N_p\)
+Kc source and soil-parameter source are required inputs. The API does not silently invent them. A measured volumetric soil-water observation must be dated today; older observations are rejected because the current implementation does not reconstruct the intervening soil-water balance.
 
-The final displayed runtime is rounded up to the next whole minute so the rounded duration does not undercut the calculated target.
+The response includes data-quality warnings and an input-quality confidence label. This label is not a calibrated probability. A single constant Kc is applied across the forecast horizon; crop-stage transitions are not yet modelled.
 
-## Verification
+## Case Study 04 — independent field-data evaluation
 
-Run:
-```bash
-node --check web/app.js
-node --check web/calculator.js
-node tests/test_calculator.cjs
-python -m pip install -r requirements-phase8.txt pytest httpx
-PYTHONPATH=src python -m pytest -q
-```
+Public results dashboard: https://variajarvis-case-study-04.onrender.com
 
-The Python API and database remain in the repository as a separate engineering foundation, but the v1 customer-facing calculator does not depend on them.
+The validation pipeline uses the KU Leuven RDR Flanders field dataset (2021–2023), including multi-crop sensor, soil, weather and irrigation records. It performs a retrospective one-day-ahead hindcast and compares VariaJarvis with a persistence baseline. All eligible crop cycles are reported; weak results are not removed.
+
+Reproduction:
+
+    PYTHONPATH=src python research/case_study_04/run_full_validation.py
+
+The pipeline downloads the public dataset and writes research/case_study_04/results_full.json.
+
+This dataset covers vegetable crops in Flanders. It does not validate Mazafati date palm in Bam. The model remains a research prototype; no water-saving, yield-improvement or production-readiness claim should be made unless the measured results support it and a prospective field pilot confirms it.
+
+## Current scientific limitations
+
+- The water balance is a simplified root-zone bucket.
+- It does not yet represent layered soil flow, drip wetting-front geometry, capillary rise or a complete dual-Kc soil-evaporation layer.
+- The forecast uses gridded Open-Meteo weather, not an on-farm station.
+- Kc is fixed across the forecast horizon.
+- Application efficiency and effective-rainfall assumptions must be supplied by the user.
+- The Flanders case study is not a substitute for local calibration and field validation in Bam.
+
+## Development and verification
+
+Run the checks from the repository root:
+
+    node --check web/app.js
+    node --check web/calculator.js
+    node --check web/decision.js
+    node tests/test_calculator.cjs
+    python -m pip install -r requirements-phase8.txt pytest httpx
+    PYTHONPATH=src python -m compileall -q src tests research/case_study_04
+    PYTHONPATH=src python -m pytest -q
+
+The backend is deployed separately from the static front-end. The runtime calculator remains usable even if the free API service is sleeping or temporarily unavailable.
