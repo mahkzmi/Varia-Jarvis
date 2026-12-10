@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18382d">
+  <meta name="description" content="برنامه‌ریز سناریویی آبیاری بر پایه ETc، تراز آب ناحیه ریشه و آستانه RAW.">
+  <title>VariaJarvis | پشتیبان تصمیم آبیاری</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="decision-support.css">
+  <script defer src="decision-engine.js"></script>
+  <script defer src="decision-support.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">VJ</span><span>Varia<span class="brand-accent">Jarvis</span><small data-fa="پشتیبان تصمیم آبیاری" data-en="Irrigation decision support">پشتیبان تصمیم آبیاری</small></span></a>
+    <div class="top-actions"><a href="index.html" data-fa="محاسبه‌گر زمان آبیاری" data-en="Runtime calculator">محاسبه‌گر زمان آبیاری</a><button id="languageToggle" type="button">EN</button></div>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow" data-fa="موتور تصمیم‌گیری · نسخه آزمایشی" data-en="DECISION ENGINE · PROTOTYPE">موتور تصمیم‌گیری · نسخه آزمایشی</p>
+      <h1 data-fa="از وضعیت خاک تا برنامه آبیاری" data-en="From root-zone status to an irrigation plan">از وضعیت خاک تا برنامه آبیاری</h1>
+      <p data-fa="ETc، بارندگی مؤثر و ذخیره آب ناحیه ریشه را به یک تصمیم روزانه و حجم/زمان آبیاری قابل بررسی تبدیل کن." data-en="Translate ETc, effective rainfall and root-zone water depletion into a transparent daily decision and irrigation volume/runtime.">ETc، بارندگی مؤثر و ذخیره آب ناحیه ریشه را به یک تصمیم روزانه و حجم/زمان آبیاری قابل بررسی تبدیل کن.</p>
+      <div class="notice"><b data-fa="محدودیت علمی مهم" data-en="Scientific boundary">محدودیت علمی مهم</b><span data-fa="این نسخه یک مدل سناریویی شفاف با ورودی‌های دستی است؛ هنوز به ایستگاه هواشناسی، حسگر خاک یا داده کالیبره‌شده نخل مضافتی بم متصل نیست. خروجی، توصیه عملیاتی تأییدشده برای مزرعه محسوب نمی‌شود." data-en="This is a transparent scenario model with manually supplied inputs. It is not yet connected to a weather station or soil sensor, and it does not use locally calibrated Mazafati/Bam parameters. Outputs are not validated operational recommendations.">این نسخه یک مدل سناریویی شفاف با ورودی‌های دستی است؛ هنوز به ایستگاه هواشناسی، حسگر خاک یا داده کالیبره‌شده نخل مضافتی بم متصل نیست. خروجی، توصیه عملیاتی تأییدشده برای مزرعه محسوب نمی‌شود.</span></div>
+    </section>
+
+    <section class="panel">
+      <form id="decisionForm">
+        <h2 data-fa="۱. مشخصات مزرعه و خاک" data-en="1. Farm and soil profile">۱. مشخصات مزرعه و خاک</h2>
+        <div class="fields">
+          <label><span data-fa="ظرفیت زراعی حجمی FC (m³/m³)" data-en="Volumetric field capacity FC (m³/m³)">ظرفیت زراعی حجمی FC (m³/m³)</span><input id="thetaFc" type="number" min="0.001" max="1" step="0.001" value="0.30" required></label>
+          <label><span data-fa="نقطه پژمردگی دائم WP (m³/m³)" data-en="Permanent wilting point WP (m³/m³)">نقطه پژمردگی دائم WP (m³/m³)</span><input id="thetaWp" type="number" min="0" max="0.999" step="0.001" value="0.15" required></label>
+          <label><span data-fa="عمق مؤثر ریشه (متر)" data-en="Effective root depth (m)">عمق مؤثر ریشه (متر)</span><input id="rootDepthM" type="number" min="0.01" max="10" step="0.01" value="1.0" required></label>
+          <label><span data-fa="تخلیه اولیه آب خاک (میلی‌متر)" data-en="Initial soil-water depletion (mm)">تخلیه اولیه آب خاک (میلی‌متر)</span><input id="initialDepletionMm" type="number" min="0" step="0.1" value="45" required></label>
+          <label><span data-fa="کسر تخلیه مجاز p" data-en="Allowable depletion fraction p">کسر تخلیه مجاز p</span><input id="depletionFractionP" type="number" min="0.01" max="1" step="0.01" value="0.40" required></label>
+          <label><span data-fa="مساحت مؤثر ناحیه ریشه هر نخل (مترمربع)" data-en="Effective root-zone area per palm (m²)">مساحت مؤثر ناحیه ریشه هر نخل (مترمربع)</span><input id="effectiveRootZoneAreaM2PerPalm" type="number" min="0.01" step="0.1" value="2.5" required></label>
+        </div>
+
+        <h2 data-fa="۲. سامانه آبیاری و کیفیت داده" data-en="2. Irrigation system and data quality">۲. سامانه آبیاری و کیفیت داده</h2>
+        <div class="fields">
+          <label><span data-fa="تعداد نخل در زون" data-en="Palms in zone">تعداد نخل در زون</span><input id="palmsInZone" type="number" min="1" step="1" value="100" required></label>
+          <label><span data-fa="راندمان کاربرد (۰ تا ۱)" data-en="Application efficiency (0–1)">راندمان کاربرد (۰ تا ۱)</span><input id="applicationEfficiency" type="number" min="0.01" max="1" step="0.01" value="0.90" required></label>
+          <label><span data-fa="تعداد قطره‌چکان هر نخل" data-en="Emitters per palm">تعداد قطره‌چکان هر نخل</span><input id="emittersPerPalm" type="number" min="1" step="1" value="4" required></label>
+          <label><span data-fa="دبی اندازه‌گیری‌شده هر قطره‌چکان (لیتر/ساعت)" data-en="Measured emitter flow (L/hour)">دبی اندازه‌گیری‌شده هر قطره‌چکان (لیتر/ساعت)</span><input id="measuredEmitterFlowLph" type="number" min="0.01" step="0.01" value="8" required></label>
+          <label><span data-fa="ضریب بارندگی مؤثر (۰ تا ۱)" data-en="Effective rainfall fraction (0–1)">ضریب بارندگی مؤثر (۰ تا ۱)</span><input id="effectiveRainfallFraction" type="number" min="0" max="1" step="0.01" value="0.80" required></label>
+          <label><span data-fa="منبع وضعیت اولیه خاک" data-en="Initial soil status source">منبع وضعیت اولیه خاک</span><select id="soilObservationSource"><option value="modelled" data-fa="تخمین / ورودی کاربر" data-en="Estimated / user input">تخمین / ورودی کاربر</option><option value="measured" data-fa="اندازه‌گیری میدانی" data-en="Field measurement">اندازه‌گیری میدانی</option></select></label>
+          <label><span data-fa="منبع هواشناسی" data-en="Weather source">منبع هواشناسی</span><select id="weatherSource"><option value="manual" data-fa="ورودی دستی / سناریو" data-en="Manual / scenario input">ورودی دستی / سناریو</option><option value="station" data-fa="ایستگاه هواشناسی مزرعه" data-en="On-farm weather station">ایستگاه هواشناسی مزرعه</option></select></label>
+        </div>
+
+        <h2 data-fa="۳. داده روزانه هوا و گیاه" data-en="3. Daily weather and crop data">۳. داده روزانه هوا و گیاه</h2>
+        <p class="hint" data-fa="هر خط به ترتیب: تاریخ, ET0 (میلی‌متر/روز), Kc, بارندگی (میلی‌متر). فقط داده واقعی یا سناریوی مشخص را وارد کن؛ داده نمونه زیر صرفاً برای نمایش عملکرد رابط است." data-en="One row per day: date, ET0 (mm/day), Kc, rainfall (mm). Enter observed data or a clearly labelled scenario. The prefilled rows are illustrative UI data only.">هر خط به ترتیب: تاریخ, ET0 (میلی‌متر/روز), Kc, بارندگی (میلی‌متر). فقط داده واقعی یا سناریوی مشخص را وارد کن؛ داده نمونه زیر صرفاً برای نمایش عملکرد رابط است.</p>
+        <textarea id="dailyRows" rows="6" spellcheck="false" required>2026-06-01,5.0,0.80,0
+2026-06-02,5.2,0.80,0
+2026-06-03,5.4,0.80,0
+2026-06-04,4.8,0.80,3
+2026-06-05,5.1,0.80,0
+2026-06-06,5.3,0.80,0
+2026-06-07,5.0,0.80,0</textarea>
+        <p id="formError" class="error" role="alert"></p>
+        <button class="primary" type="submit" data-fa="اجرای شبیه‌سازی و تولید برنامه" data-en="Run simulation and generate plan">اجرای شبیه‌سازی و تولید برنامه</button>
+      </form>
+    </section>
+
+    <section id="results" class="panel results" hidden>
+      <div class="result-heading"><div><p class="eyebrow" data-fa="خروجی مدل" data-en="MODEL OUTPUT">خروجی مدل</p><h2 data-fa="برنامه روزانه آبیاری" data-en="Daily irrigation plan">برنامه روزانه آبیاری</h2></div><button id="copyReport" type="button" class="secondary" data-fa="کپی گزارش" data-en="Copy report">کپی گزارش</button></div>
+      <div id="summary" class="summary"></div>
+      <div class="table-wrap"><table><thead><tr><th data-fa="تاریخ" data-en="Date">تاریخ</th><th>ETc</th><th>RAW</th><th data-fa="تخلیه قبل از تصمیم" data-en="Depletion before decision">تخلیه قبل از تصمیم</th><th data-fa="تصمیم" data-en="Decision">تصمیم</th><th data-fa="آب ناخالص/نخل (L)" data-en="Gross L/palm">آب ناخالص/نخل (L)</th><th data-fa="زمان/نخل (دقیقه)" data-en="Runtime/palm (min)">زمان/نخل (دقیقه)</th></tr></thead><tbody id="resultRows"></tbody></table></div>
+      <div class="warnings"><b data-fa="فرض‌ها و محدودیت‌ها" data-en="Assumptions and limitations">فرض‌ها و محدودیت‌ها</b><ul id="warningList"></ul></div>
+    </section>
+    <footer>Varia Studio · VariaJarvis · <span data-fa="مدل شفاف و قابل ممیزی؛ نه کنترل‌گر خودکار آبیاری" data-en="Transparent, auditable model; not an automatic irrigation controller">مدل شفاف و قابل ممیزی؛ نه کنترل‌گر خودکار آبیاری</span></footer>
+  </main>
+</body>
+</html>
