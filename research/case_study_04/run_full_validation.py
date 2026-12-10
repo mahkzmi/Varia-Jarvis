@@ -12,6 +12,7 @@ import argparse
 import csv
 import io
 import json
+from itertools import product
 import math
 import statistics
 import shutil
@@ -388,12 +389,307 @@ def evaluate_cycle(
     }
 
 
+def simulate_two_layer_interval(interval: dict[str, Any], params: dict[str, float]) -> tuple[float, float]:
+    """Two 30 cm buckets; ETc split into surface evaporation and depth-distributed uptake."""
+    fc = interval["fc"]
+    wp = interval["wp"]
+    theta_top = interval["initial_theta_0_30"]
+    theta_lower = interval["initial_theta_30_60"]
+    layer_mm = 300.0
+    for day in interval["daily_inputs"]:
+        etc = max(0.0, day["eto"] * day["kc"])
+        evaporation = etc * params["evap_fraction"]
+        transpiration = max(0.0, etc - evaporation)
+        root_depth = day["root_depth"]
+        if root_depth <= 0.30:
+            top_fraction = 1.0
+        elif root_depth < 0.60:
+            top_fraction = 1.0 - (1.0 - params["root_top_fraction"]) * ((root_depth - 0.30) / 0.30)
+        else:
+            top_fraction = params["root_top_fraction"]
+        top_uptake = transpiration * top_fraction
+        lower_uptake = transpiration - top_uptake
+
+        rain_effective, _ = effective_rainfall_scs(day["rain"], params["curve_number"])
+        irrigation_net = day["irrigation"] * min(1.0, day["efficiency"] * params["efficiency_scale"])
+
+        top_storage = theta_top * layer_mm + rain_effective + irrigation_net - evaporation - top_uptake
+        top_capacity = fc * layer_mm
+        top_minimum = wp * layer_mm
+        drainage = max(0.0, top_storage - top_capacity)
+        top_storage = min(top_capacity, max(top_minimum, top_storage))
+
+        lower_storage = theta_lower * layer_mm + drainage - lower_uptake
+        lower_capacity = fc * layer_mm
+        lower_minimum = wp * layer_mm
+        lower_storage = min(lower_capacity, max(lower_minimum, lower_storage))
+
+        theta_top = top_storage / layer_mm
+        theta_lower = lower_storage / layer_mm
+    return theta_top, theta_lower
+
+
+def gravimetric_two_layer_validation(
+    sample_rows: list[dict[str, str]],
+    summary_rows: list[dict[str, Any]],
+    eto_series: dict[str, dict[tuple[int, date], float | None]],
+    rain_series: dict[str, dict[tuple[int, date], float | None]],
+    irrigation_series: dict[str, dict[tuple[int, date], float | None]],
+    crop_lookup: dict[str, dict[str, str]],
+) -> dict[str, Any]:
+    """Sample-to-sample holdout using measured 0–30 and 30–60 cm gravimetric samples."""
+    metadata: dict[tuple[int, str], list[dict[str, Any]]] = defaultdict(list)
+    for row in summary_rows:
+        try:
+            metadata[(int(row["year"]), str(row["sensor"]))].append(row)
+        except (KeyError, ValueError, TypeError):
+            continue
+    for rows in metadata.values():
+        rows.sort(key=lambda row: excel_date(row["planting_date"]))
+
+    grouped_samples: dict[tuple[int, str, date], dict[str, list[float]]] = defaultdict(lambda: {"top": [], "lower": []})
+    for row in sample_rows:
+        try:
+            key = (int(row["year"]), str(row["sensor"]), excel_date(row["Date"]))
+        except (KeyError, ValueError, TypeError):
+            continue
+        top = number(row.get("0_30(grav%)"))
+        lower = number(row.get("30_60(grav%)"))
+        if top is not None:
+            grouped_samples[key]["top"].append(top)
+        if lower is not None:
+            grouped_samples[key]["lower"].append(lower)
+
+    sample_series: dict[tuple[int, str], list[dict[str, Any]]] = defaultdict(list)
+    for (year, sensor, day), values in grouped_samples.items():
+        meta_rows = metadata.get((year, sensor), [])
+        if not meta_rows:
+            continue
+        bd = number(meta_rows[0].get("bd_mean"))
+        if bd is None or bd <= 0:
+            continue
+        top_g = statistics.fmean(values["top"]) if values["top"] else None
+        lower_g = statistics.fmean(values["lower"]) if values["lower"] else None
+        if top_g is None or lower_g is None:
+            continue
+        # Gravimetric % (g/g) × bulk density (g/cm³) -> volumetric m³/m³.
+        theta_top = top_g / 100.0 * bd
+        theta_lower = lower_g / 100.0 * bd
+        if not (0.0 < theta_top < 1.0 and 0.0 < theta_lower < 1.0):
+            continue
+        sample_series[(year, sensor)].append({
+            "date": day,
+            "theta_0_30": theta_top,
+            "theta_30_60": theta_lower,
+            "replicates_top": len(values["top"]),
+            "replicates_lower": len(values["lower"]),
+            "bulk_density_g_cm3": bd,
+        })
+
+    intervals_by_case: dict[tuple[int, str], list[dict[str, Any]]] = defaultdict(list)
+    skipped_intervals = 0
+    for (year, sensor), samples in sample_series.items():
+        samples.sort(key=lambda item: item["date"])
+        cycles = metadata.get((year, sensor), [])
+        if not cycles:
+            continue
+        for previous, current in zip(samples, samples[1:]):
+            if current["date"] <= previous["date"]:
+                continue
+            first_meta = cycles[0]
+            fc = mean_valid([first_meta.get(k) for k in ("pF2_1", "pF2_2", "pF2_3")])
+            wp = mean_valid([first_meta.get(k) for k in ("pF4.2_1", "pF4.2_2", "pF4.2_3")])
+            if fc is None or wp is None or not 0 <= wp < fc <= 1:
+                skipped_intervals += 1
+                continue
+            daily_inputs = []
+            day = previous["date"] + timedelta(days=1)
+            while day <= current["date"]:
+                key = (year, day)
+                eto = eto_series.get(sensor, {}).get(key)
+                if eto is None:
+                    skipped_intervals += 1
+                    daily_inputs = []
+                    break
+                active = [row for row in cycles if excel_date(row["planting_date"]) <= day]
+                crop_meta = active[-1] if active else cycles[0]
+                crop = crop_lookup.get(str(crop_meta.get("crop") or "").strip())
+                if crop is None:
+                    daily_inputs = []
+                    skipped_intervals += 1
+                    break
+                planting = excel_date(crop_meta["planting_date"])
+                day_index = max(0, (day - planting).days)
+                daily_inputs.append({
+                    "date": day.isoformat(),
+                    "eto": max(0.0, float(eto)),
+                    "kc": crop_kc(day_index, crop),
+                    "root_depth": crop_root_depth(day_index, crop),
+                    "rain": max(0.0, float(rain_series.get(sensor, {}).get(key) or 0.0)),
+                    "irrigation": max(0.0, float(irrigation_series.get(sensor, {}).get(key) or 0.0)),
+                    "efficiency": irrigation_efficiency(str(crop_meta.get("irr_method") or "")),
+                })
+                day += timedelta(days=1)
+            if not daily_inputs:
+                continue
+            intervals_by_case[(year, sensor)].append({
+                "year": year,
+                "sensor": sensor,
+                "crop": current["date"].isoformat(),
+                "start_date": previous["date"].isoformat(),
+                "end_date": current["date"].isoformat(),
+                "n_days": len(daily_inputs),
+                "initial_theta_0_30": previous["theta_0_30"],
+                "initial_theta_30_60": previous["theta_30_60"],
+                "observed_theta_0_30": current["theta_0_30"],
+                "observed_theta_30_60": current["theta_30_60"],
+                "fc": fc,
+                "wp": wp,
+                "daily_inputs": daily_inputs,
+            })
+
+    train_intervals: list[dict[str, Any]] = []
+    test_intervals: list[dict[str, Any]] = []
+    for case_key, intervals in intervals_by_case.items():
+        intervals.sort(key=lambda item: item["end_date"])
+        if len(intervals) < 2:
+            skipped_intervals += len(intervals)
+            continue
+        train_count = max(1, int(len(intervals) * 0.4))
+        train_count = min(train_count, len(intervals) - 1)
+        train_intervals.extend(intervals[:train_count])
+        test_intervals.extend(intervals[train_count:])
+
+    if not train_intervals or not test_intervals:
+        return {
+            "status": "insufficient_gravimetric_holdout_data",
+            "train_intervals": len(train_intervals),
+            "test_intervals": len(test_intervals),
+            "skipped_intervals": skipped_intervals,
+        }
+
+    default_params = {
+        "evap_fraction": 0.20,
+        "root_top_fraction": 0.60,
+        "curve_number": 75.0,
+        "efficiency_scale": 1.0,
+    }
+    grid = product(
+        (0.10, 0.20, 0.30, 0.40),
+        (0.40, 0.60, 0.80),
+        (60.0, 75.0, 90.0),
+        (0.80, 1.00, 1.20),
+    )
+    best_params = None
+    best_train_mae = float("inf")
+    for evap_fraction, root_top_fraction, curve_number, efficiency_scale in grid:
+        params = {
+            "evap_fraction": evap_fraction,
+            "root_top_fraction": root_top_fraction,
+            "curve_number": curve_number,
+            "efficiency_scale": efficiency_scale,
+        }
+        errors = []
+        for interval in train_intervals:
+            pred_top, pred_lower = simulate_two_layer_interval(interval, params)
+            errors.extend((
+                abs(pred_top - interval["observed_theta_0_30"]),
+                abs(pred_lower - interval["observed_theta_30_60"]),
+            ))
+        train_mae = statistics.fmean(errors)
+        if train_mae < best_train_mae:
+            best_train_mae = train_mae
+            best_params = params
+
+    def score(intervals: list[dict[str, Any]], params: dict[str, float]) -> dict[str, Any]:
+        observed_all, predicted_all, persistence_all = [], [], []
+        observed_top, predicted_top, persistence_top = [], [], []
+        observed_lower, predicted_lower, persistence_lower = [], [], []
+        per_case: dict[tuple[int, str], dict[str, list[float]]] = defaultdict(
+            lambda: {"obs": [], "pred": [], "base": []}
+        )
+        for interval in intervals:
+            pred_top, pred_lower = simulate_two_layer_interval(interval, params)
+            obs = (interval["observed_theta_0_30"], interval["observed_theta_30_60"])
+            pred = (pred_top, pred_lower)
+            base = (interval["initial_theta_0_30"], interval["initial_theta_30_60"])
+            observed_all.extend(obs); predicted_all.extend(pred); persistence_all.extend(base)
+            observed_top.append(obs[0]); predicted_top.append(pred[0]); persistence_top.append(base[0])
+            observed_lower.append(obs[1]); predicted_lower.append(pred[1]); persistence_lower.append(base[1])
+            key = (interval["year"], interval["sensor"])
+            per_case[key]["obs"].extend(obs)
+            per_case[key]["pred"].extend(pred)
+            per_case[key]["base"].extend(base)
+        model_metrics = metrics(observed_all, predicted_all)
+        baseline_metrics = metrics(observed_all, persistence_all)
+        improvement = (
+            (baseline_metrics["mae_m3_m3"] - model_metrics["mae_m3_m3"])
+            / baseline_metrics["mae_m3_m3"] * 100
+            if baseline_metrics["mae_m3_m3"] else None
+        )
+        return {
+            "combined": model_metrics,
+            "persistence_baseline": baseline_metrics,
+            "mae_improvement_vs_persistence_percent": improvement,
+            "layer_0_30": {
+                "model": metrics(observed_top, predicted_top),
+                "persistence": metrics(observed_top, persistence_top),
+            },
+            "layer_30_60": {
+                "model": metrics(observed_lower, predicted_lower),
+                "persistence": metrics(observed_lower, persistence_lower),
+            },
+            "per_case": {
+                f"{year}|{sensor}": {
+                    "model": metrics(values["obs"], values["pred"]),
+                    "persistence": metrics(values["obs"], values["base"]),
+                }
+                for (year, sensor), values in per_case.items()
+            },
+        }
+
+    default_test = score(test_intervals, default_params)
+    calibrated_test = score(test_intervals, best_params)
+    return {
+        "status": "evaluated",
+        "method": "Two-layer 0–30 cm / 30–60 cm water-balance hindcast initialized from manual gravimetric samples; first 40% of intervals per field used for global parameter selection, remaining intervals held out chronologically.",
+        "sample_conversion": "Volumetric water content = gravimetric fraction × field mean bulk density (g/cm³). Bulk density is measured at 15 cm and is applied to both sampled layers as an explicit approximation.",
+        "sensor_reference": "Manual oven-dried 30 cm auger samples; replicate means for 0–30 cm and 30–60 cm layers.",
+        "train_intervals": len(train_intervals),
+        "test_intervals": len(test_intervals),
+        "skipped_intervals": skipped_intervals,
+        "default_parameters": default_params,
+        "calibrated_parameters": best_params,
+        "best_train_mae_m3_m3": best_train_mae,
+        "default_test": default_test,
+        "calibrated_test": calibrated_test,
+        "test_interval_details": [
+            {
+                "year": item["year"],
+                "sensor": item["sensor"],
+                "start_date": item["start_date"],
+                "end_date": item["end_date"],
+                "n_days": item["n_days"],
+            }
+            for item in test_intervals
+        ],
+        "limitations": [
+            "The field bulk density was measured at 15 cm and is assumed to apply to both 0–30 cm and 30–60 cm disturbed samples.",
+            "The model uses a simplified two-layer bucket, uniform FC/PWP across layers, and a fixed partition of ETc into surface evaporation and root uptake.",
+            "The model does not represent preferential flow, drip wetting-front geometry, capillary rise or within-layer moisture gradients.",
+            "Global parameters are calibrated on the first 40% of sample intervals and evaluated on later intervals; transfer to other regions and crops is not established.",
+            "The dataset covers vegetable crops in Flanders, not date palm in Bam.",
+        ],
+    }
+
+
 def run(output: Path) -> dict[str, Any]:
     sensor_xlsx = download(MIRROR + "data/sensordata2021_2022_2023.xlsx")
     summary_xlsx = download(MIRROR + "data/Summary_sensors.xlsx")
     eto_rows = read_csv(download(MIRROR + "data/ETo_212223.csv"))
     irrigation_rows = read_csv(download(MIRROR + "data/irrigation_212223.csv"))
     rain_rows = read_csv(download(MIRROR + "data/precipitation_212223.csv"))
+    soil_sample_rows = read_csv(download(MIRROR + "data/soilsampmeas_212223.csv"))
     crop_rows = read_csv(download(SWIM2 + "crop_FAO.csv"))
 
     sensor_daily_values = sensor_daily(sensor_xlsx)
@@ -510,6 +806,9 @@ def run(output: Path) -> dict[str, Any]:
         "median_persistence_mae_m3_m3": statistics.median(row["persistence_baseline"]["mae_m3_m3"] for row in results) if results else None,
     }
     results.sort(key=lambda row: (row["year"], row["sensor"], row["planting_date"]))
+    gravimetric_validation = gravimetric_two_layer_validation(
+        soil_sample_rows, summary_rows, eto_series, rain_series, irrigation_series, crop_lookup
+    )
     report = {
         "study": "VariaJarvis Case Study 04 — multi-crop independent field-data hindcast",
         "dataset": {
@@ -533,6 +832,7 @@ def run(output: Path) -> dict[str, Any]:
             "decision_evaluation": "Compared with explicit recorded irrigation values only; farmer actions are not treated as ground truth for agronomic need.",
         },
         "overall": overall,
+        "gravimetric_two_layer_validation": gravimetric_validation,
         "case_cycles": results,
         "skipped_cycles": skipped,
         "limitations": [
@@ -561,7 +861,7 @@ def run(output: Path) -> dict[str, Any]:
     if decision_html.exists():
         page = decision_html.read_text(encoding="utf-8").replace('href="index.html"', 'href="calculator.html"')
         (public_dir / "decision.html").write_text(page, encoding="utf-8")
-    print(json.dumps({"study": report["study"], "overall": overall, "case_cycles": results, "skipped_cycles": skipped}, ensure_ascii=False))
+    print(json.dumps({"study": report["study"], "overall": overall, "gravimetric_two_layer_validation": gravimetric_validation, "case_cycles": results, "skipped_cycles": skipped}, ensure_ascii=False))
     return report
 
 
