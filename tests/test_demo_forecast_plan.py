@@ -29,6 +29,7 @@ def payload():
         "kc_source": "published reference; not locally validated",
         "theta_fc": 0.30,
         "theta_wp": 0.15,
+        "soil_source": "laboratory soil analysis",
         "root_depth_m": 1.0,
         "depletion_fraction_p": 0.4,
         "initial_depletion_mm": 50,
