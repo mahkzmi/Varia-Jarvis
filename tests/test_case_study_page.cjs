@@ -1,0 +1,13 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const htmlPath = path.join(__dirname, "..", "web", "case-study-04.html");
+const html = fs.readFileSync(htmlPath, "utf8");
+assert.match(html, /Case Study 04/);
+assert.match(html, /DOI: 10\.1002\/ird\.2414/);
+assert.match(html, /not the authors' original raw Diviner observations/i);
+assert.match(html, /does not independently validate daily ET0\/ETc prediction/i);
+assert.ok(fs.existsSync(path.join(__dirname, "..", "web", "case-study-04.css")));
+assert.ok(fs.existsSync(path.join(__dirname, "..", "case-studies", "04-date-palm-lysimeter", "figure6_reconstructed.csv")));
+assert.match(html, /href="decision-support\.html"/);
+console.log("Case Study 04 presentation page checks passed.");
