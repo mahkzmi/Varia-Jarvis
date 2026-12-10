@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18382d">
+  <meta name="description" content="VariaJarvis irrigation decision support: daily weather forecast, crop ET, root-zone water balance and explainable irrigation planning.">
+  <title>VariaJarvis | Irrigation Decision Support</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="decision.css">
+  <script defer src="decision.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">V</span>
+      <span class="brand-name">Varia<span>Jarvis</span><small data-fa="پشتیبان تصمیم‌گیری آبیاری" data-en="Irrigation decision support">پشتیبان تصمیم‌گیری آبیاری</small></span>
+    </a>
+    <div class="top-actions">
+      <a class="back-link" href="index.html" data-fa="محاسبه‌گر زمان آبیاری" data-en="Runtime calculator">محاسبه‌گر زمان آبیاری</a>
+      <button id="languageToggle" class="language-toggle" type="button">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow"><span></span><span data-fa="نسخه آزمایشی تصمیم‌یار" data-en="Decision support prototype">نسخه آزمایشی تصمیم‌یار</span></p>
+        <h1 data-fa="از داده‌های مزرعه تا تصمیم آبیاری" data-en="From farm data to irrigation decisions">از داده‌های مزرعه تا تصمیم آبیاری</h1>
+        <p class="lead" data-fa="پیش‌بینی هواشناسی، نیاز آبی گیاه، ذخیره آب ناحیه ریشه و مشخصات سیستم آبیاری را در یک برنامه روزانه قابل توضیح ترکیب کن." data-en="Combine weather forecasts, crop water demand, root-zone water status and irrigation-system hydraulics in one explainable daily plan.">پیش‌بینی هواشناسی، نیاز آبی گیاه، ذخیره آب ناحیه ریشه و مشخصات سیستم آبیاری را در یک برنامه روزانه قابل توضیح ترکیب کن.</p>
+        <div class="hero-points">
+          <span data-fa="ET₀ و بارندگی روزانه" data-en="Daily ET₀ and rainfall">ET₀ و بارندگی روزانه</span>
+          <span data-fa="تراز آب خاک و آستانه RAW" data-en="Soil-water balance and RAW threshold">تراز آب خاک و آستانه RAW</span>
+          <span data-fa="حجم آب و زمان کارکرد" data-en="Water volume and runtime">حجم آب و زمان کارکرد</span>
+        </div>
+      </div>
+      <div class="hero-badge">
+        <strong>7</strong>
+        <span data-fa="روز برنامه‌ریزی" data-en="day planning horizon">روز برنامه‌ریزی</span>
+        <small data-fa="قابل تنظیم تا ۱۶ روز" data-en="Configurable up to 16 days">قابل تنظیم تا ۱۶ روز</small>
+      </div>
+    </section>
+
+    <div class="api-status" id="apiStatus" role="status">
+      <span class="status-dot"></span>
+      <span id="apiStatusText" data-fa="در حال اتصال به موتور محاسبات..." data-en="Connecting to the decision engine...">در حال اتصال به موتور محاسبات...</span>
+    </div>
+
+    <section class="workspace">
+      <form id="decisionForm" class="input-panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow" data-fa="پروفایل مزرعه" data-en="FARM PROFILE">پروفایل مزرعه</p><h2 data-fa="ورودی‌های علمی و عملیاتی" data-en="Scientific and operational inputs">ورودی‌های علمی و عملیاتی</h2></div>
+          <button type="button" id="loadExample" class="example-button" data-fa="بارگذاری مثال پژوهشی" data-en="Load research example">بارگذاری مثال پژوهشی</button>
+        </div>
+
+        <div class="form-grid">
+          <section class="form-section">
+            <h3><b>01</b><span data-fa="موقعیت و گیاه" data-en="Location and crop">موقعیت و گیاه</span></h3>
+            <div class="two-col">
+              <label><span data-fa="عرض جغرافیایی" data-en="Latitude">عرض جغرافیایی</span><input id="latitude" type="number" step="any" min="-90" max="90" required placeholder="29.106"></label>
+              <label><span data-fa="طول جغرافیایی" data-en="Longitude">طول جغرافیایی</span><input id="longitude" type="number" step="any" min="-180" max="180" required placeholder="58.356"></label>
+            </div>
+            <div class="two-col">
+              <label><span data-fa="افق پیش‌بینی" data-en="Forecast horizon">افق پیش‌بینی</span><select id="forecastDays"><option value="3">3</option><option value="7" selected>7</option><option value="10">10</option><option value="14">14</option><option value="16">16</option></select></label>
+              <label><span data-fa="ضریب گیاهی Kc" data-en="Crop coefficient Kc">ضریب گیاهی Kc</span><input id="kc" type="number" min="0.01" max="3" step="0.01" required placeholder="مثلاً 0.85"></label>
+            </div>
+            <label><span data-fa="منبع ضریب گیاهی" data-en="Kc source">منبع ضریب گیاهی</span><input id="kcSource" type="text" maxlength="240" required placeholder="مقاله، FAO-56، آزمایش محلی..."></label>
+            <label class="check-row"><input id="kcValidated" type="checkbox"><span data-fa="Kc برای همین مزرعه و مرحله رشد اعتبارسنجی محلی شده است." data-en="Kc has been locally validated for this farm and growth stage.">Kc برای همین مزرعه و مرحله رشد اعتبارسنجی محلی شده است.</span></label>
+          </section>
+
+          <section class="form-section">
+            <h3><b>02</b><span data-fa="ویژگی‌های خاک و وضعیت فعلی آب" data-en="Soil and current water status">ویژگی‌های خاک و وضعیت فعلی آب</span></h3>
+            <div class="three-col">
+              <label><span data-fa="ظرفیت زراعی θFC" data-en="Field capacity θFC">ظرفیت زراعی θFC</span><input id="thetaFC" type="number" min="0.001" max="1" step="0.001" required placeholder="0.30"></label>
+              <label><span data-fa="نقطه پژمردگی θWP" data-en="Wilting point θWP">نقطه پژمردگی θWP</span><input id="thetaWP" type="number" min="0" max="1" step="0.001" required placeholder="0.15"></label>
+              <label><span data-fa="عمق ریشه (متر)" data-en="Root depth (m)">عمق ریشه (متر)</span><input id="rootDepth" type="number" min="0.01" max="5" step="0.01" required placeholder="1.0"></label>
+            </div>
+            <div class="two-col">
+              <label><span data-fa="ضریب تخلیه مجاز p" data-en="Allowable depletion fraction p">ضریب تخلیه مجاز p</span><input id="depletionP" type="number" min="0.01" max="1" step="0.01" required placeholder="0.4"></label>
+              <label><span data-fa="روش ورود وضعیت خاک" data-en="Soil-state input method">روش ورود وضعیت خاک</span><select id="stateMode"><option value="depletion">تخلیه آب تخمینی (میلی‌متر)</option><option value="sensor">رطوبت حجمی اندازه‌گیری‌شده</option></select></label>
+            </div>
+            <div id="depletionFields">
+              <label><span data-fa="تخلیه فعلی آب خاک (میلی‌متر)" data-en="Current soil-water depletion (mm)">تخلیه فعلی آب خاک (میلی‌متر)</span><input id="initialDepletion" type="number" min="0" step="0.1" placeholder="مثلاً 25"></label>
+            </div>
+            <div id="sensorFields" hidden>
+              <div class="two-col">
+                <label><span data-fa="رطوبت حجمی θv" data-en="Volumetric water content θv">رطوبت حجمی θv</span><input id="thetaVWC" type="number" min="0" max="1" step="0.001" placeholder="0.24"></label>
+                <label><span data-fa="تاریخ اندازه‌گیری" data-en="Measurement date">تاریخ اندازه‌گیری</span><input id="observationDate" type="date"></label>
+              </div>
+              <label><span data-fa="عمق سنسور (سانتی‌متر)" data-en="Sensor depth (cm)">عمق سنسور (سانتی‌متر)</span><input id="measurementDepth" type="number" min="1" max="500" step="1" placeholder="مثلاً 30"></label>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h3><b>03</b><span data-fa="مشخصات زون آبیاری" data-en="Irrigation-zone specifications">مشخصات زون آبیاری</span></h3>
+            <div class="two-col">
+              <label><span data-fa="مساحت زون (مترمربع)" data-en="Zone area (m²)">مساحت زون (مترمربع)</span><input id="area" type="number" min="0.01" step="any" required placeholder="1000"></label>
+              <label><span data-fa="راندمان کاربرد (%)" data-en="Application efficiency (%)">راندمان کاربرد (%)</span><input id="efficiency" type="number" min="1" max="100" step="0.1" required value="85"></label>
+            </div>
+            <div class="two-col">
+              <label><span data-fa="بارندگی مؤثر (%)" data-en="Effective rainfall (%)">بارندگی مؤثر (%)</span><input id="rainFraction" type="number" min="0" max="100" step="1" required value="80"></label>
+              <label><span data-fa="حاشیه ایمنی آبیاری (میلی‌متر)" data-en="Irrigation safety margin (mm)">حاشیه ایمنی آبیاری (میلی‌متر)</span><input id="safetyMargin" type="number" min="0" step="0.1" value="0"></label>
+            </div>
+            <div class="two-col">
+              <label><span data-fa="تعداد کل قطره‌چکان‌های زون (اختیاری)" data-en="Total emitters in zone (optional)">تعداد کل قطره‌چکان‌های زون (اختیاری)</span><input id="emitterCount" type="number" min="1" step="1" placeholder="مثلاً 400"></label>
+              <label><span data-fa="دبی هر قطره‌چکان (لیتر/ساعت)" data-en="Flow per emitter (L/h)">دبی هر قطره‌چکان (لیتر/ساعت)</span><input id="emitterFlow" type="number" min="0.01" step="0.01" placeholder="مثلاً 8"></label>
+            </div>
+            <p class="hint" data-fa="تعداد قطره‌چکان باید تعداد کل قطره‌چکان‌های فعال در کل زون باشد، نه تعداد هر درخت." data-en="Emitter count must be the total active emitters in the entire zone, not emitters per tree.">تعداد قطره‌چکان باید تعداد کل قطره‌چکان‌های فعال در کل زون باشد، نه تعداد هر درخت.</p>
+          </section>
+        </div>
+
+        <div class="form-actions">
+          <p data-fa="مقادیر خاک، Kc و راندمان باید از اندازه‌گیری یا منبع مشخص وارد شوند؛ سامانه آن‌ها را حدس نمی‌زند." data-en="Soil, Kc and efficiency values must come from measurements or a named source; the system will not invent them.">مقادیر خاک، Kc و راندمان باید از اندازه‌گیری یا منبع مشخص وارد شوند؛ سامانه آن‌ها را حدس نمی‌زند.</p>
+          <button id="submitButton" type="submit"><span data-fa="محاسبه برنامه آبیاری" data-en="Generate irrigation plan">محاسبه برنامه آبیاری</span><b>←</b></button>
+        </div>
+        <p id="formError" class="form-error" role="alert"></p>
+      </form>
+
+      <section class="result-panel" aria-live="polite">
+        <div class="result-heading">
+          <div><p class="eyebrow" data-fa="خروجی تصمیم‌یار" data-en="DECISION OUTPUT">خروجی تصمیم‌یار</p><h2 data-fa="برنامه پیشنهادی آبیاری" data-en="Recommended irrigation plan">برنامه پیشنهادی آبیاری</h2></div>
+          <span id="confidenceBadge" class="confidence" hidden></span>
+        </div>
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon">↗</div>
+          <h3 data-fa="هنوز برنامه‌ای محاسبه نشده است" data-en="No plan calculated yet">هنوز برنامه‌ای محاسبه نشده است</h3>
+          <p data-fa="پروفایل مزرعه را تکمیل کن تا تصمیم روزانه و برنامه چندروزه نمایش داده شود." data-en="Complete the farm profile to see today's decision and the multi-day schedule.">پروفایل مزرعه را تکمیل کن تا تصمیم روزانه و برنامه چندروزه نمایش داده شود.</p>
+        </div>
+        <div id="resultContent" hidden>
+          <div class="today-decision" id="todayDecision">
+            <span id="todayLabel"></span>
+            <strong id="todayStatus"></strong>
+            <p id="todayReason"></p>
+          </div>
+          <div class="metric-grid">
+            <div><span data-fa="TAW کل آب قابل استفاده" data-en="Total available water">TAW کل آب قابل استفاده</span><strong id="tawValue">—</strong><small>mm</small></div>
+            <div><span data-fa="RAW آستانه تخلیه مجاز" data-en="Readily available water">RAW آستانه تخلیه مجاز</span><strong id="rawValue">—</strong><small>mm</small></div>
+            <div><span data-fa="حجم ناخالص پیشنهادی امروز" data-en="Today's gross water">حجم ناخالص پیشنهادی امروز</span><strong id="volumeValue">—</strong><small>L</small></div>
+            <div><span data-fa="زمان کارکرد امروز" data-en="Today's runtime">زمان کارکرد امروز</span><strong id="runtimeValue">—</strong><small id="runtimeUnit">—</small></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th data-fa="تاریخ" data-en="Date">تاریخ</th>
+                <th>ET₀</th><th>ETc</th>
+                <th data-fa="بارش" data-en="Rain">بارش</th>
+                <th data-fa="تخلیه قبل آبیاری" data-en="Depletion">تخلیه قبل آبیاری</th>
+                <th data-fa="تصمیم" data-en="Decision">تصمیم</th>
+                <th data-fa="حجم ناخالص (لیتر)" data-en="Gross volume (L)">حجم ناخالص (لیتر)</th>
+                <th data-fa="زمان (ساعت)" data-en="Runtime (h)">زمان (ساعت)</th>
+              </tr></thead>
+              <tbody id="planRows"></tbody>
+            </table>
+          </div>
+          <div class="source-line" id="sourceLine"></div>
+          <div class="warnings"><h3 data-fa="محدودیت‌ها و فرض‌ها" data-en="Limitations and assumptions">محدودیت‌ها و فرض‌ها</h3><ul id="warningList"></ul></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer>
+    <span>VariaJarvis · Varia Studio</span>
+    <span data-fa="تصمیم‌یار است، نه کنترل‌کننده خودکار آبیاری." data-en="Decision support, not an automatic irrigation controller.">تصمیم‌یار است، نه کنترل‌کننده خودکار آبیاری.</span>
+  </footer>
+</body>
+</html>
