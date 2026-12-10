@@ -18,7 +18,7 @@
       low: "اطمینان پایین",
       medium: "اطمینان متوسط",
       missingRuntime: "ورودی دبی لازم است",
-      source: (r) => "هواشناسی: " + r.weather.source + " · Kc: " + r.crop.kc_source + " · خاک: " + r.soil.source + " · دریافت: " + new Date(r.weather.retrieved_at).toLocaleString("fa-IR"),
+      source: (r) => "هواشناسی: " + r.weather.source + " · Kc: " + r.crop.kc_source + " · خاک: " + r.soil.source + " · وضعیت خاک: " + r.soil.state_source + (r.soil.theta_root_zone_estimate == null ? "" : " · رطوبت میانگین ناحیه ریشه: " + fmt(r.soil.theta_root_zone_estimate, 3)) + " · دریافت: " + new Date(r.weather.retrieved_at).toLocaleString("fa-IR"),
       errors: "درخواست ناموفق بود. اتصال API را بررسی کن."
     },
     en: {
@@ -34,7 +34,7 @@
       low: "Low confidence",
       medium: "Medium confidence",
       missingRuntime: "Flow inputs required",
-      source: (r) => "Weather: " + r.weather.source + " · Kc: " + r.crop.kc_source + " · Soil: " + r.soil.source + " · Retrieved: " + new Date(r.weather.retrieved_at).toLocaleString("en-GB"),
+      source: (r) => "Weather: " + r.weather.source + " · Kc: " + r.crop.kc_source + " · Soil: " + r.soil.source + " · State: " + r.soil.state_source + (r.soil.theta_root_zone_estimate == null ? "" : " · Root-zone θv: " + fmt(r.soil.theta_root_zone_estimate, 3)) + " · Retrieved: " + new Date(r.weather.retrieved_at).toLocaleString("en-GB"),
       errors: "Request failed. Check the API connection."
     }
   };
@@ -69,12 +69,17 @@
   }
 
   function toggleStateFields() {
-    const sensor = $("stateMode").value === "sensor";
+    const mode = $("stateMode").value;
+    const sensor = mode === "sensor";
+    const profile = mode === "profile";
     $("sensorFields").hidden = !sensor;
-    $("depletionFields").hidden = sensor;
-    $("initialDepletion").required = !sensor;
+    $("profileFields").hidden = !profile;
+    $("measurementDateFields").hidden = !(sensor || profile);
+    $("depletionFields").hidden = mode !== "depletion";
+    $("initialDepletion").required = mode === "depletion";
     $("thetaVWC").required = sensor;
-    $("observationDate").required = sensor;
+    $("measurementDepth").required = sensor;
+    $("observationDate").required = sensor || profile;
   }
 
   function value(id) {
@@ -110,11 +115,24 @@
       body.emitter_count = Number(count);
       body.emitter_flow_lph = Number(flow);
     }
-    if ($("stateMode").value === "sensor") {
+    const mode = $("stateMode").value;
+    if (mode === "sensor") {
       body.theta_vwc = value("thetaVWC");
       body.soil_observation_date = $("observationDate").value;
-      const depth = $("measurementDepth").value.trim();
-      if (depth) body.measurement_depth_cm = Number(depth);
+      body.measurement_depth_cm = value("measurementDepth");
+    } else if (mode === "profile") {
+      body.soil_observation_date = $("observationDate").value;
+      const readings = [];
+      for (let index = 1; index <= 3; index += 1) {
+        const depth = $("profileDepth" + index).value.trim();
+        const theta = $("profileTheta" + index).value.trim();
+        if (depth || theta) {
+          if (!depth || !theta) throw new Error("profile-pair");
+          readings.push({ depth_cm: Number(depth), theta_vwc: Number(theta) });
+        }
+      }
+      if (readings.length < 2) throw new Error("profile-count");
+      body.soil_profile_readings = readings;
     } else {
       body.initial_depletion_mm = value("initialDepletion");
     }
@@ -177,7 +195,7 @@
       if (!response.ok) throw new Error(result.detail || messages[language].errors);
       render(result);
     } catch (error) {
-      $("formError").textContent = ["missing", "invalid", "emitter-pair"].includes(error.message)
+      $("formError").textContent = ["missing", "invalid", "emitter-pair", "profile-pair", "profile-count"].includes(error.message)
         ? messages[language].invalid
         : error.message || messages[language].errors;
     } finally {
