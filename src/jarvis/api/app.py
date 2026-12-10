@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import os
-from datetime import date
+from datetime import date, datetime, timezone
 from typing import Any, Callable
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, status
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -13,6 +14,8 @@ from ..agent.engine import VariaJarvisAgent
 from ..agent.models import AgentRequest, FarmProfile
 from ..agent.profile_store import InMemoryFarmProfileStore
 from ..planning import DailyForecastInput, plan_irrigation
+from ..water_balance_engine import total_available_water_mm
+from ..weather.open_meteo import fetch_daily_forecast, ForecastProviderError
 
 
 class FarmCreate(BaseModel):
@@ -96,6 +99,94 @@ class PlanIn(BaseModel):
         return self
 
 
+class SoilProfileReading(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    depth_cm: float = Field(gt=0, le=500)
+    theta_vwc: float = Field(ge=0, le=1)
+
+
+def estimate_root_zone_theta(
+    readings: list[SoilProfileReading], root_depth_m: float
+) -> tuple[float, float]:
+    """Depth-weighted profile mean; linear interpolation and nearest-value extrapolation."""
+    root_depth_cm = root_depth_m * 100.0
+    ordered = sorted(readings, key=lambda item: item.depth_cm)
+    points: list[tuple[float, float]] = [(0.0, ordered[0].theta_vwc)]
+    coverage_depth = (
+        root_depth_cm if any(item.depth_cm >= root_depth_cm for item in ordered)
+        else max((item.depth_cm for item in ordered if item.depth_cm < root_depth_cm), default=0.0)
+    )
+    for reading in ordered:
+        depth = reading.depth_cm
+        if depth <= root_depth_cm:
+            points.append((depth, reading.theta_vwc))
+        elif points[-1][0] < root_depth_cm:
+            left_depth, left_theta = points[-1]
+            fraction = (root_depth_cm - left_depth) / (depth - left_depth)
+            points.append((root_depth_cm, left_theta + fraction * (reading.theta_vwc - left_theta)))
+            break
+    if points[-1][0] < root_depth_cm:
+        points.append((root_depth_cm, points[-1][1]))
+    area = sum(
+        (points[index][1] + points[index + 1][1]) * 0.5
+        * (points[index + 1][0] - points[index][0])
+        for index in range(len(points) - 1)
+    )
+    return area / root_depth_cm, coverage_depth
+
+
+class ForecastDecisionIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    forecast_days: int = Field(default=7, ge=1, le=16)
+    kc: float = Field(gt=0, le=3)
+    kc_source: str = Field(min_length=3, max_length=240)
+    kc_locally_validated: bool = False
+    theta_fc: float = Field(gt=0, le=1)
+    theta_wp: float = Field(ge=0, le=1)
+    soil_source: str = Field(min_length=3, max_length=240)
+    root_depth_m: float = Field(gt=0, le=5)
+    depletion_fraction_p: float = Field(gt=0, le=1)
+    initial_depletion_mm: float | None = Field(default=None, ge=0)
+    theta_vwc: float | None = Field(default=None, ge=0, le=1)
+    soil_profile_readings: list[SoilProfileReading] | None = Field(default=None, min_length=2, max_length=8)
+    soil_observation_date: date | None = None
+    measurement_depth_cm: float | None = Field(default=None, gt=0)
+    farm_area_m2: float = Field(gt=0)
+    application_efficiency: float = Field(gt=0, le=1)
+    effective_rainfall_fraction: float = Field(ge=0, le=1)
+    emitter_count: int | None = Field(default=None, gt=0)
+    emitter_flow_lph: float | None = Field(default=None, gt=0)
+    safety_margin_mm: float = Field(default=0, ge=0)
+    max_net_application_mm: float | None = Field(default=None, ge=0)
+
+    @model_validator(mode="after")
+    def validate_decision_inputs(self):
+        if not 0 <= self.theta_wp < self.theta_fc:
+            raise ValueError("theta_wp must be lower than theta_fc")
+        state_methods = (
+            self.initial_depletion_mm is not None,
+            self.theta_vwc is not None,
+            self.soil_profile_readings is not None,
+        )
+        if sum(state_methods) != 1:
+            raise ValueError("Supply exactly one of initial_depletion_mm, theta_vwc or soil_profile_readings")
+        if self.theta_vwc is not None and (
+            self.soil_observation_date is None or self.measurement_depth_cm is None
+        ):
+            raise ValueError("soil_observation_date and measurement_depth_cm are required with theta_vwc")
+        if self.soil_profile_readings is not None:
+            if self.soil_observation_date is None:
+                raise ValueError("soil_observation_date is required with soil_profile_readings")
+            depths = [reading.depth_cm for reading in self.soil_profile_readings]
+            if len(set(depths)) != len(depths):
+                raise ValueError("soil_profile_readings must use distinct sensor depths")
+        if (self.emitter_count is None) != (self.emitter_flow_lph is None):
+            raise ValueError("emitter_count and emitter_flow_lph must be supplied together")
+        return self
+
+
 class ChatIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     message: str = Field(min_length=1, max_length=4000)
@@ -111,11 +202,20 @@ def create_app(
     owner_resolver: Callable[[str], str] | None = None,
     agent_factory: Callable[[], VariaJarvisAgent] = VariaJarvisAgent,
     weather_assessor: Callable[..., dict] | None = None,
+    forecast_provider: Callable[..., dict] = fetch_daily_forecast,
 ) -> FastAPI:
     """Create the API. Production MUST inject an owner_resolver that validates bearer tokens."""
     path = database_path or os.getenv("VARIAJARVIS_DB_PATH", "data/variajarvis.sqlite3")
     repo = FarmRepository(Database(path))
-    app = FastAPI(title="VariaJarvis API", version="0.8.0", description="Agricultural irrigation decision support API")
+    app = FastAPI(title="VariaJarvis API", version="0.9.0", description="Agricultural irrigation decision support API")
+    origins = [x.strip() for x in os.getenv("CORS_ORIGINS", "*").split(",") if x.strip()]
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins or ["*"],
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["*"],
+    )
     bearer = HTTPBearer(auto_error=False)
     app.state.repository = repo
 
@@ -285,6 +385,130 @@ def create_app(
         request = AgentRequest(text=body.message.strip(), farm_id=str(farm_id or "default"),
             session_id=body.session_id or "default", language=body.language, context=context)
         return agent.respond(request).to_dict()
+
+    @app.post("/v1/demo/forecast-plan", tags=["demo"])
+    def demo_forecast_plan(body: ForecastDecisionIn):
+        try:
+            taw = total_available_water_mm(body.theta_fc, body.theta_wp, body.root_depth_m)
+            warnings = [
+                "Decision-support output only; VariaJarvis does not control pumps or valves.",
+                "The uniform root-zone bucket does not represent drip wetting-front geometry or layered soil flow.",
+                "Effective rainfall fraction and application efficiency are user-supplied assumptions, not locally calibrated values.",
+                "Open-Meteo is a gridded forecast, not an on-farm weather-station measurement.",
+                "One constant Kc is applied across the forecast horizon; crop-stage transitions are not modelled.",
+            ]
+            theta_root_zone_estimate = None
+            profile_coverage_depth_cm = None
+            if body.theta_vwc is not None or body.soil_profile_readings is not None:
+                today = datetime.now(timezone.utc).date()
+                age_days = (today - body.soil_observation_date).days
+                if age_days != 0:
+                    raise ValueError("soil_observation_date must be today; update the soil-water state before planning from an older observation.")
+                if body.soil_profile_readings is not None:
+                    theta_root_zone_estimate, profile_coverage_depth_cm = estimate_root_zone_theta(
+                        body.soil_profile_readings, body.root_depth_m
+                    )
+                    initial_depletion = min(
+                        taw, max(0.0, (body.theta_fc - theta_root_zone_estimate) * 1000.0 * body.root_depth_m)
+                    )
+                    state_source = "measured_multi_depth_profile"
+                    if profile_coverage_depth_cm < body.root_depth_m * 100 * 0.8:
+                        warnings.append("Soil sensors do not cover at least 80% of modeled root depth; the lower profile is extrapolated from the deepest sensor.")
+                    warnings.append("Root-zone water content is estimated by depth-weighted linear interpolation between sensor readings.")
+                else:
+                    theta_root_zone_estimate = body.theta_vwc
+                    initial_depletion = min(taw, max(0.0, (body.theta_fc - body.theta_vwc) * 1000.0 * body.root_depth_m))
+                    state_source = "single_sensor_proxy"
+                    if body.measurement_depth_cm < body.root_depth_m * 100:
+                        warnings.append("A single point sensor is being used as a proxy for root-zone average water content; this is a low-confidence approximation.")
+                if theta_root_zone_estimate < body.theta_wp or theta_root_zone_estimate > body.theta_fc:
+                    warnings.append("Estimated root-zone water content is outside the supplied PWP–FC interval; depletion is clipped to the modelled available-water range.")
+            else:
+                initial_depletion = body.initial_depletion_mm
+                state_source = "user_supplied_depletion_estimate"
+                warnings.append("Initial depletion was manually supplied rather than derived from a current soil-moisture measurement.")
+            if initial_depletion > taw:
+                raise ValueError("initial_depletion_mm cannot exceed total available water (TAW)")
+            if not body.kc_locally_validated:
+                warnings.append("Crop coefficient Kc is not marked as locally validated for this field and growth stage.")
+            forecast = forecast_provider(body.latitude, body.longitude, body.forecast_days)
+            forecast_rows = forecast.get("days") or []
+            if not forecast_rows:
+                raise ForecastProviderError("Forecast provider returned no daily records")
+            plan_inputs = [
+                DailyForecastInput(
+                    day=row["day"],
+                    etc_mm=float(row["et0_mm"]) * body.kc,
+                    rainfall_mm=float(row["rainfall_mm"]),
+                    source=str(row.get("source") or forecast.get("source") or "weather forecast"),
+                )
+                for row in forecast_rows
+            ]
+            plans = plan_irrigation(
+                plan_inputs,
+                initial_depletion_mm=initial_depletion,
+                taw_mm=taw,
+                depletion_fraction_p=body.depletion_fraction_p,
+                farm_area_m2=body.farm_area_m2,
+                application_efficiency=body.application_efficiency,
+                effective_rainfall_fraction=body.effective_rainfall_fraction,
+                emitter_count=body.emitter_count,
+                emitter_flow_lph=body.emitter_flow_lph,
+                safety_margin_mm=body.safety_margin_mm,
+                max_net_application_mm=body.max_net_application_mm,
+            )
+            daily = []
+            for plan, weather in zip(plans, forecast_rows):
+                row = plan.to_dict()
+                row["et0_mm"] = float(weather["et0_mm"])
+                row["kc"] = body.kc
+                daily.append(row)
+            profile_covers_root_zone = (
+                body.soil_profile_readings is not None
+                and profile_coverage_depth_cm is not None
+                and profile_coverage_depth_cm >= body.root_depth_m * 100 * 0.8
+            )
+            confidence = "medium" if profile_covers_root_zone and body.kc_locally_validated else "low"
+            return {
+                "status": "ok",
+                "model_version": "0.9.0",
+                "location": {
+                    "latitude": forecast.get("latitude", body.latitude),
+                    "longitude": forecast.get("longitude", body.longitude),
+                    "timezone": forecast.get("timezone"),
+                },
+                "weather": {
+                    "source": forecast.get("source"),
+                    "source_url": forecast.get("source_url"),
+                    "retrieved_at": forecast.get("retrieved_at"),
+                    "forecast_days": len(daily),
+                },
+                "crop": {"kc": body.kc, "kc_source": body.kc_source, "locally_validated": body.kc_locally_validated},
+                "soil": {
+                    "theta_fc": body.theta_fc, "theta_wp": body.theta_wp,
+                    "source": body.soil_source,
+                    "root_depth_m": body.root_depth_m, "taw_mm": taw,
+                    "depletion_fraction_p": body.depletion_fraction_p,
+                    "raw_mm": taw * body.depletion_fraction_p,
+                    "initial_depletion_mm": initial_depletion,
+                    "theta_root_zone_estimate": theta_root_zone_estimate,
+                    "profile_coverage_depth_cm": profile_coverage_depth_cm,
+                    "profile_reading_count": len(body.soil_profile_readings) if body.soil_profile_readings else None,
+                    "state_source": state_source,
+                },
+                "decision": {
+                    "today": daily[0],
+                    "irrigate_today": daily[0]["irrigate"],
+                    "confidence": confidence,
+                    "confidence_note": "Confidence is an input-quality indicator, not a statistically calibrated probability.",
+                },
+                "daily_plan": daily,
+                "warnings": warnings,
+            }
+        except ForecastProviderError as exc:
+            raise HTTPException(502, detail=str(exc))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise HTTPException(422, detail=str(exc))
 
     @app.post("/v1/farms/{farm_id}/daily-assessment", tags=["agronomy"])
     def daily_assessment(farm_id: str, payload: dict[str, Any], owner: str = Depends(current_owner)):

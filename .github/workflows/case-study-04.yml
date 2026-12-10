@@ -1,0 +1,29 @@
+name: Case Study 04 — Field-data validation
+
+on:
+  push:
+    branches: [feature/case-study-04-field-validation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  field-data-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run independent field-data hindcast
+        env:
+          PYTHONPATH: src
+        run: python research/case_study_04/run_full_validation.py --output research/case_study_04/results_full.json
+      - name: Upload reproducible results
+        uses: actions/upload-artifact@v4
+        with:
+          name: variajarvis-case-study-04
+          path: research/case_study_04/results_full.json
+          if-no-files-found: error
