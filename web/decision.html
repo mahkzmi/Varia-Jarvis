@@ -78,7 +78,7 @@
             <label><span data-fa="منبع پارامترهای خاک" data-en="Soil parameter source">منبع پارامترهای خاک</span><input id="soilSource" type="text" maxlength="240" required placeholder="آزمایشگاه خاک، مقاله، داده میدانی..."></label>
             <div class="two-col">
               <label><span data-fa="ضریب تخلیه مجاز p" data-en="Allowable depletion fraction p">ضریب تخلیه مجاز p</span><input id="depletionP" type="number" min="0.01" max="1" step="0.01" required placeholder="0.4"></label>
-              <label><span data-fa="روش ورود وضعیت خاک" data-en="Soil-state input method">روش ورود وضعیت خاک</span><select id="stateMode"><option value="depletion" data-fa="تخلیه آب تخمینی (میلی‌متر)" data-en="Estimated depletion (mm)">تخلیه آب تخمینی (میلی‌متر)</option><option value="sensor" data-fa="رطوبت حجمی اندازه‌گیری‌شده" data-en="Measured volumetric moisture">رطوبت حجمی اندازه‌گیری‌شده</option></select></label>
+              <label><span data-fa="روش ورود وضعیت خاک" data-en="Soil-state input method">روش ورود وضعیت خاک</span><select id="stateMode"><option value="depletion" data-fa="تخلیه آب تخمینی (میلی‌متر)" data-en="Estimated depletion (mm)">تخلیه آب تخمینی (میلی‌متر)</option><option value="sensor" data-fa="یک سنسور رطوبت" data-en="Single moisture sensor">یک سنسور رطوبت</option><option value="profile" data-fa="پروفایل چندعمقی سنسورها" data-en="Multi-depth sensor profile">پروفایل چندعمقی سنسورها</option></select></label>
             </div>
             <div id="depletionFields">
               <label><span data-fa="تخلیه فعلی آب خاک (میلی‌متر)" data-en="Current soil-water depletion (mm)">تخلیه فعلی آب خاک (میلی‌متر)</span><input id="initialDepletion" type="number" min="0" step="0.1" placeholder="مثلاً 25"></label>
@@ -86,9 +86,26 @@
             <div id="sensorFields" hidden>
               <div class="two-col">
                 <label><span data-fa="رطوبت حجمی θv" data-en="Volumetric water content θv">رطوبت حجمی θv</span><input id="thetaVWC" type="number" min="0" max="1" step="0.001" placeholder="0.24"></label>
-                <label><span data-fa="تاریخ اندازه‌گیری" data-en="Measurement date">تاریخ اندازه‌گیری</span><input id="observationDate" type="date"></label>
               </div>
               <label><span data-fa="عمق سنسور (سانتی‌متر)" data-en="Sensor depth (cm)">عمق سنسور (سانتی‌متر)</span><input id="measurementDepth" type="number" min="1" max="500" step="1" placeholder="مثلاً 30"></label>
+            </div>
+            <div id="measurementDateFields" hidden>
+              <label><span data-fa="تاریخ اندازه‌گیری سنسورها" data-en="Sensor measurement date">تاریخ اندازه‌گیری سنسورها</span><input id="observationDate" type="date"></label>
+            </div>
+            <div id="profileFields" hidden>
+              <p class="field-note" data-fa="عمق‌ها را از سطح خاک وارد کن. حداقل دو سنسور در عمق‌های متفاوت لازم است؛ هرچه پروفایل عمیق‌تر باشد، برآورد ناحیه ریشه بهتر است." data-en="Enter depths from the soil surface. At least two sensors at different depths are required; deeper profile coverage improves the root-zone estimate.">Enter depths from the soil surface. At least two sensors at different depths are required; deeper profile coverage improves the root-zone estimate.</p>
+              <div class="two-col">
+                <label><span data-fa="عمق سنسور ۱ (cm)" data-en="Sensor 1 depth (cm)">عمق سنسور ۱ (cm)</span><input id="profileDepth1" type="number" min="1" max="500" step="1" placeholder="15"></label>
+                <label><span data-fa="رطوبت θv سنسور ۱" data-en="Sensor 1 θv">رطوبت θv سنسور ۱</span><input id="profileTheta1" type="number" min="0" max="1" step="0.001" placeholder="0.25"></label>
+              </div>
+              <div class="two-col">
+                <label><span data-fa="عمق سنسور ۲ (cm)" data-en="Sensor 2 depth (cm)">عمق سنسور ۲ (cm)</span><input id="profileDepth2" type="number" min="1" max="500" step="1" placeholder="30"></label>
+                <label><span data-fa="رطوبت θv سنسور ۲" data-en="Sensor 2 θv">رطوبت θv سنسور ۲</span><input id="profileTheta2" type="number" min="0" max="1" step="0.001" placeholder="0.24"></label>
+              </div>
+              <div class="two-col">
+                <label><span data-fa="عمق سنسور ۳ (cm)" data-en="Sensor 3 depth (cm)">عمق سنسور ۳ (cm)</span><input id="profileDepth3" type="number" min="1" max="500" step="1" placeholder="60"></label>
+                <label><span data-fa="رطوبت θv سنسور ۳" data-en="Sensor 3 θv">رطوبت θv سنسور ۳</span><input id="profileTheta3" type="number" min="0" max="1" step="0.001" placeholder="0.22"></label>
+              </div>
             </div>
           </section>
 
