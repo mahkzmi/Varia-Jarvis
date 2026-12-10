@@ -451,13 +451,61 @@ def run(output: Path) -> dict[str, Any]:
         if row["mae_improvement_vs_persistence_percent"] is not None
     ]
     better = sum(value > 0 for value in improvements)
+    total_pairs = sum(row["evaluated_one_day_pairs"] for row in results)
+    def pooled(metric_key: str, field: str) -> float | None:
+        if not total_pairs:
+            return None
+        return sum(
+            row[metric_key]["n"] * row[metric_key][field]
+            for row in results
+        ) / total_pairs
+    pooled_jarvis_mae = pooled("variajarvis", "mae_m3_m3")
+    pooled_baseline_mae = pooled("persistence_baseline", "mae_m3_m3")
+    pooled_jarvis_rmse = math.sqrt(sum(
+        row["variajarvis"]["n"] * row["variajarvis"]["rmse_m3_m3"] ** 2
+        for row in results
+    ) / total_pairs) if total_pairs else None
+    pooled_baseline_rmse = math.sqrt(sum(
+        row["persistence_baseline"]["n"] * row["persistence_baseline"]["rmse_m3_m3"] ** 2
+        for row in results
+    ) / total_pairs) if total_pairs else None
+    action_totals = {
+        key: sum(row["irrigation_action_agreement"][key] for row in results)
+        for key in ("tp", "tn", "fp", "fn", "n_explicit_irrigation_records")
+    }
+    action_precision = (
+        action_totals["tp"] / (action_totals["tp"] + action_totals["fp"])
+        if action_totals["tp"] + action_totals["fp"] else None
+    )
+    action_recall = (
+        action_totals["tp"] / (action_totals["tp"] + action_totals["fn"])
+        if action_totals["tp"] + action_totals["fn"] else None
+    )
+    action_f1 = (
+        2 * action_precision * action_recall / (action_precision + action_recall)
+        if action_precision is not None and action_recall is not None and action_precision + action_recall else None
+    )
     overall = {
         "case_cycles_evaluated": len(results),
         "case_cycles_skipped": len(skipped),
-        "total_one_day_pairs": sum(row["evaluated_one_day_pairs"] for row in results),
+        "total_one_day_pairs": total_pairs,
         "cycles_beating_persistence_mae": better,
         "median_mae_improvement_vs_persistence_percent": statistics.median(improvements) if improvements else None,
         "mean_mae_improvement_vs_persistence_percent": statistics.fmean(improvements) if improvements else None,
+        "pooled_variajarvis_mae_m3_m3": pooled_jarvis_mae,
+        "pooled_persistence_mae_m3_m3": pooled_baseline_mae,
+        "pooled_mae_improvement_vs_persistence_percent": (
+            (pooled_baseline_mae - pooled_jarvis_mae) / pooled_baseline_mae * 100
+            if pooled_baseline_mae else None
+        ),
+        "pooled_variajarvis_rmse_m3_m3": pooled_jarvis_rmse,
+        "pooled_persistence_rmse_m3_m3": pooled_baseline_rmse,
+        "aggregate_irrigation_decision": {
+            **action_totals,
+            "precision": action_precision,
+            "recall": action_recall,
+            "f1": action_f1,
+        },
         "median_model_mae_m3_m3": statistics.median(row["variajarvis"]["mae_m3_m3"] for row in results) if results else None,
         "median_persistence_mae_m3_m3": statistics.median(row["persistence_baseline"]["mae_m3_m3"] for row in results) if results else None,
     }
