@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#18382d">
+  <meta name="description" content="VariaJarvis Case Study 04: reconstructing a published date-palm lysimeter soil-moisture depletion curve.">
+  <title>Case Study 04 | VariaJarvis</title>
+  <link rel="stylesheet" href="case-study-04.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="index.html">Varia<span>Jarvis</span></a>
+    <nav><a href="decision-support.html">Decision-support prototype</a><a href="index.html">Runtime calculator</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">SCIENTIFIC CASE STUDY · 04</p>
+      <h1>Reconstructing soil-water depletion in date palm</h1>
+      <p class="lead">A reproducible implementation benchmark using a published lysimeter moisture-depletion curve from Bahrain — and a clear demonstration of why irrigation decisions must account for soil-water stress.</p>
+      <div class="status"><span class="dot"></span> REPRODUCIBLE CURVE-RECONSTRUCTION TEST · NOT FIELD VALIDATION</div>
+    </section>
+
+    <section class="metrics">
+      <article><span>Experimental system</span><strong>20 lysimeters</strong><small>4-year-old date palms</small></article>
+      <article><span>Soil profile monitored</span><strong>0–60 cm</strong><small>Six 10-cm increments</small></article>
+      <article><span>Published linear fit</span><strong>R² = 0.9997</strong><small>First five days</small></article>
+      <article><span>Published polynomial fit</span><strong>R² = 0.9996</strong><small>Days 1–8</small></article>
+    </section>
+
+    <section class="content-grid">
+      <article class="card chart-card">
+        <div class="section-head"><div><p class="eyebrow">OBSERVED PATTERN · FIGURE 6</p><h2>Soil-profile water storage declines, then flattens</h2></div><span class="tag">mm · days after irrigation</span></div>
+        <svg class="chart" viewBox="0 0 760 340" role="img" aria-label="Reconstructed soil profile water storage curve declines from about 102.45 millimetres to 69.24 millimetres over eight days, with a flatter slope after day five.">
+          <g class="grid">
+            <line x1="80" y1="80" x2="680" y2="80"/><line x1="80" y1="120" x2="680" y2="120"/><line x1="80" y1="160" x2="680" y2="160"/><line x1="80" y1="200" x2="680" y2="200"/><line x1="80" y1="240" x2="680" y2="240"/><line x1="80" y1="280" x2="680" y2="280"/>
+          </g>
+          <g class="axis-labels">
+            <text x="64" y="84" text-anchor="end">110</text><text x="64" y="124" text-anchor="end">100</text><text x="64" y="164" text-anchor="end">90</text><text x="64" y="204" text-anchor="end">80</text><text x="64" y="244" text-anchor="end">70</text><text x="64" y="284" text-anchor="end">60</text>
+            <text x="80" y="307" text-anchor="middle">0</text><text x="155" y="307" text-anchor="middle">1</text><text x="230" y="307" text-anchor="middle">2</text><text x="305" y="307" text-anchor="middle">3</text><text x="380" y="307" text-anchor="middle">4</text><text x="455" y="307" text-anchor="middle">5</text><text x="530" y="307" text-anchor="middle">6</text><text x="605" y="307" text-anchor="middle">7</text><text x="680" y="307" text-anchor="middle">8</text>
+          </g>
+          <line class="axis" x1="80" y1="65" x2="80" y2="280"/><line class="axis" x1="80" y1="280" x2="690" y2="280"/>
+          <path class="linear" d="M80 107.16 L455 215.29"/>
+          <path class="curve" d="M80 110.20 L155 128.73 L230 150.17 L305 172.78 L380 194.85 L455 214.63 L530 230.41 L605 240.46 L680 243.04"/>
+          <g class="points"><circle cx="80" cy="110.2" r="4"/><circle cx="155" cy="128.73" r="4"/><circle cx="230" cy="150.17" r="4"/><circle cx="305" cy="172.78" r="4"/><circle cx="380" cy="194.85" r="4"/><circle cx="455" cy="214.63" r="4"/><circle cx="530" cy="230.41" r="4"/><circle cx="605" cy="240.46" r="4"/><circle cx="680" cy="243.04" r="4"/></g>
+          <line class="break" x1="455" y1="66" x2="455" y2="280"/><text class="break-label" x="465" y="58">Slope change after ~day 5</text>
+          <g class="legend"><line class="curve-key" x1="95" y1="28" x2="130" y2="28"/><text x="139" y="32">Published polynomial reconstruction</text><line class="linear-key" x1="400" y1="28" x2="435" y2="28"/><text x="444" y="32">Published linear fit (days 1–5)</text></g>
+        </svg>
+        <p class="caption">Curve points are calculated from the polynomial printed in the paper. They are not the authors' original raw Diviner observations.</p>
+      </article>
+      <article class="card insight">
+        <p class="eyebrow">KEY SCIENTIFIC SIGNAL</p>
+        <h2>The water-loss rate slows after day five</h2>
+        <p>The authors interpret the change in slope as the beginning of soil-moisture limitation to evapotranspiration. A model that keeps using potential ETc without a soil-water stress adjustment can therefore overestimate actual crop water use late in an irrigation cycle.</p>
+        <div class="big-number">−54.7%</div>
+        <p class="small">Reduction in mean daily storage loss implied by the fitted curve: 5.2216 mm/day (days 1–5) versus 2.3672 mm/day (days 6–8). Derived from the published polynomial, not raw sensor data.</p>
+      </article>
+    </section>
+
+    <section class="card">
+      <p class="eyebrow">WHAT WE RAN</p><h2>Reproducible model check</h2>
+      <ol class="steps">
+        <li><b>Source extraction</b><span>Captured the published linear and polynomial equations and their reported R² values from Figure 6.</span></li>
+        <li><b>Series reconstruction</b><span>Calculated daily storage values for days 0–8 and the implied daily storage losses.</span></li>
+        <li><b>Model execution</b><span>Fed the derived daily losses into VariaJarvis' soil-storage balance with zero rainfall, irrigation and drainage for this dry-down example.</span></li>
+        <li><b>Numerical check</b><span>All eight end-of-day storage values reproduced the published polynomial to within 1×10⁻⁹ mm. The linear and polynomial fits over days 1–5 differ by an RMSE of 0.1751 mm.</span></li>
+      </ol>
+      <div class="data-table-wrap"><table><thead><tr><th>Day after irrigation</th><th>Reconstructed storage (mm)</th><th>Implied daily loss (mm)</th></tr></thead><tbody>
+        <tr><td>0</td><td>102.4500</td><td>—</td></tr><tr><td>1</td><td>97.8172</td><td>4.6328</td></tr><tr><td>2</td><td>92.4580</td><td>5.3592</td></tr><tr><td>3</td><td>86.8044</td><td>5.6536</td></tr><tr><td>4</td><td>81.2884</td><td>5.5160</td></tr><tr><td>5</td><td>76.3420</td><td>4.9464</td></tr><tr><td>6</td><td>72.3972</td><td>3.9448</td></tr><tr><td>7</td><td>69.8860</td><td>2.5112</td></tr><tr><td>8</td><td>69.2404</td><td>0.6456</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section class="content-grid two">
+      <article class="card">
+        <p class="eyebrow">PRODUCT RESPONSE</p><h2>What changed in VariaJarvis</h2>
+        <ul class="clean-list"><li>Added daily root-zone depletion accounting.</li><li>Added TAW and RAW threshold logic from explicit soil inputs.</li><li>Added a FAO-56-style Ks water-stress adjustment to reduce ETc under depleted soil conditions.</li><li>Connected the decision result to refill depth, gross water volume and drip runtime.</li><li>Added warnings for unmeasured soil/weather inputs and unmodelled salinity, leaching and spatial variability.</li></ul>
+        <a class="button" href="decision-support.html">Open the decision-support prototype →</a>
+      </article>
+      <article class="card limitations">
+        <p class="eyebrow">LIMITATIONS · NO OVERCLAIMING</p><h2>What this case study does not prove</h2>
+        <ul class="clean-list"><li>The paper does not publish the original daily Diviner Excel export; this case uses the printed fitted equation.</li><li>It does not independently validate daily ET0/ETc prediction or the irrigation trigger.</li><li>The experiment used young palms in Bahrain lysimeters, not mature Mazafati palms in Bam.</li><li>No local calibration, farm trial, water-saving result or yield impact has been established.</li></ul>
+      </article>
+    </section>
+
+    <section class="source">
+      <p class="eyebrow">PRIMARY SOURCE</p>
+      <h2>Abdelhadi et al. (2020)</h2>
+      <p>Actual water use of young date palm trees as affected by aminolevulinic acid application and different irrigation water salinities. <i>Irrigation and Drainage</i>, 69(3), 427–440. DOI: 10.1002/ird.2414.</p>
+      <p><a href="https://doi.org/10.1002/ird.2414" target="_blank" rel="noopener">Open article DOI ↗</a><a href="https://niadbh.com/wp-content/uploads/2021/09/DR.-ABDELHADI.pdf" target="_blank" rel="noopener">Open full-text PDF ↗</a></p>
+    </section>
+
+    <footer><span>Varia Studio · VariaJarvis</span><span>From Iran · For the World</span></footer>
+  </main>
+</body>
+</html>
