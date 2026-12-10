@@ -69,6 +69,45 @@ common SCS curve number of 75 are modelling assumptions, not measured for every
 field. Recorded weather is used retrospectively, so this test does not validate
 live weather-forecast skill.
 
+
+## Additional two-layer gravimetric holdout
+
+To reduce the mismatch between 15 cm point sensors and a root-zone average, the
+pipeline also evaluates manual oven-dried soil samples from the same field dataset.
+Replicate measurements are averaged for the 0–30 cm and 30–60 cm layers and
+converted from gravimetric to volumetric water content using the field mean bulk
+density measured at 15 cm. That bulk-density transfer to both layers is an explicit
+approximation.
+
+A two-layer bucket was initialized from one sample date and simulated daily to the
+next sample date using measured ETo, rainfall and recorded irrigation. The first
+40% of sample intervals per field were used to select global parameters; later
+intervals were held out chronologically.
+
+Measured holdout results:
+
+| Metric | Default two-layer model | Persistence baseline |
+|---|---:|---:|
+| Combined MAE | 0.03182 m³/m³ | 0.03871 m³/m³ |
+| Combined RMSE | 0.03858 m³/m³ | 0.04780 m³/m³ |
+| MAE improvement | +17.8% | — |
+| 0–30 cm MAE | 0.03397 m³/m³ | 0.05083 m³/m³ |
+| 30–60 cm MAE | 0.02966 m³/m³ | 0.02660 m³/m³ |
+
+There were 9 training intervals and 13 held-out intervals (26 layer observations).
+The default parameter set was evap_fraction=0.20, root_top_fraction=0.60,
+curve_number=75 and efficiency_scale=1.00.
+
+A global grid search on the small training set selected a different parameter set,
+but it achieved only 10.4% MAE improvement on holdout, below the untuned default
+model's 17.8%. This is a warning against overfitting; the calibrated values are not
+adopted as product defaults.
+
+Interpretation: the two-layer model is promising for the 0–30 cm layer but still
+underperforms persistence in the 30–60 cm layer. The sample size is small, bulk
+density is transferred between layers, and the model is simplified. This is
+preliminary evidence, not proof of general predictive skill or operational readiness.
+
 ## Reproduce
 
 From the repository root:
