@@ -192,7 +192,12 @@
         body: JSON.stringify(buildPayload())
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.detail || messages[language].errors);
+      if (!response.ok) {
+        const detail = Array.isArray(result.detail)
+          ? result.detail.map((item) => item.msg || JSON.stringify(item)).join("; ")
+          : result.detail;
+        throw new Error(detail || messages[language].errors);
+      }
       render(result);
     } catch (error) {
       $("formError").textContent = ["missing", "invalid", "emitter-pair", "profile-pair", "profile-count"].includes(error.message)
