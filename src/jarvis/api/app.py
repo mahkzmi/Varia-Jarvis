@@ -99,6 +99,39 @@ class PlanIn(BaseModel):
         return self
 
 
+class SoilProfileReading(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    depth_cm: float = Field(gt=0, le=500)
+    theta_vwc: float = Field(ge=0, le=1)
+
+
+def estimate_root_zone_theta(
+    readings: list[SoilProfileReading], root_depth_m: float
+) -> tuple[float, float]:
+    """Depth-weighted profile mean; linear interpolation and nearest-value extrapolation."""
+    root_depth_cm = root_depth_m * 100.0
+    ordered = sorted(readings, key=lambda item: item.depth_cm)
+    points: list[tuple[float, float]] = [(0.0, ordered[0].theta_vwc)]
+    coverage_depth = min(root_depth_cm, max(item.depth_cm for item in ordered))
+    for reading in ordered:
+        depth = reading.depth_cm
+        if depth <= root_depth_cm:
+            points.append((depth, reading.theta_vwc))
+        elif points[-1][0] < root_depth_cm:
+            left_depth, left_theta = points[-1]
+            fraction = (root_depth_cm - left_depth) / (depth - left_depth)
+            points.append((root_depth_cm, left_theta + fraction * (reading.theta_vwc - left_theta)))
+            break
+    if points[-1][0] < root_depth_cm:
+        points.append((root_depth_cm, points[-1][1]))
+    area = sum(
+        (points[index][1] + points[index + 1][1]) * 0.5
+        * (points[index + 1][0] - points[index][0])
+        for index in range(len(points) - 1)
+    )
+    return area / root_depth_cm, coverage_depth
+
+
 class ForecastDecisionIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     latitude: float = Field(ge=-90, le=90)
@@ -114,6 +147,7 @@ class ForecastDecisionIn(BaseModel):
     depletion_fraction_p: float = Field(gt=0, le=1)
     initial_depletion_mm: float | None = Field(default=None, ge=0)
     theta_vwc: float | None = Field(default=None, ge=0, le=1)
+    soil_profile_readings: list[SoilProfileReading] | None = Field(default=None, min_length=2, max_length=8)
     soil_observation_date: date | None = None
     measurement_depth_cm: float | None = Field(default=None, gt=0)
     farm_area_m2: float = Field(gt=0)
@@ -128,10 +162,23 @@ class ForecastDecisionIn(BaseModel):
     def validate_decision_inputs(self):
         if not 0 <= self.theta_wp < self.theta_fc:
             raise ValueError("theta_wp must be lower than theta_fc")
-        if (self.initial_depletion_mm is None) == (self.theta_vwc is None):
-            raise ValueError("Supply exactly one of initial_depletion_mm or theta_vwc")
-        if self.theta_vwc is not None and self.soil_observation_date is None:
-            raise ValueError("soil_observation_date is required with theta_vwc")
+        state_methods = (
+            self.initial_depletion_mm is not None,
+            self.theta_vwc is not None,
+            self.soil_profile_readings is not None,
+        )
+        if sum(state_methods) != 1:
+            raise ValueError("Supply exactly one of initial_depletion_mm, theta_vwc or soil_profile_readings")
+        if self.theta_vwc is not None and (
+            self.soil_observation_date is None or self.measurement_depth_cm is None
+        ):
+            raise ValueError("soil_observation_date and measurement_depth_cm are required with theta_vwc")
+        if self.soil_profile_readings is not None:
+            if self.soil_observation_date is None:
+                raise ValueError("soil_observation_date is required with soil_profile_readings")
+            depths = [reading.depth_cm for reading in self.soil_profile_readings]
+            if len(set(depths)) != len(depths):
+                raise ValueError("soil_profile_readings must use distinct sensor depths")
         if (self.emitter_count is None) != (self.emitter_flow_lph is None):
             raise ValueError("emitter_count and emitter_flow_lph must be supplied together")
         return self
@@ -347,17 +394,30 @@ def create_app(
                 "Open-Meteo is a gridded forecast, not an on-farm weather-station measurement.",
                 "One constant Kc is applied across the forecast horizon; crop-stage transitions are not modelled.",
             ]
-            if body.theta_vwc is not None:
+            theta_root_zone_estimate = None
+            profile_coverage_depth_cm = None
+            if body.theta_vwc is not None or body.soil_profile_readings is not None:
                 today = datetime.now(timezone.utc).date()
                 age_days = (today - body.soil_observation_date).days
                 if age_days != 0:
                     raise ValueError("soil_observation_date must be today; update the soil-water state before planning from an older observation.")
-                initial_depletion = min(taw, max(0.0, (body.theta_fc - body.theta_vwc) * 1000.0 * body.root_depth_m))
-                state_source = "measured_theta_vwc"
-                if body.measurement_depth_cm is None:
-                    warnings.append("Measurement depth was not supplied; confirm the sensor represents the modeled root zone.")
-                elif body.measurement_depth_cm < body.root_depth_m * 100:
-                    warnings.append("Sensor depth is shallower than modeled root depth; a point measurement may not represent root-zone average water content.")
+                if body.soil_profile_readings is not None:
+                    theta_root_zone_estimate, profile_coverage_depth_cm = estimate_root_zone_theta(
+                        body.soil_profile_readings, body.root_depth_m
+                    )
+                    initial_depletion = min(
+                        taw, max(0.0, (body.theta_fc - theta_root_zone_estimate) * 1000.0 * body.root_depth_m)
+                    )
+                    state_source = "measured_multi_depth_profile"
+                    if profile_coverage_depth_cm < body.root_depth_m * 100 * 0.8:
+                        warnings.append("Soil sensors do not cover at least 80% of modeled root depth; the lower profile is extrapolated from the deepest sensor.")
+                    warnings.append("Root-zone water content is estimated by depth-weighted linear interpolation between sensor readings.")
+                else:
+                    theta_root_zone_estimate = body.theta_vwc
+                    initial_depletion = min(taw, max(0.0, (body.theta_fc - body.theta_vwc) * 1000.0 * body.root_depth_m))
+                    state_source = "single_sensor_proxy"
+                    if body.measurement_depth_cm < body.root_depth_m * 100:
+                        warnings.append("A single point sensor is being used as a proxy for root-zone average water content; this is a low-confidence approximation.")
             else:
                 initial_depletion = body.initial_depletion_mm
                 state_source = "user_supplied_depletion_estimate"
@@ -398,7 +458,12 @@ def create_app(
                 row["et0_mm"] = float(weather["et0_mm"])
                 row["kc"] = body.kc
                 daily.append(row)
-            confidence = "medium" if body.theta_vwc is not None and body.kc_locally_validated else "low"
+            profile_covers_root_zone = (
+                body.soil_profile_readings is not None
+                and profile_coverage_depth_cm is not None
+                and profile_coverage_depth_cm >= body.root_depth_m * 100 * 0.8
+            )
+            confidence = "medium" if profile_covers_root_zone and body.kc_locally_validated else "low"
             return {
                 "status": "ok",
                 "model_version": "0.9.0",
@@ -421,6 +486,9 @@ def create_app(
                     "depletion_fraction_p": body.depletion_fraction_p,
                     "raw_mm": taw * body.depletion_fraction_p,
                     "initial_depletion_mm": initial_depletion,
+                    "theta_root_zone_estimate": theta_root_zone_estimate,
+                    "profile_coverage_depth_cm": profile_coverage_depth_cm,
+                    "profile_reading_count": len(body.soil_profile_readings) if body.soil_profile_readings else None,
                     "state_source": state_source,
                 },
                 "decision": {
