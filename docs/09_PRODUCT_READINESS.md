@@ -8,7 +8,7 @@ VariaJarvis is a Persian-first decision-support tool for energy input/output acc
 
 - Full physical input inventory for electricity, irrigation water, natural gas, gasoline, diesel, male/female labour, N/P2O5/K2O, farmyard manure, chemicals/pesticides, seed, plastic, and seven machinery operations.
 - Published energy-equivalent coefficients, with source attribution at coefficient/method level.
-- Energy input and output, MJ/ha, energy output/input ratio, specific energy (MJ/kg), energy productivity (kg/MJ), net energy and input contribution ranking.
+- Energy input and output, MJ/ha, energy output/input ratio, specific energy (MJ/kg), energy productivity (kg/MJ), net energy and input contribution ranking.\n- Descriptive per-hectare comparisons with Table 6 mean ± SD from the 356-case Kerman cucumber study, limited to matching cucumber/Kerman records; aggregate fuel comparison is excluded because the source does not disclose fuel mix.
 - Water productivity, yield intensity, recorded variable cost, revenue and gross margin estimate.
 - Persian RTL interface, browser-local records, JSON export, print report and a clearly marked synthetic demonstration scenario.
 - Regression tests for coefficient arithmetic, area normalization, missing inputs, negative values and zero output.
@@ -21,7 +21,7 @@ The product calculates conventional energy input-output accounting indicators. I
 
 ## Known source limitation
 
-The paper's reported aggregate energy input total in its narrative (667,442,186 MJ/ha) does not reconcile with the Table 6 aggregate current input total (1,874,837.6 MJ/ha). These totals are not used as benchmarks or optimization targets. Observation-level data for the 356 sampled greenhouses are not bundled in the paper; individual DEA scores and a peer frontier cannot be reconstructed from aggregate tables.
+The paper's reported aggregate energy input total in its narrative (667,442,186 MJ/ha) does not reconcile with the Table 6 aggregate current input total (1,874,837.6 MJ/ha). These totals are not used as benchmarks or optimization targets. Observation-level data for the 356 sampled greenhouses are not bundled in the paper; individual DEA scores and a peer frontier cannot be reconstructed from aggregate tables. Table 6 category means and SDs are used only as descriptive context, never as optimum targets.
 
 ## Release boundaries
 
