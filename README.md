@@ -1,26 +1,43 @@
-# VariaJarvis — Greenhouse Intelligence
+# VariaJarvis — Kerman Cucumber Greenhouse Energy & Economics
 
-A Persian-first, responsive greenhouse resource-efficiency and production-economics analysis tool. The initial product scope is cucumber greenhouses in Kerman, Iran.
+A Persian-first, responsive scientific accounting tool for one greenhouse cucumber crop cycle, initially scoped to Kerman, Iran.
 
-## Current product scope
-- Enter one greenhouse crop-cycle record: area, days, marketable production, water, electricity, fuel energy, sale price and recorded variable costs.
-- Calculate yield per area, physical water productivity, direct energy intensity, revenue, recorded variable cost, gross margin and cost per kg.
-- Compare indicators only against targets explicitly entered by the user.
-- Generate transparent, rule-based review prompts; no unsupported claim of measured waste or agronomic optimum.
-- Save up to 100 records in browser local storage; print a report or export JSON.
-- Persian RTL interface, responsive layout.
+## What the product calculates
 
-## Important boundaries
-- This is an early working product, not a scientifically validated farm recommendation system.
-- The built-in example values are synthetic UI/demo inputs and are not observations from the 356 greenhouses in the 2024 Kerman study.
-- The published 0.72 mean energy-efficiency score is shown only as research context. It is not applied as an individual farm benchmark.
-- Direct energy currently includes electricity and user-entered fuel energy in kWh-equivalent only. It excludes embodied energy in fertilizer, plastics, equipment, transport and labor.
-- Gross margin is based only on recorded items. It is not net profit and excludes unrecorded and fixed costs.
-- Records remain in the current browser. No authentication, cloud sync, or server-side persistence is enabled.
-- No sensor integration, climate control, automated irrigation, or operational prescription is provided.
+- Energy input inventory from measured quantities of electricity, irrigation water, natural gas, gasoline, diesel, human labour, N/P₂O₅/K₂O fertilizers, farmyard manure, chemicals/pesticides, seed, plastic and selected machinery operations.
+- Energy output from marketable cucumber yield.
+- Total input energy (MJ), input energy per hectare (MJ/ha), output energy (MJ), output energy per hectare, energy-use ratio (output MJ / input MJ), specific energy (MJ/kg), energy productivity (kg/MJ), net energy (MJ), and per-input energy contribution.
+- Physical water productivity, yield per area, recorded variable costs, revenue and estimated gross margin.
+- Browser-local records, JSON export and printable report.
+
+## Scientific method
+
+The energy-equivalent coefficients are taken from Table 1 of:
+
+Behroozeh, S., Hayati, D., Karami, E., Nassiri, S. M., & Rezaei-Moghaddam, K. (2024). Evaluation and comparison of energy use efficiency among cucumber greenhouses. Frontiers in Sustainable Food Systems, 8, 1427530. DOI: 10.3389/fsufs.2024.1427530.
+
+The diesel coefficient (38.6 MJ/L) is separately sourced from the National Centre for Engineering in Agriculture report NEC1101. It is not a coefficient from Table 1 of the Kerman paper.
+
+The calculation is explicit: each physical input quantity is multiplied by its energy equivalent; all input energies are summed. Cucumber output energy is marketable kilograms multiplied by 0.8 MJ/kg. The product then calculates output/input energy ratio, specific energy, energy productivity and net energy.
+
+## Scientific boundaries — important
+
+- The paper's mean DEA score of 0.72 is not the same as the energy output/input ratio calculated here. This product does not claim to reproduce the paper's DEA model.
+- The original observation-level data for the 356 greenhouses are not bundled in the paper. Therefore this product does not fabricate individual DEA scores, a peer frontier, or farm-specific optimal input targets.
+- The paper reports inconsistent aggregate energy totals in its narrative and tables (the narrative total and Table 6 total do not reconcile). These aggregate totals are intentionally not used as a farm benchmark pending clarification.
+- Coefficients and system boundaries must be reviewed before transferring this method to other crops, regions, fuel specifications, or production systems.
+- Diesel uses a separately sourced factor; users should document fuel grade and quantity basis. The app does not infer a fuel type from cost.
+- Enter the complete input inventory for the crop cycle. Enter 0 only when the input was genuinely not used; blank or missing quantities are rejected.
+- The result is energy accounting, not an agronomic prescription, energy audit certification, life-cycle assessment, carbon footprint, or profitability guarantee.
+- Gross margin is based only on the cost categories entered; it is not net profit.
+- Records remain in the current browser's local storage. No account system or cloud synchronization is enabled.
 
 ## Run locally
-Serve the `web/` directory with any static file server. No build step or external JavaScript dependency is required.
 
-## Scientific next step
-Before making farm-specific recommendations or publishing comparative scores, reconstruct the variables and DEA methodology of the 2024 Kerman cucumber greenhouse study, obtain the source data if available, and validate calculations against independently checked cases.
+Serve the web directory with any static file server. No build step or external JavaScript dependency is required.
+
+## Tests
+
+- node --check web/energy-engine.js
+- node --check web/app.js
+- node --test tests/energy-engine.test.cjs
