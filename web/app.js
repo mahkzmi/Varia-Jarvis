@@ -14,7 +14,7 @@
     production:28000, water:3200, electricity:4200, fuelEnergy:18000,
     salePrice:30000, waterPrice:2500, electricityPrice:1500, fuelPrice:400,
     fertilizerCost:45000000, laborCost:32000000, otherCost:18000000,
-    targetWater:"", targetEnergy:"", targetYield:"", isDemo:true
+    targetWater:null, targetEnergy:null, targetYield:null, isDemo:true
   };
   function readRecords(){try{return JSON.parse(localStorage.getItem(STORE)||"[]").filter(x=>x&&x.id)}catch{return []}}
   function writeRecords(items){try{localStorage.setItem(STORE,JSON.stringify(items));return true}catch{return false}}
@@ -99,7 +99,7 @@
   }
   function formFill(data){
     const form=$("#assessmentForm");
-    Object.entries(data).forEach(([k,v])=>{const el=form.elements.namedItem(k);if(el&&v!==null&&v!==undefined)el.value=v});
+    Object.entries(data).forEach(([k,v])=>{const el=form.elements.namedItem(k);if(el)el.value=v??""});
     showPage("assessment");
   }
   function saveAnalysis(data){
