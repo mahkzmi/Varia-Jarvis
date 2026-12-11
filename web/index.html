@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="styles.css">
   <script defer src="app.js"></script>
 </head>
-<body>
+<body>\n  <a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#" data-page="dashboard" aria-label="VariaJarvis">
@@ -43,7 +43,7 @@
       </header>
 
       <main id="main">
-        <section class="page active" id="page-dashboard">
+        <section class="page active" id="page-dashboard" data-view="dashboard">
           <div class="hero">
             <div class="hero-copy">
               <div class="eyebrow"><span class="eyebrow-line"></span> GREENHOUSE PERFORMANCE INTELLIGENCE</div>
@@ -106,7 +106,7 @@
           </div>
         </section>
 
-        <section class="page" id="page-assessment" hidden>
+        <section class="page" id="page-assessment" data-view="assessment" hidden>
           <div class="page-intro"><div><span class="section-kicker">NEW ASSESSMENT · KERMAN CUCUMBER MVP</span><h1>اطلاعات دوره کشت را وارد کن</h1><p>برای شروع، داده‌های تجمیعی یک دوره کشت کافی است. واحدها را با دقت انتخاب و مقادیر واقعی را وارد کن.</p></div><button class="btn btn-light" id="fillSample">پر کردن با مثال آموزشی</button></div>
           <div class="form-layout">
             <form id="assessmentForm" class="assessment-form">
@@ -165,7 +165,7 @@
           </div>
         </section>
 
-        <section class="page" id="page-records" hidden>
+        <section class="page" id="page-records" data-view="records" hidden>
           <div class="page-intro"><div><span class="section-kicker">LOCAL RECORDS</span><h1>تحلیل‌های ذخیره‌شده</h1><p>سوابق فقط در حافظه همین مرورگر نگهداری می‌شوند و به سرور ارسال نمی‌شوند.</p></div><button class="btn btn-primary" data-page="assessment">＋ تحلیل جدید</button></div>
           <div class="records-panel panel">
             <div class="records-head"><strong>سوابق تحلیل</strong><span id="recordCount">۰ مورد</span></div>
@@ -173,7 +173,7 @@
           </div>
         </section>
 
-        <section class="page" id="page-method" hidden>
+        <section class="page" id="page-method" data-view="method" hidden>
           <div class="page-intro"><div><span class="section-kicker">TRANSPARENT METHODOLOGY</span><h1>روش محاسبه و مرز اعتبار</h1><p>VariaJarvis در این نسخه شاخص‌های توصیفی را محاسبه می‌کند؛ هرجا داده یا مرجع کافی نباشد، نتیجه را قطعی جلوه نمی‌دهد.</p></div></div>
           <div class="method-grid">
             <article class="method-card"><span class="method-number">01</span><h3>عملکرد سطح</h3><code>تولید قابل فروش (kg) ÷ مساحت (m²)</code><p>خروجی، کیلوگرم محصول به‌ازای هر مترمربع سطح مفید گلخانه است.</p></article>
