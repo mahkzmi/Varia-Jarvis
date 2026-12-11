@@ -84,7 +84,7 @@
     const referenceComparison = kermanCucumber ? KERMAN_REFERENCE.map(ref=>{
       const observed = ref.inputs.reduce((sum,key)=>sum+(valueByKey[key]||0),0);
       const fuelComparable = ref.key !== "fuel";
-      return {key:ref.key,label:ref.label,observed_mj_ha:observed,reference_mean_mj_ha:ref.mean,
+      return {key:ref.key,label:ref.label,observed_mj_ha:fuelComparable?observed:null,reference_mean_mj_ha:ref.mean,
         reference_sd_mj_ha:ref.sd,z_score:fuelComparable?(observed-ref.mean)/ref.sd:null,
         comparison_available:fuelComparable,
         interpretation:"مقایسه توصیفی با میانگین نمونه پژوهش؛ نه هدف بهینه یا حکم کارایی."};
