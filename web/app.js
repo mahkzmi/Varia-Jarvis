@@ -10,10 +10,13 @@
   let activeRecord = null;
   let toastTimer;
   const sample = {
-    farmName:"گلخانه آموزشی خیار", location:"کرمان", crop:"خیار", area:1000, days:120, period:"سناریوی آموزشی",
-    production:28000, water:3200, electricity:4200, fuelEnergy:18000,
-    salePrice:30000, waterPrice:2500, electricityPrice:1500, fuelPrice:400,
-    fertilizerCost:45000000, laborCost:32000000, otherCost:18000000,
+    farmName:"گلخانه آموزشی خیار", location:"جیرفت، کرمان", crop:"خیار", area:1000, days:120, period:"سناریوی آموزشی با داده فرضی",
+    production:28000, water:3200, electricity:4200, gasM3:1000, gasolineL:0, dieselL:0,
+    laborMaleH:600, laborFemaleH:400, nitrogenKg:30, phosphateKg:15, potassiumKg:25,
+    manureKg:0, pesticideKg:2, seedKg:0.5, plasticKg:50,
+    levelerH:0, bundTractorH:0, bundManualH:0, cultivatorH:0, ploughH:0, diskHarrowH:0, sprayerH:8,
+    salePrice:30000, waterPrice:0, electricityPrice:0, fuelCost:0,
+    fertilizerCost:0, laborCost:0, otherCost:0,
     targetWater:null, targetEnergy:null, targetYield:null, isDemo:true
   };
   function readRecords(){try{return JSON.parse(localStorage.getItem(STORE)||"[]").filter(x=>x&&x.id)}catch{return []}}
@@ -30,27 +33,28 @@
   }
   function parseForm(form){
     const fd=new FormData(form), raw=Object.fromEntries(fd.entries());
-    const required=["area","days","production","water","electricity","fuelEnergy","salePrice"];
+    const required=["area","days","production","water","electricity","gasM3","gasolineL","dieselL","laborMaleH","laborFemaleH","nitrogenKg","phosphateKg","potassiumKg","manureKg","pesticideKg","seedKg","plasticKg","levelerH","bundTractorH","bundManualH","cultivatorH","ploughH","diskHarrowH","sprayerH","salePrice"];
     const data={...raw};
-    for(const k of required){data[k]=Number(raw[k]);if(!Number.isFinite(data[k]))throw new Error("لطفاً همه فیلدهای ضروری را با عدد معتبر پر کن.");}
-    for(const k of ["waterPrice","electricityPrice","fuelPrice","fertilizerCost","laborCost","otherCost"]){data[k]=Number(raw[k]||0);if(!Number.isFinite(data[k])||data[k]<0)throw new Error("مقادیر هزینه باید عددی و نامنفی باشند.");}
+    for(const k of required){data[k]=Number(raw[k]);if(!Number.isFinite(data[k])||data[k]<0)throw new Error("لطفاً همه مقادیر مصرف را با عدد معتبر و نامنفی وارد کن؛ برای مصرف صفر عدد ۰ بگذار.");}
+    for(const k of ["waterPrice","electricityPrice","fuelCost","fertilizerCost","laborCost","otherCost"]){data[k]=Number(raw[k]||0);if(!Number.isFinite(data[k])||data[k]<0)throw new Error("مقادیر هزینه باید عددی و نامنفی باشند.");}
     for(const k of ["targetWater","targetEnergy","targetYield"]){data[k]=raw[k]===""?null:Number(raw[k]);if(data[k]!==null&&(!Number.isFinite(data[k])||data[k]<=0))throw new Error("هدف‌های مقایسه‌ای باید بزرگ‌تر از صفر باشند.");}
     if(!data.farmName?.trim()||!data.location?.trim())throw new Error("نام گلخانه و موقعیت را وارد کن.");
-    if(data.area<=0||data.days<=0||data.production<=0||data.water<0||data.electricity<0||data.fuelEnergy<0||data.salePrice<0)throw new Error("مساحت، مدت و تولید باید مثبت باشند و مصرف‌ها و قیمت‌ها نمی‌توانند منفی باشند.");
-    if(data.water===0&&data.targetWater!==null)throw new Error("برای مقایسه بهره‌وری آب، مصرف آب باید بیشتر از صفر باشد.");
-    if(data.electricity+data.fuelEnergy===0&&data.targetEnergy!==null)throw new Error("برای مقایسه شدت انرژی، مصرف انرژی باید بیشتر از صفر باشد.");
+    if(data.area<=0||data.days<=0||data.production<=0||data.salePrice<0)throw new Error("مساحت، مدت و تولید باید مثبت باشند.");
     data.isDemo=false;return data;
   }
   function calculate(d){
-    const energy=d.electricity+d.fuelEnergy;
+    const energy=window.VariaEnergy.calculateEnergy(d);
     const revenue=d.production*d.salePrice;
-    const costs={water:d.water*d.waterPrice,electricity:d.electricity*d.electricityPrice,fuel:d.fuelEnergy*d.fuelPrice,fertilizer:d.fertilizerCost,labor:d.laborCost,other:d.otherCost};
+    const costs={water:d.water*d.waterPrice,electricity:d.electricity*d.electricityPrice,fuel:d.fuelCost,fertilizer:d.fertilizerCost,labor:d.laborCost,other:d.otherCost};
     const totalCost=Object.values(costs).reduce((a,b)=>a+b,0);
     const waterProductivity=d.water>0?d.production/d.water:null;
-    const energyIntensity=energy>0?energy/d.production:null;
+    const energyIntensity=energy.specific_energy_mj_per_kg;
     const yieldPerArea=d.production/d.area;
-    const completeness=["farmName","location","crop","area","days","production","water","electricity","fuelEnergy","salePrice"].filter(k=>d[k]!==""&&d[k]!==null&&d[k]!==undefined).length/10*100;
-    return {energy,revenue,costs,totalCost,grossMargin:revenue-totalCost,costPerKg:totalCost/d.production,marginPerKg:(revenue-totalCost)/d.production,waterProductivity,energyIntensity,energyProductivity:energy>0?d.production/energy:null,yieldPerArea,completeness};
+    const completeness=100;
+    return {energy,energyInputMJ:energy.input_energy_mj,energyOutputMJ:energy.output_energy_mj,
+      energyEfficiency:energy.energy_use_efficiency,energyIntensity,energyProductivity:energy.energy_productivity_kg_per_mj,
+      revenue,costs,totalCost,grossMargin:revenue-totalCost,costPerKg:totalCost/d.production,
+      marginPerKg:(revenue-totalCost)/d.production,waterProductivity,yieldPerArea,completeness};
   }
   function status(actual,target,lowerIsBetter=false){
     if(target===null||actual===null)return {label:"هدف ثبت نشده",kind:"neutral"};
@@ -79,11 +83,11 @@
     $("#currentFarmMeta").textContent=[d.crop,d.location,d.period||("دوره "+num(d.days)+" روزه")].join(" · ");
     $("#kpiYield").textContent=num(c.yieldPerArea);
     $("#kpiWater").textContent=c.waterProductivity===null?"—":num(c.waterProductivity);
-    $("#kpiEnergy").textContent=c.energyIntensity===null?"—":num(c.energyIntensity);
+    $("#kpiEnergy").textContent=num(c.energyEfficiency);
     $("#kpiMargin").textContent=compactMoney(c.grossMargin);
     $("#grossMarginLarge").textContent=money(c.grossMargin);
     $("#marginPerKg").textContent="حاشیه ناخالص به ازای هر کیلوگرم: "+money(c.marginPerKg);
-    const resource=[["آب",c.waterProductivity===null?"—":num(1/c.waterProductivity)+" m³/kg"],["برق",num(d.electricity/d.production)+" kWh/kg"],["انرژی سوخت",num(d.fuelEnergy/d.production)+" kWh/kg"],["انرژی مستقیم",c.energyIntensity===null?"—":num(c.energyIntensity)+" kWh/kg"]];
+    const resource=c.energy.energy_breakdown.filter(x=>x.energy_mj>0).sort((a,b)=>b.energy_mj-a.energy_mj).map(x=>[x.label,num(x.energy_mj)+" MJ · "+num(x.energy_mj_ha)+" MJ/ha"]);resource.unshift(["انرژی ورودی ویژه",num(c.energyIntensity)+" MJ/kg محصول"]);resource.unshift(["بهره‌وری انرژی",num(c.energyEfficiency)+" MJ خروجی / MJ ورودی"]);
     $("#resourceList").innerHTML=resource.map(([name,value])=>'<div class="resource-row"><span class="resource-name">'+name+'</span><strong class="resource-value">'+value+'</strong></div>').join("");
     const rows=[["درآمد فروش",c.revenue],["هزینه آب",c.costs.water],["هزینه برق",c.costs.electricity],["هزینه سوخت",c.costs.fuel],["کود و نهاده",c.costs.fertilizer],["نیروی انسانی",c.costs.labor],["سایر هزینه‌ها",c.costs.other],["مجموع هزینه ثبت‌شده",c.totalCost]];
     $("#economicsList").innerHTML=rows.map(([label,value],i)=>'<div class="economics-row '+(i===7?"total":"")+'"><span>'+label+'</span><strong>'+money(value)+'</strong></div>').join("");
@@ -114,7 +118,7 @@
   }
   function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
   function downloadJson(){
-    if(!activeRecord)return;const blob=new Blob([JSON.stringify({product:"VariaJarvis Greenhouse Intelligence",record:activeRecord,calculated:calculate(activeRecord.inputs),notes:"User-entered values. Demo data, if present, is synthetic. Not a validated agronomic recommendation."},null,2)],{type:"application/json"});
+    if(!activeRecord)return;const calc=calculate(activeRecord.inputs);const blob=new Blob([JSON.stringify({product:"VariaJarvis Greenhouse Intelligence",record:activeRecord,calculated:calc,scientific_energy_accounting:calc.energy,notes:"User-entered values. Demo data, if present, is synthetic. Not a validated agronomic recommendation."},null,2)],{type:"application/json"});
     downloadBlob(blob,"variajarvis-greenhouse-analysis.json");
   }
   function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
