@@ -103,7 +103,9 @@
       energy_productivity_kg_per_mj:productionKg/inputEnergyMJ,
       net_energy_mj:outputEnergyMJ-inputEnergyMJ,
       input_breakdown:perHa, energy_breakdown:perHa,
-      dominant_inputs:sorted.filter(x=>x.energy_mj>0).slice(0,5),\n      reference_comparison:referenceComparison,\n      reference_scope:kermanCucumber?"مطالعه خیار گلخانه‌ای استان کرمان، فصل ۲۰۲۰–۲۰۲۱، n=356؛ جدول ۶، میانگین ± انحراف معیار.":"برای مقایسه پژوهشی، محصول باید خیار و موقعیت در محدوده استان کرمان باشد.",
+      dominant_inputs:sorted.filter(x=>x.energy_mj>0).slice(0,5),
+      reference_comparison:referenceComparison,
+      reference_scope:kermanCucumber?"مطالعه خیار گلخانه‌ای استان کرمان، فصل ۲۰۲۰–۲۰۲۱، n=356؛ جدول ۶، میانگین ± انحراف معیار.":"برای مقایسه پژوهشی، محصول باید خیار و موقعیت در محدوده استان کرمان باشد.",
       warnings:[
         "این نسبت، شاخص حسابداری انرژی (انرژی خروجی محصول ÷ انرژی ورودی نهاده‌ها) است و امتیاز DEA یا نمره کارایی فنی نیست.",
         "ضرایب انرژی نهاده‌های کشاورزی از جدول ۱ مقاله مرجع گرفته شده‌اند؛ ضریب گازوئیل ۳۸٫۶ MJ/L از گزارش National Centre for Engineering in Agriculture (NEC1101) گرفته شده است و با جدول ۱ مقاله کرمان یکی نیست.",
