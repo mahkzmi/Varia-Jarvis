@@ -61,7 +61,7 @@ def test_web_has_accessible_application_landmarks_and_forms():
     assert 'name="viewport"' in html
     assert 'class="skip-link"' in html
     assert 'aria-live="polite"' in html
-    assert {"farmName", "area", "production", "water", "electricity", "fuelEnergy", "salePrice"} <= set(parser.input_names)
+    assert {"farmName", "area", "production", "water", "electricity", "gasM3", "dieselL", "nitrogenKg", "salePrice"} <= set(parser.input_names)
 
 
 def test_demo_mode_discloses_synthetic_data_and_non_validated_status():
