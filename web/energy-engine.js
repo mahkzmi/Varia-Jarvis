@@ -79,7 +79,7 @@
     if (inputEnergyMJ <= 0) throw new Error("برای محاسبه شاخص انرژی، حداقل یک نهاده با مصرف مثبت لازم است.");
     const perHa = entries.map(row=>({...row,energy_mj_ha:row.energy_mj/areaHa,share_pct:row.energy_mj/inputEnergyMJ*100}));
     const sorted = [...perHa].sort((a,b)=>b.energy_mj-a.energy_mj);
-    const kermanCucumber = input.crop === "خیار" && /کرمان|جیرفت|کهنوج|عنبرآباد|قلعه.?گنج/.test(String(input.location || ""));
+    const kermanCucumber = input.crop === "خیار" && /کرمان|جیرفت|کهنوج|عنبرآباد|قلعه.?گنج|kerman|jiroft/i.test(String(input.location || ""));
     const valueByKey = Object.fromEntries(perHa.map(row=>[row.key,row.energy_mj_ha]));
     const referenceComparison = kermanCucumber ? KERMAN_REFERENCE.map(ref=>{
       const observed = ref.inputs.reduce((sum,key)=>sum+(valueByKey[key]||0),0);
