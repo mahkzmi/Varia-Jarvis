@@ -83,7 +83,7 @@
     const valueByKey = Object.fromEntries(perHa.map(row=>[row.key,row.energy_mj_ha]));
     const referenceComparison = kermanCucumber ? KERMAN_REFERENCE.map(ref=>{
       const observed = ref.inputs.reduce((sum,key)=>sum+(valueByKey[key]||0),0);
-      const fuelComparable = ref.key !== "fuel" || number(input.dieselL,"گازوئیل") === 0;
+      const fuelComparable = ref.key !== "fuel";
       return {key:ref.key,label:ref.label,observed_mj_ha:observed,reference_mean_mj_ha:ref.mean,
         reference_sd_mj_ha:ref.sd,z_score:fuelComparable?(observed-ref.mean)/ref.sd:null,
         comparison_available:fuelComparable,
@@ -108,7 +108,7 @@
         "این نسبت، شاخص حسابداری انرژی (انرژی خروجی محصول ÷ انرژی ورودی نهاده‌ها) است و امتیاز DEA یا نمره کارایی فنی نیست.",
         "ضرایب انرژی نهاده‌های کشاورزی از جدول ۱ مقاله مرجع گرفته شده‌اند؛ ضریب گازوئیل ۳۸٫۶ MJ/L از گزارش National Centre for Engineering in Agriculture (NEC1101) گرفته شده است و با جدول ۱ مقاله کرمان یکی نیست.",
         "انرژی نهاده‌ها فقط به اندازه اقلام واردشده پوشش داده می‌شود. مقدار صفر به معنی مصرف صفر است؛ اگر داده‌ای ندارید، آن را صفر وارد نکنید و تحلیل را ناقص تلقی کنید.",
-        "مقایسه توصیفی دسته‌ای با میانگین و انحراف معیار جدول ۶ فقط برای خیار گلخانه‌ای استان کرمان ارائه می‌شود؛ این مقایسه هدف بهینه یا امتیاز DEA نیست. داده خام واحدبه‌واحد در دسترس نیست."
+        "مقایسه توصیفی دسته‌ای با میانگین و انحراف معیار جدول ۶ فقط برای خیار گلخانه‌ای استان کرمان ارائه می‌شود؛ ردیف سوخت به‌دلیل منتشر نشدن ترکیب نوع سوخت مقایسه نمی‌شود. این مقایسه هدف بهینه یا امتیاز DEA نیست."
       ]
     };
   }
