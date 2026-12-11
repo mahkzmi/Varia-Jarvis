@@ -19,7 +19,7 @@
     fertilizerCost:0, laborCost:0, otherCost:0,
     targetWater:null, targetEnergy:null, targetYield:null, isDemo:true
   };
-  function readRecords(){try{return JSON.parse(localStorage.getItem(STORE)||"[]").filter(x=>x&&x.id)}catch{return []}}
+  function readRecords(){try{const keys=[...window.VariaEnergy.INPUTS.map(x=>x[0]),...window.VariaEnergy.MACHINERY.map(x=>x[0])];return JSON.parse(localStorage.getItem(STORE)||"[]").filter(x=>x&&x.id&&x.inputs&&keys.every(k=>Object.prototype.hasOwnProperty.call(x.inputs,k)))}catch{return []}}
   function writeRecords(items){try{localStorage.setItem(STORE,JSON.stringify(items));return true}catch{return false}}
   function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
   function showPage(name){
@@ -133,7 +133,7 @@
     $("#viewMethod").addEventListener("click",()=>showPage("method"));
     $("#recordsList").addEventListener("click",e=>{const open=e.target.closest("[data-open]"),del=e.target.closest("[data-delete]");if(open){const r=readRecords().find(x=>x.id===open.dataset.open);if(r){renderRecord(r);showPage("dashboard")}}if(del){const id=del.dataset.delete;writeRecords(readRecords().filter(x=>x.id!==id));renderRecords();toast("تحلیل حذف شد.")}});
     $("#dashboardBadge").addEventListener("click",()=>showPage("records"));
-    const records=readRecords();if(records.length){renderRecord(records[0])}
+    let stored=[];try{stored=JSON.parse(localStorage.getItem(STORE)||"[]")}catch{}const records=readRecords();if(stored.length>records.length)toast("تحلیل‌های نسخه قبلی با روش جدید قابل محاسبه نیستند؛ داده‌های قدیمی حذف نشده‌اند.");if(records.length){renderRecord(records[0])}
     else{$("#dashboardEmpty").hidden=false;$("#dashboardResults").hidden=true;$("#dashboardBadge").textContent="هنوز تحلیلی ثبت نشده"}
   }
   document.addEventListener("DOMContentLoaded",init);
