@@ -8,7 +8,7 @@ A Persian-first, responsive scientific accounting tool for one greenhouse cucumb
 - Energy output from marketable cucumber yield.
 - Total input energy (MJ), input energy per hectare (MJ/ha), output energy (MJ), output energy per hectare, energy-use ratio (output MJ / input MJ), specific energy (MJ/kg), energy productivity (kg/MJ), net energy (MJ), and per-input energy contribution.
 - Physical water productivity, yield per area, recorded variable costs, revenue and estimated gross margin.
-- Browser-local records, JSON export and printable report.
+- Scoped descriptive comparison of per-hectare input categories with Table 6 mean ± SD from the 356-greenhouse Kerman study, only for cucumber in Kerman; fuel is excluded because the source does not disclose its mix. This is not an optimum or DEA score.\n- Browser-local records, JSON export and printable report.
 
 ## Scientific method
 
@@ -23,7 +23,7 @@ The calculation is explicit: each physical input quantity is multiplied by its e
 ## Scientific boundaries — important
 
 - The paper's mean DEA score of 0.72 is not the same as the energy output/input ratio calculated here. This product does not claim to reproduce the paper's DEA model.
-- The original observation-level data for the 356 greenhouses are not bundled in the paper. Therefore this product does not fabricate individual DEA scores, a peer frontier, or farm-specific optimal input targets.
+- The original observation-level data for the 356 greenhouses are not bundled in the paper. Therefore this product does not fabricate individual DEA scores, a peer frontier, or farm-specific optimal input targets. It only compares category-level MJ/ha against the published Table 6 mean ± SD for descriptive context.
 - The paper reports inconsistent aggregate energy totals in its narrative and tables (the narrative total and Table 6 total do not reconcile). These aggregate totals are intentionally not used as a farm benchmark pending clarification.
 - Coefficients and system boundaries must be reviewed before transferring this method to other crops, regions, fuel specifications, or production systems.
 - Diesel uses a separately sourced factor; users should document fuel grade and quantity basis. The app does not infer a fuel type from cost.
