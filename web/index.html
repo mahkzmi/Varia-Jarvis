@@ -8,6 +8,7 @@
   <title>VariaJarvis | هوشمندی گلخانه</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <script defer src="energy-engine.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -39,7 +40,7 @@
         </div>
         <div class="topbar-right">
           <span class="location-tag"><span>⌖</span> سناریوی آغازین · خیار کرمان</span>
-          <span class="mode-tag"><i></i> نسخه آزمایشی</span>
+          <span class="mode-tag"><i></i> نسخه پژوهش‌محور · خیار کرمان</span>
         </div>
       </header>
 
@@ -84,7 +85,7 @@
             <div class="kpi-grid">
               <article class="kpi-card"><div class="kpi-label"><span class="kpi-icon">▦</span> عملکرد تولید در واحد سطح</div><strong id="kpiYield">—</strong><small>کیلوگرم بر مترمربع</small><div class="kpi-foot">تولید کل ÷ مساحت گلخانه</div></article>
               <article class="kpi-card"><div class="kpi-label"><span class="kpi-icon water">◉</span> بهره‌وری آب</div><strong id="kpiWater">—</strong><small>کیلوگرم محصول بر مترمکعب آب</small><div class="kpi-foot">تولید کل ÷ مصرف آب</div></article>
-              <article class="kpi-card"><div class="kpi-label"><span class="kpi-icon energy">ϟ</span> شدت انرژی مستقیم</div><strong id="kpiEnergy">—</strong><small>کیلووات‌ساعت بر کیلوگرم محصول</small><div class="kpi-foot">(برق + انرژی سوخت) ÷ تولید</div></article>
+              <article class="kpi-card"><div class="kpi-label"><span class="kpi-icon energy">ϟ</span> بهره‌وری مصرف انرژی</div><strong id="kpiEnergy">—</strong><small>MJ انرژی محصول / MJ نهاده</small><div class="kpi-foot">حسابداری انرژی؛ نه امتیاز DEA</div></article>
               <article class="kpi-card"><div class="kpi-label"><span class="kpi-icon money">↗</span> حاشیه ناخالص برآوردی</div><strong id="kpiMargin">—</strong><small>تومان</small><div class="kpi-foot">درآمد فروش − هزینه‌های ثبت‌شده</div></article>
             </div>
             <div class="analysis-grid">
@@ -129,9 +130,27 @@
                   <label class="field"><span>تولید قابل فروش <b>کیلوگرم</b></span><input name="production" type="number" min="0.001" step="any" required placeholder="مثلاً ۲۸۰۰۰"></label>
                   <label class="field"><span>مصرف آب <b>مترمکعب</b></span><input name="water" type="number" min="0" step="any" required placeholder="مثلاً ۳۲۰۰"></label>
                   <label class="field"><span>مصرف برق <b>کیلووات‌ساعت</b></span><input name="electricity" type="number" min="0" step="any" required placeholder="مثلاً ۴۲۰۰"></label>
-                  <label class="field"><span>انرژی سوخت مصرفی <b>کیلووات‌ساعت معادل</b></span><input name="fuelEnergy" type="number" min="0" step="any" required placeholder="مثلاً ۱۸۰۰۰"><small>اگر فقط حجم گاز یا لیتر سوخت را داری، ابتدا باید با ضریب مستند به انرژی تبدیل شود.</small></label>
+                  <label class="field"><span>گاز طبیعی <b>مترمکعب</b></span><input name="gasM3" type="number" min="0" step="any" required placeholder="اگر صفر است ۰"></label>
+                  <label class="field"><span>بنزین <b>لیتر</b></span><input name="gasolineL" type="number" min="0" step="any" required value="0"></label>
+                  <label class="field"><span>گازوئیل <b>لیتر</b></span><input name="dieselL" type="number" min="0" step="any" required value="0"></label>
+                  <label class="field"><span>نیروی کار مرد <b>ساعت</b></span><input name="laborMaleH" type="number" min="0" step="any" required placeholder="ساعت کل دوره"></label>
+                  <label class="field"><span>نیروی کار زن <b>ساعت</b></span><input name="laborFemaleH" type="number" min="0" step="any" required value="0"></label>
+                  <label class="field"><span>ازت N <b>کیلوگرم</b></span><input name="nitrogenKg" type="number" min="0" step="any" required placeholder="مقدار عنصر خالص"></label>
+                  <label class="field"><span>فسفات P₂O₅ <b>کیلوگرم</b></span><input name="phosphateKg" type="number" min="0" step="any" required value="0"></label>
+                  <label class="field"><span>پتاس K₂O <b>کیلوگرم</b></span><input name="potassiumKg" type="number" min="0" step="any" required value="0"></label>
+                  <label class="field"><span>کود دامی <b>کیلوگرم</b></span><input name="manureKg" type="number" min="0" step="any" required value="0"></label>
+                  <label class="field"><span>سموم و مواد شیمیایی <b>کیلوگرم</b></span><input name="pesticideKg" type="number" min="0" step="any" required value="0"></label>
+                  <label class="field"><span>بذر <b>کیلوگرم</b></span><input name="seedKg" type="number" min="0" step="any" required value="0"></label>
+                  <label class="field"><span>پلاستیک مصرف‌شده / جایگزین‌شده <b>کیلوگرم</b></span><input name="plasticKg" type="number" min="0" step="any" required value="0"></label>
+                  <label class="field"><span>ساعت تسطیح‌کننده</span><input name="levelerH" type="number" min="0" step="any" required value="0"></label>
+                  <label class="field"><span>ساعت جوی‌ساز تراکتوری</span><input name="bundTractorH" type="number" min="0" step="any" required value="0"></label>
+                  <label class="field"><span>ساعت جوی‌ساز دستی</span><input name="bundManualH" type="number" min="0" step="any" required value="0"></label>
+                  <label class="field"><span>ساعت کولتیواتور</span><input name="cultivatorH" type="number" min="0" step="any" required value="0"></label>
+                  <label class="field"><span>ساعت گاوآهن</span><input name="ploughH" type="number" min="0" step="any" required value="0"></label>
+                  <label class="field"><span>ساعت دیسک</span><input name="diskHarrowH" type="number" min="0" step="any" required value="0"></label>
+                  <label class="field"><span>ساعت سمپاش</span><input name="sprayerH" type="number" min="0" step="any" required value="0"></label>
                 </div>
-                <div class="inline-note"><span>ⓘ</span> برق و سوخت جداگانه ثبت می‌شوند؛ در شاخص انرژی مستقیم، مجموع انرژی آن‌ها استفاده می‌شود. کود و نیروی انسانی فعلاً در شاخص انرژی محاسبه نمی‌شوند.</div>
+                <div class="inline-note"><span>ⓘ</span> همه مقادیر مربوط به کل دوره کشت هستند. مقدار «۰» یعنی مصرف واقعاً صفر؛ خانه خالی پذیرفته نمی‌شود. ضرایب تبدیل به مگاژول از جدول ۱ مقاله مرجع ۲۰۲۴ گرفته شده‌اند.</div>
               </section>
 
               <section class="form-card">
@@ -140,7 +159,7 @@
                   <label class="field"><span>میانگین قیمت فروش <b>تومان / کیلوگرم</b></span><input name="salePrice" type="number" min="0" step="any" required placeholder="مثلاً ۳۰۰۰۰"></label>
                   <label class="field"><span>هزینه آب <b>تومان / مترمکعب</b></span><input name="waterPrice" type="number" min="0" step="any" value="0"></label>
                   <label class="field"><span>هزینه برق <b>تومان / کیلووات‌ساعت</b></span><input name="electricityPrice" type="number" min="0" step="any" value="0"></label>
-                  <label class="field"><span>هزینه سوخت <b>تومان / کیلووات‌ساعت معادل</b></span><input name="fuelPrice" type="number" min="0" step="any" value="0"></label>
+                  <label class="field"><span>هزینه کل سوخت <b>تومان</b></span><input name="fuelCost" type="number" min="0" step="any" value="0"></label>
                   <label class="field"><span>هزینه کود و نهاده <b>تومان</b></span><input name="fertilizerCost" type="number" min="0" step="any" value="0"></label>
                   <label class="field"><span>هزینه نیروی انسانی <b>تومان</b></span><input name="laborCost" type="number" min="0" step="any" value="0"></label>
                   <label class="field wide"><span>سایر هزینه‌های متغیر ثبت‌شده <b>تومان</b></span><input name="otherCost" type="number" min="0" step="any" value="0"></label>
@@ -152,7 +171,7 @@
                 <div class="form-card-head"><span class="form-number">04</span><div><h2>هدف‌های مقایسه‌ای خودت</h2><p>اختیاری؛ فقط در صورت داشتن هدف یا معیار معتبر و قابل‌مقایسه پر کن.</p></div></div>
                 <div class="field-grid">
                   <label class="field"><span>هدف بهره‌وری آب <b>کیلوگرم / مترمکعب</b></span><input name="targetWater" type="number" min="0.001" step="any" placeholder="اختیاری"></label>
-                  <label class="field"><span>حداکثر شدت انرژی <b>کیلووات‌ساعت / کیلوگرم</b></span><input name="targetEnergy" type="number" min="0.001" step="any" placeholder="اختیاری"></label>
+                  <label class="field"><span>حداکثر انرژی ورودی ویژه <b>MJ / kg محصول</b></span><input name="targetEnergy" type="number" min="0.001" step="any" placeholder="اختیاری"></label>
                   <label class="field"><span>حداقل عملکرد سطح <b>کیلوگرم / مترمربع</b></span><input name="targetYield" type="number" min="0.001" step="any" placeholder="اختیاری"></label>
                 </div>
                 <div class="inline-note"><span>!</span> این هدف‌ها معیارهای واردشده توسط کاربرند، نه استاندارد علمی VariaJarvis. مقایسه معتبر به یکسان بودن محصول، اقلیم، فصل و روش اندازه‌گیری وابسته است.</div>
@@ -183,7 +202,7 @@
             <article class="method-card"><span class="method-number">04</span><h3>حاشیه ناخالص برآوردی</h3><code>درآمد فروش − هزینه‌های ثبت‌شده</code><p>این مقدار سود خالص نیست. هزینه‌های ثبت‌نشده و هزینه‌های ثابت می‌توانند نتیجه را تغییر دهند.</p></article>
           </div>
           <div class="panel evidence-panel"><div class="panel-heading"><div><span class="section-kicker">RESEARCH CONTEXT</span><h3>چرا از گلخانه خیار کرمان شروع کردیم؟</h3></div><span class="data-badge">زمینه پژوهشی، نه اعتبارسنجی محصول</span></div><p>یک پژوهش منتشرشده در سال ۲۰۲۴، بهره‌وری انرژی گلخانه‌های خیار استان کرمان را با روش تحلیل پوششی داده‌ها (DEA) بررسی کرده است. در نمونه پژوهش، ۳۵۶ گلخانه بررسی شدند و میانگین امتیاز کارایی انرژی ۰٫۷۲ گزارش شد. این عدد میانگین همان نمونه و وابسته به مدل پژوهش است؛ VariaJarvis آن را به‌عنوان معیار عملکرد گلخانه منفرد یا هدف استاندارد استفاده نمی‌کند.</p><a href="https://doi.org/10.3389/fsufs.2024.1427530" target="_blank" rel="noopener noreferrer">مشاهده مقاله پژوهشی ↗</a></div>
-          <div class="limitations"><h3>محدودیت‌های نسخه فعلی</h3><ul><li>هنوز مدل کالیبره‌شده و تأییدشده برای همه گلخانه‌های کرمان نیست.</li><li>مقایسه با پژوهش فقط پس از دسترسی به متغیرها، تعریف شاخص و شرایط نمونه قابل دفاع خواهد بود.</li><li>مصرف کود و نیروی انسانی در هزینه لحاظ می‌شود، اما در شاخص انرژی مستقیم وارد نشده است.</li><li>خروجی‌ها تشخیصی و تصمیم‌یارند؛ نرم‌افزار کنترل اقلیم یا توصیه خودکار عملیاتی نیست.</li><li>اطلاعات فعلاً فقط در حافظه محلی مرورگر ذخیره می‌شود؛ حساب کاربری و همگام‌سازی ابری فعال نیست.</li></ul></div>
+          <div class="limitations"><h3>محدودیت‌های نسخه فعلی</h3><ul><li>هنوز مدل کالیبره‌شده و تأییدشده برای همه گلخانه‌های کرمان نیست.</li><li>مقایسه با پژوهش فقط پس از دسترسی به متغیرها، تعریف شاخص و شرایط نمونه قابل دفاع خواهد بود.</li><li>نمره DEA مقاله از روی داده‌های خام ۳۵۶ واحد محاسبه شده و در این محصول بازتولید نشده است.</li><li>خروجی‌ها تشخیصی و تصمیم‌یارند؛ نرم‌افزار کنترل اقلیم یا توصیه خودکار عملیاتی نیست.</li><li>ذخیره‌سازی فعلاً محلی مرورگر است؛ ورود کاربری و همگام‌سازی ابری فعال نیست.</li></ul></div>
         </section>
       </main>
       <footer class="footer"><span>VARIA STUDIO</span><span>نسخه اولیه محصول · تحلیل شفاف، تصمیم مسئولانه</span><span>© 2026</span></footer>
