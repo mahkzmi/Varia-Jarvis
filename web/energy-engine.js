@@ -65,7 +65,7 @@
     const inputEnergyMJ = entries.reduce((sum,row)=>sum+row.energy_mj,0);
     const outputEnergyMJ = productionKg * COEFFICIENTS.cucumber;
     if (inputEnergyMJ <= 0) throw new Error("برای محاسبه شاخص انرژی، حداقل یک نهاده با مصرف مثبت لازم است.");
-    const perHa = entries.map(row=>({...row,energy_mj_ha:row.energy_mj/areaHa}));
+    const perHa = entries.map(row=>({...row,energy_mj_ha:row.energy_mj/areaHa,share_pct:row.energy_mj/inputEnergyMJ*100}));
     const sorted = [...perHa].sort((a,b)=>b.energy_mj-a.energy_mj);
     return {
       method:"Energy input-output accounting using published energy equivalents",
