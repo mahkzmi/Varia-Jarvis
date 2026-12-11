@@ -53,7 +53,7 @@ test("limits published sample comparisons to Kerman cucumber and excludes aggreg
   assert.equal(result.reference_comparison.length, 10);
   const fuel = result.reference_comparison.find(x => x.key === "fuel");
   assert.equal(fuel.comparison_available, false);
-  assert.equal(fuel.z_score, null);
+  assert.equal(fuel.z_score, null);\n  assert.equal(fuel.observed_mj_ha, null);
   const tomato = engine.calculateEnergy({...input(), crop:"گوجه‌فرنگی", location:"کرمان"});
   assert.equal(tomato.reference_comparison.length, 0);
 });
