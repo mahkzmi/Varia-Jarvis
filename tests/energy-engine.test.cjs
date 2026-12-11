@@ -47,3 +47,13 @@ test("rejects negative values and zero production", () => {
   assert.throws(() => engine.calculateEnergy(input({ dieselL: -1 })), /نامنفی/);
   assert.throws(() => engine.calculateEnergy(input({ production: 0 })), /بزرگ‌تر از صفر/);
 });
+
+test("limits published sample comparisons to Kerman cucumber and excludes aggregate fuel mix", () => {
+  const result = engine.calculateEnergy({...input(), crop:"خیار", location:"جیرفت، کرمان"});
+  assert.equal(result.reference_comparison.length, 10);
+  const fuel = result.reference_comparison.find(x => x.key === "fuel");
+  assert.equal(fuel.comparison_available, false);
+  assert.equal(fuel.z_score, null);
+  const tomato = engine.calculateEnergy({...input(), crop:"گوجه‌فرنگی", location:"کرمان"});
+  assert.equal(tomato.reference_comparison.length, 0);
+});
