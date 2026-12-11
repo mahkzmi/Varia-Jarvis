@@ -84,8 +84,7 @@
     $("#grossMarginLarge").textContent=money(c.grossMargin);
     $("#marginPerKg").textContent="حاشیه ناخالص به ازای هر کیلوگرم: "+money(c.marginPerKg);
     const resource=[["آب",c.waterProductivity===null?"—":num(1/c.waterProductivity)+" m³/kg"],["برق",num(d.electricity/d.production)+" kWh/kg"],["انرژی سوخت",num(d.fuelEnergy/d.production)+" kWh/kg"],["انرژی مستقیم",c.energyIntensity===null?"—":num(c.energyIntensity)+" kWh/kg"]];
-    const max=Math.max(...resource.map(x=>parseFloat(x[1])||0),.0001);
-    $("#resourceList").innerHTML=resource.map(([name,value])=>{const n=parseFloat(value)||0;return '<div class="resource-row"><span class="resource-name">'+name+'</span><div class="resource-track"><i style="width:'+Math.max(2,Math.min(100,n/max*100))+'%"></i></div><strong class="resource-value">'+value+'</strong></div>'}).join("");
+    $("#resourceList").innerHTML=resource.map(([name,value])=>'<div class="resource-row"><span class="resource-name">'+name+'</span><strong class="resource-value">'+value+'</strong></div>').join("");
     const rows=[["درآمد فروش",c.revenue],["هزینه آب",c.costs.water],["هزینه برق",c.costs.electricity],["هزینه سوخت",c.costs.fuel],["کود و نهاده",c.costs.fertilizer],["نیروی انسانی",c.costs.labor],["سایر هزینه‌ها",c.costs.other],["مجموع هزینه ثبت‌شده",c.totalCost]];
     $("#economicsList").innerHTML=rows.map(([label,value],i)=>'<div class="economics-row '+(i===7?"total":"")+'"><span>'+label+'</span><strong>'+money(value)+'</strong></div>').join("");
     $("#insightsList").innerHTML=insightCards(d,c).map(x=>'<article class="insight-item '+x.kind+'"><span class="insight-tag">'+x.tag+'</span><strong>'+x.title+'</strong><p>'+x.text+'</p></article>').join("");
