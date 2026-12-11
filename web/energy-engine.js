@@ -7,7 +7,7 @@
   "use strict";
   const COEFFICIENTS = Object.freeze({
     laborMale: 1.96, laborFemale: 1.57,
-    gas: 49.5, gasoline: 56.31, diesel: 48.23,
+    gas: 49.5, gasoline: 56.31, diesel: 38.6,
     nitrogen: 66.14, phosphate: 12.44, potassium: 11.15,
     manure: 0.30, pesticide: 120, water: 1.02, electricity: 11.93,
     seed: 1, plastic: 158.2, cucumber: 0.8,
@@ -53,10 +53,12 @@
     const areaHa = areaM2 / 10000;
     const entries = [];
     for (const [key,label,unit,factor] of INPUTS) {
+      if (input[key] === undefined || input[key] === null || input[key] === "") throw new Error("مقدار «" + label + "» ثبت نشده است؛ اگر مصرف صفر است عدد ۰ وارد کن.");
       const quantity = number(input[key], label);
       entries.push({key,label,unit,quantity,coefficient_mj_per_unit:factor,energy_mj:quantity*factor});
     }
     for (const [key,label,factor] of MACHINERY) {
+      if (input[key] === undefined || input[key] === null || input[key] === "") throw new Error("مقدار «" + label + "» ثبت نشده است؛ اگر مصرف صفر است عدد ۰ وارد کن.");
       const quantity = number(input[key], label);
       entries.push({key,label,unit:"h",quantity,coefficient_mj_per_unit:factor,energy_mj:quantity*factor});
     }
@@ -78,11 +80,11 @@
       specific_energy_mj_per_kg:inputEnergyMJ/productionKg,
       energy_productivity_kg_per_mj:productionKg/inputEnergyMJ,
       net_energy_mj:outputEnergyMJ-inputEnergyMJ,
-      input_breakdown:perHa,
+      input_breakdown:perHa, energy_breakdown:perHa,
       dominant_inputs:sorted.filter(x=>x.energy_mj>0).slice(0,5),
       warnings:[
         "این نسبت، شاخص حسابداری انرژی (انرژی خروجی محصول ÷ انرژی ورودی نهاده‌ها) است و امتیاز DEA یا نمره کارایی فنی نیست.",
-        "ضرایب انرژی از جدول ۱ مقاله مرجع گرفته شده‌اند؛ دامنه و کیفیت داده ورودی، نتیجه را تعیین می‌کند.",
+        "ضرایب انرژی نهاده‌های کشاورزی از جدول ۱ مقاله مرجع گرفته شده‌اند؛ ضریب گازوئیل ۳۸٫۶ MJ/L از گزارش National Centre for Engineering in Agriculture (NEC1101) گرفته شده است و با جدول ۱ مقاله کرمان یکی نیست.",
         "انرژی نهاده‌ها فقط به اندازه اقلام واردشده پوشش داده می‌شود. مقدار صفر به معنی مصرف صفر است؛ اگر داده‌ای ندارید، آن را صفر وارد نکنید و تحلیل را ناقص تلقی کنید.",
         "مقایسه با میانگین ۳۵۶ گلخانه مقاله یا برآورد مصرف بهینه DEA در این نسخه انجام نمی‌شود؛ داده خام واحدبه‌واحد در دسترس این محصول نیست."
       ]
