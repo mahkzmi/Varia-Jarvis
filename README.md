@@ -8,7 +8,7 @@ A Persian-first, responsive scientific accounting tool for one greenhouse cucumb
 - Energy output from marketable cucumber yield.
 - Total input energy (MJ), input energy per hectare (MJ/ha), output energy (MJ), output energy per hectare, energy-use ratio (output MJ / input MJ), specific energy (MJ/kg), energy productivity (kg/MJ), net energy (MJ), and per-input energy contribution.
 - Physical water productivity, yield per area, recorded variable costs, revenue and estimated gross margin.
-- Scoped descriptive comparison of per-hectare input categories with Table 6 mean ± SD from the 356-greenhouse Kerman study, only for cucumber in Kerman; fuel is excluded because the source does not disclose its mix. This is not an optimum or DEA score.\n- Browser-local records, JSON export and printable report.
+- Scoped descriptive comparison of per-hectare input categories with Table 6 mean ± SD from the 356-greenhouse Kerman study, only for cucumber in Kerman; fuel is excluded because the source does not disclose its mix. This is not an optimum or DEA score.\n- Account-based cloud records, private per-user access, JSON export and printable report.
 
 ## Scientific method
 
@@ -30,7 +30,8 @@ The calculation is explicit: each physical input quantity is multiplied by its e
 - Enter the complete input inventory for the crop cycle. Enter 0 only when the input was genuinely not used; blank or missing quantities are rejected.
 - The result is energy accounting, not an agronomic prescription, energy audit certification, life-cycle assessment, carbon footprint, or profitability guarantee.
 - Gross margin is based only on the cost categories entered; it is not net profit.
-- Records remain in the current browser's local storage. No account system or cloud synchronization is enabled.
+- User records are stored in Supabase Postgres and protected by Supabase Auth + row-level security. Each signed-in user can access only their own records; anonymous table privileges are revoked.
+- Email/password authentication requires email confirmation when that setting is enabled in the Supabase project. Configure the Render site URL in Supabase Auth redirect allow-list before public onboarding.
 
 ## Run locally
 
@@ -41,3 +42,12 @@ Serve the web directory with any static file server. No build step or external J
 - node --check web/energy-engine.js
 - node --check web/app.js
 - node --test tests/energy-engine.test.cjs
+
+
+## Production deployment
+- Public app: https://variajarvis-kerman-energy.onrender.com
+- Hosting: Render static site, connected to `feature/kerman-scientific-energy-engine`.
+- Persistence and authentication: Supabase project `variajarvis` (EU Central), table `public.greenhouse_assessments`.
+- Browser code uses only the Supabase publishable key. No service-role key is exposed.
+- RLS is enabled. Table grants are limited to authenticated users; row policies bind every row to `auth.uid()`.
+- Scientific calculation remains client-side and deterministic; saved records include the complete user-entered input inventory and calculation version.
