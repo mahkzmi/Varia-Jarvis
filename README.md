@@ -1,61 +1,60 @@
-# VariaJarvis
+# AgriCost by Varia Studio
 
-VariaJarvis is a focused irrigation micro-tool by Varia Studio.
+**Farm economics, made clear.** AgriCost is an international-first, bilingual (English/Persian) crop-cost and profitability workspace. It supports multiple farms, crop seasons, currencies, area units and harvest units. Iran is explicitly supported through Iranian rial (IRR) and toman (IRT), Persian-language UI, Persian number entry in the interface, and local-first data handling.
 
-## First customer problem
+## Product scope
 
-**Calculate drip irrigation runtime for an irrigation zone from a pre-determined net water target and measured emitter specifications.**
+- Farm and crop-season records.
+- Variable and fixed/overhead expense ledger.
+- Category-level cost breakdown.
+- Revenue, gross margin, net profit and profit margin.
+- Unit production cost and break-even selling price.
+- Profit per harvested unit and return on costs.
+- Cost-per-hectare analysis.
+- Cross-season comparison (currencies remain separate).
+- CSV expense export, print/PDF via browser, JSON backup and restore.
+- English and Persian UI; responsive mobile layout.
 
-The user enters:
-- Net target water volume per palm (litres).
-- Number of emitters per palm.
-- Measured emitter discharge (litres/hour).
-- Application efficiency (percent).
-- Number of palms irrigated simultaneously in the zone.
+## Financial definitions
 
-The tool calculates gross water per palm, net and gross zone volumes, total zone flow and runtime. Runtime is rounded up to the next whole minute.
+For a season:
+- **Revenue** = harvested quantity in kg × entered sale price per kg.
+- **Total cost** = sum of all recorded season costs.
+- **Gross margin** = revenue − costs explicitly classified as variable.
+- **Net profit** = revenue − all recorded costs (variable + fixed/overhead).
+- **Unit cost / break-even price** = total cost ÷ harvested kg.
+- **Profit per kg** = net profit ÷ harvested kg.
+- **Net profit margin** = net profit ÷ revenue × 100.
+- **Return on costs (ROI)** = net profit ÷ total cost × 100.
+- **Cost per hectare** = total cost ÷ area in hectares.
 
-## Explicit product boundary
+Area inputs support hectares, acres and square metres. Harvest inputs support kilograms, metric tonnes and pounds. Currency is selected per season from an ISO 4217-style three-letter code list. The product does not convert currencies or silently combine seasons with different currencies. Prices and expense amounts must use the selected season currency and sale price must be entered per kilogram of normalized harvest.
 
-VariaJarvis v1 does **not** determine the crop water requirement, irrigation interval, soil-water depletion, Kc, weather forecast or the correct irrigation target. The target must come from the grower's existing irrigation plan or a qualified agronomist. It does not control pumps or valves.
+## Important boundaries
 
-The calculation assumes that the entered emitter discharge is representative and that all emitters in the selected zone operate simultaneously. Different irrigation zones or materially different emitter setups should be calculated separately.
+AgriCost is a recordkeeping and arithmetic tool, not accounting, tax, investment or agronomic advice. It does not infer missing costs, yield, market price, exchange rates, taxes, financing, depreciation schedules or labor valuations. Users decide which expenses are variable or fixed and should record family labor, land opportunity cost and depreciation when relevant. Gross margin is only as complete as the variable costs entered. Profit is before any taxes or financing costs not explicitly recorded.
 
-## UX and architecture
+## Privacy and storage
 
-- Single-page, Persian-first responsive experience with English language switch.
-- No account, external API, analytics, tracking, server submission or browser storage.
-- All calculations run locally in the browser.
-- No external fonts or runtime dependencies.
-- Result can be copied or printed.
+Version 1 runs entirely in the browser. Farm records are stored in that browser's local storage and are not uploaded to a server. Clearing browser data or switching devices can remove access; use Download backup and keep the JSON file safely. Restoring a backup replaces the current local dataset. Do not use shared/public devices for confidential business records.
 
-## Calculation
+## Run locally
 
-Let:
-- (V_n) = net target water per palm (L/palm)
-- (E_a) = application efficiency as a fraction
-- (N_e) = emitters per palm
-- (q_e) = measured flow per emitter (L/h)
-- (N_p) = palms in the irrigation zone
+Open `web/index.html` in a modern browser, or serve the `web` directory with any static file server. No build step or runtime dependency is required.
 
-Then:
-- Gross volume per palm = (V_n / E_a)
-- Flow per palm = (N_e \times q_e)
-- Runtime (h) = gross volume per palm / flow per palm
-- Total net zone volume = (V_n \times N_p)
-- Total gross zone volume = gross volume per palm \(\times N_p\)
+## Tests
 
-The final displayed runtime is rounded up to the next whole minute so the rounded duration does not undercut the calculated target.
-
-## Verification
-
-Run:
+Requires Node.js:
 ```bash
 node --check web/app.js
 node --check web/calculator.js
-node tests/test_calculator.cjs
-python -m pip install -r requirements-phase8.txt pytest httpx
-PYTHONPATH=src python -m pytest -q
+node tests/test_agricost.cjs
 ```
 
-The Python API and database remain in the repository as a separate engineering foundation, but the v1 customer-facing calculator does not depend on them.
+## Deployment
+
+Deploy the `web` directory as the static site root on a static hosting provider (for example, Vercel with the project root set to `web`). The repository still contains the historical VariaJarvis API as a separate legacy engineering artifact; it is not used by AgriCost v1. Do not deploy the legacy API as part of the AgriCost customer-facing product.
+
+## Roadmap beyond v1
+
+A multi-user cloud edition should add authentication, tenant isolation, database-backed records, audit history, encrypted backups and role-based access only after customer validation. Currency conversion, inventory, invoices, taxes, accounting integrations and agronomic recommendations are intentionally outside this lean first release.
