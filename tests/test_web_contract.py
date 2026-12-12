@@ -82,6 +82,7 @@ def test_cloud_workspace_requires_auth_and_uses_owner_scoped_storage():
     html = (WEB / "index.html").read_text(encoding="utf-8")
     cloud = (WEB / "cloud.js").read_text(encoding="utf-8")
     assert 'src="cloud.js"' in html
+    assert "supabase-js@2.120.0" in html
     assert "signInWithPassword" in cloud
     assert "signUp" in cloud
     assert "greenhouse_assessments" in cloud
