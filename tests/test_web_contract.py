@@ -70,8 +70,26 @@ def test_demo_mode_discloses_synthetic_data_and_non_validated_status():
     assert "داده اندازه‌گیری‌شده" in html
     assert "محدودیت‌های نسخه فعلی" in html
     script = (WEB / "app.js").read_text(encoding="utf-8")
-    assert "localStorage" in script
+    assert "window.VariaCloud.save" in script
+    assert "window.VariaCloud.remove" in script
     assert "targetWater" in script
     assert "grossMargin" in script
     assert "isDemo" in script
     assert "sessionStorage" not in script
+
+
+def test_cloud_workspace_requires_auth_and_uses_owner_scoped_storage():
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    cloud = (WEB / "cloud.js").read_text(encoding="utf-8")
+    assert 'src="cloud.js"' in html
+    assert "signInWithPassword" in cloud
+    assert "signUp" in cloud
+    assert "greenhouse_assessments" in cloud
+    assert "sb_publishable_" in cloud
+    assert "service_role" not in cloud
+    migrations = ROOT / "supabase" / "migrations"
+    schema = (migrations / "20261212094720_greenhouse_assessments_cloud_storage.sql").read_text(encoding="utf-8")
+    lockdown = (migrations / "20261212094846_lock_down_greenhouse_assessment_table.sql").read_text(encoding="utf-8")
+    assert "enable row level security" in schema.lower()
+    assert "auth.uid()" in schema
+    assert "revoke all" in lockdown.lower()
