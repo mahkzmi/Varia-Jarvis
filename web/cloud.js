@@ -18,6 +18,7 @@ function mount(){const html=`
   <label>Password<input id="cloudPassword" type="password" autocomplete="current-password" minlength="8" required></label>
   <div class="cloud-actions"><button class="primary" type="submit" id="cloudSignIn">Sign in</button><button class="secondary" type="button" id="cloudSignUp">Create account</button></div>
  </form>
+ <form id="cloudRecoveryForm" hidden><label>New password<input id="cloudNewPassword" type="password" minlength="8" required autocomplete="new-password"></label><button class="primary" type="submit">Update password</button></form>
  <div class="cloud-foot"><button type="button" id="cloudReset">Forgot password?</button><button type="button" id="cloudSignOut" hidden>Sign out</button></div>
  <p class="cloud-privacy">Your farm data is stored in your private account. Database row-level security restricts access to your own workspace. Keep your password private.</p>
 </div>`;
@@ -26,7 +27,8 @@ function mount(){const html=`
  $("#accountButton").addEventListener("click",()=>{p.hidden=!p.hidden;});
  $("#cloudClose").addEventListener("click",()=>p.hidden=true);
  $("#cloudSignOut").addEventListener("click",async()=>{await client.auth.signOut();notify("Signed out. This device's local copy remains available.");});
- $("#cloudAuthForm").addEventListener("submit",async e=>{e.preventDefault();await signIn();});\n $("#cloudRecoveryForm").addEventListener("submit",async e=>{e.preventDefault();const password=$("#cloudNewPassword").value;const {error}=await client.auth.updateUser({password});if(error){notify(error.message);return;}$("#cloudRecoveryForm").hidden=true;$("#cloudAuthForm").hidden=false;notify("Password updated. You can now sign in with the new password.");});
+ $("#cloudAuthForm").addEventListener("submit",async e=>{e.preventDefault();await signIn();});
+ $("#cloudRecoveryForm").addEventListener("submit",async e=>{e.preventDefault();const password=$("#cloudNewPassword").value;const {error}=await client.auth.updateUser({password});if(error){notify(error.message);return;}$("#cloudRecoveryForm").hidden=true;$("#cloudAuthForm").hidden=false;notify("Password updated. You can now sign in with the new password.");});
  $("#cloudSignUp").addEventListener("click",signUp);
  $("#cloudReset").addEventListener("click",resetPassword);
 }
