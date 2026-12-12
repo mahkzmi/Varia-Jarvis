@@ -93,3 +93,14 @@ def test_cloud_workspace_requires_auth_and_uses_owner_scoped_storage():
     assert "enable row level security" in schema.lower()
     assert "auth.uid()" in schema
     assert "revoke all" in lockdown.lower()
+
+
+def test_product_scope_is_limited_to_kerman_greenhouse_cucumber():
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    app = (WEB / "app.js").read_text(encoding="utf-8")
+    crop_line = next(line for line in html.splitlines() if 'name="crop"' in line)
+    assert 'value="خیار"' in crop_line
+    assert "گوجه‌فرنگی" not in crop_line
+    assert "فلفل دلمه‌ای" not in crop_line
+    assert "نسخه فعلی" in app
+    assert "قلعه.?گنج" in app
