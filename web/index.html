@@ -1,165 +1,33 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#18382d">
-  <meta name="description" content="محاسبه زمان کارکرد آبیاری قطره‌ای بر اساس مقدار آب هدف، دبی واقعی قطره‌چکان و راندمان کاربرد.">
-  <meta property="og:title" content="VariaJarvis — محاسبه‌گر آبیاری قطره‌ای">
-  <meta property="og:description" content="از مقدار آب هدف هر نخل تا زمان دقیق کارکرد زون آبیاری.">
-  <title>VariaJarvis | محاسبه‌گر آبیاری قطره‌ای</title>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="calculator.js"></script>
-  <script defer src="app.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#153d32"><meta name="description" content="AgriCost helps farms understand production costs, break-even prices and crop profitability.">
+<meta property="og:title" content="AgriCost — Farm economics, made clear"><meta property="og:description" content="Track crop costs. Understand your margins. Make better farm decisions.">
+<title>AgriCost — Farm economics, made clear</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css">
+<script defer src="calculator.js"></script><script defer src="app.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main" data-fa="رفتن به محتوای اصلی" data-en="Skip to main content">رفتن به محتوای اصلی</a>
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="VariaJarvis home">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 40 40"><path d="M20 33V17M20 21C10 20 8 12 8 7c8 0 13 4 12 14ZM20 18C20 9 26 5 34 5c0 8-4 14-14 15ZM20 26C12 24 7 29 6 35c7 1 12-2 14-9Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
-      <span class="brand-name">Varia<span>Jarvis</span><small data-fa="ابزار محاسبه آبیاری" data-en="Irrigation calculator">ابزار محاسبه آبیاری</small></span>
-    </a>
-    <div class="topbar-actions">
-      <span class="product-tag" data-fa="ابزار تخصصی آبیاری قطره‌ای" data-en="Drip irrigation tool">ابزار تخصصی آبیاری قطره‌ای</span>
-      <button id="languageToggle" class="language-toggle" type="button" aria-label="Switch language">EN</button>
-    </div>
-  </header>
-
-  <main id="main">
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-dot"></span><span data-fa="یک مسئله، یک پاسخ روشن" data-en="One task. One clear answer.">یک مسئله، یک پاسخ روشن</span></p>
-        <h1><span data-fa="زمان آبیاری قطره‌ای را" data-en="Calculate your drip irrigation">زمان آبیاری قطره‌ای را</span> <em data-fa="دقیق‌تر حساب کن." data-en="runtime with confidence.">دقیق‌تر حساب کن.</em></h1>
-        <p class="hero-lead" data-fa="مقدار آب هدف هر نخل و مشخصات واقعی قطره‌چکان‌ها را وارد کن؛ زمان کارکرد و حجم آب موردنیاز زون را شفاف ببین." data-en="Enter the planned net water per palm and your measured emitter specifications. Get the runtime and total water volume for the irrigation zone.">مقدار آب هدف هر نخل و مشخصات واقعی قطره‌چکان‌ها را وارد کن؛ زمان کارکرد و حجم آب موردنیاز زون را شفاف ببین.</p>
-        <div class="hero-proof">
-          <span><i>✓</i><span data-fa="بدون حدس‌زدن دبی قطره‌چکان" data-en="Uses measured emitter flow">بدون حدس‌زدن دبی قطره‌چکان</span></span>
-          <span><i>✓</i><span data-fa="بدون توصیه آبیاری ساختگی" data-en="No invented irrigation advice">بدون توصیه آبیاری ساختگی</span></span>
-        </div>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="sun-disc"></div>
-        <div class="field-lines"></div>
-        <svg class="palm-illustration" viewBox="0 0 360 310">
-          <path d="M178 286C184 233 184 177 177 117" stroke="#8c6948" stroke-width="17" stroke-linecap="round" fill="none"/>
-          <path d="M177 118C126 59 78 66 44 91C92 83 133 102 178 127M177 115C138 37 105 27 79 36C122 47 153 89 179 122M180 114C183 37 229 9 268 19C225 39 199 81 180 121M181 118C239 54 288 55 320 81C270 74 226 99 180 128M180 126C116 104 76 124 59 159C102 133 143 133 181 137M181 128C242 107 284 127 299 161C257 137 220 137 181 139" stroke="#285b40" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          <path d="M177 282Q103 275 45 293M181 282Q251 273 320 293" stroke="#9a805e" stroke-width="3" fill="none" opacity=".7"/>
-          <g fill="#a76b43"><ellipse cx="187" cy="146" rx="6" ry="10"/><ellipse cx="198" cy="151" rx="6" ry="10"/><ellipse cx="174" cy="151" rx="6" ry="10"/><ellipse cx="185" cy="161" rx="6" ry="10"/></g>
-          <path d="M24 294H336" stroke="#c3a77c" stroke-width="2" opacity=".65"/>
-        </svg>
-        <div class="art-caption"><span data-fa="Varia Studio" data-en="Varia Studio">Varia Studio</span><b>01 / 01</b></div>
-      </div>
-    </section>
-
-    <section class="workspace" aria-labelledby="calculatorTitle">
-      <div class="section-intro">
-        <div>
-          <p class="eyebrow"><span class="eyebrow-dot"></span><span data-fa="محاسبه‌گر زون آبیاری" data-en="Irrigation zone calculator">محاسبه‌گر زون آبیاری</span></p>
-          <h2 id="calculatorTitle" data-fa="مشخصات آبیاری را وارد کن" data-en="Enter your irrigation details">مشخصات آبیاری را وارد کن</h2>
-          <p data-fa="همه مقادیر مربوط به یک زون هستند؛ قطره‌چکان‌های نخل‌ها باید هم‌زمان کار کنند." data-en="All values refer to one irrigation zone. Emitters across the selected palms are assumed to run simultaneously.">همه مقادیر مربوط به یک زون هستند؛ قطره‌چکان‌های نخل‌ها باید هم‌زمان کار کنند.</p>
-        </div>
-        <span class="step-indicator"><b>01</b><span data-fa="ورودی‌ها" data-en="INPUTS">ورودی‌ها</span></span>
-      </div>
-
-      <div class="calculator-grid">
-        <form class="input-panel" id="calculatorForm" novalidate>
-          <div class="form-section-heading">
-            <span class="section-number">A</span>
-            <div><h3 data-fa="آب موردنظر" data-en="Target water">آب موردنظر</h3><p data-fa="این مقدار را از برنامه آبیاری یا کارشناس مزرعه بگیر." data-en="Use the net target from your irrigation plan or agronomist.">این مقدار را از برنامه آبیاری یا کارشناس مزرعه بگیر.</p></div>
-          </div>
-          <label class="field" for="netLiters">
-            <span data-fa="مقدار خالص آب هدف برای هر نخل" data-en="Target net water per palm">مقدار خالص آب هدف برای هر نخل</span>
-            <div class="input-wrap"><input id="netLiters" name="netLiters" type="text" min="0.1" max="100000" step="0.1" inputmode="decimal" data-fa-placeholder="مثلاً ۱۲۰" data-en-placeholder="e.g. 120" maxlength="12" required><span class="unit" data-fa="لیتر / نخل" data-en="L / palm">لیتر / نخل</span></div>
-            <small data-fa="حجم آبی که باید به ناحیه ریشه هر نخل برسد؛ نه زمان کارکرد پمپ." data-en="The net volume intended to reach each palm's root zone, not pump runtime.">حجم آبی که باید به ناحیه ریشه هر نخل برسد؛ نه زمان کارکرد پمپ.</small>
-          </label>
-
-          <div class="form-divider"></div>
-          <div class="form-section-heading">
-            <span class="section-number">B</span>
-            <div><h3 data-fa="مشخصات قطره‌چکان" data-en="Emitter specifications">مشخصات قطره‌چکان</h3><p data-fa="دبی اندازه‌گیری‌شده را وارد کن، نه صرفاً عدد کاتالوگ." data-en="Enter measured discharge, not just the catalogue rating.">دبی اندازه‌گیری‌شده را وارد کن، نه صرفاً عدد کاتالوگ.</p></div>
-          </div>
-          <div class="field-pair">
-            <label class="field" for="emittersPerPalm">
-              <span data-fa="تعداد قطره‌چکان هر نخل" data-en="Emitters per palm">تعداد قطره‌چکان هر نخل</span>
-              <div class="input-wrap"><input id="emittersPerPalm" name="emittersPerPalm" type="text" min="1" max="100" step="1" inputmode="numeric" data-fa-placeholder="مثلاً ۴" data-en-placeholder="e.g. 4" maxlength="12" required><span class="unit" data-fa="عدد" data-en="pcs">عدد</span></div>
-            </label>
-            <label class="field" for="flowLph">
-              <span data-fa="دبی هر قطره‌چکان" data-en="Measured flow per emitter">دبی هر قطره‌چکان</span>
-              <div class="input-wrap"><input id="flowLph" name="flowLph" type="text" min="0.01" max="1000" step="0.01" inputmode="decimal" data-fa-placeholder="مثلاً ۸" data-en-placeholder="e.g. 8" maxlength="12" required><span class="unit" data-fa="لیتر / ساعت" data-en="L / hour">لیتر / ساعت</span></div>
-              <small data-fa="نمونه: اگر در ۱۵ دقیقه ۲ لیتر آب جمع شد، دبی برابر ۸ لیتر بر ساعت است." data-en="Example: if 2 litres are collected in 15 minutes, the measured flow is 8 L/h.">نمونه: اگر در ۱۵ دقیقه ۲ لیتر آب جمع شد، دبی برابر ۸ لیتر بر ساعت است.</small>
-            </label>
-          </div>
-          <div class="field">
-            <label for="efficiency" data-fa="راندمان کاربرد آب" data-en="Application efficiency">راندمان کاربرد آب</label>
-            <div class="input-wrap"><input id="efficiency" name="efficiency" type="text" min="1" max="100" step="0.1" inputmode="decimal" data-fa-placeholder="مثلاً ۹۰" data-en-placeholder="e.g. 90" maxlength="12" required><span class="unit" data-fa="درصد" data-en="%">درصد</span></div>
-            <small data-fa="راندمان ۹۰٪ یعنی برای رساندن ۹۰ لیتر آب خالص، حدود ۱۰۰ لیتر آب ناخالص لازم است. اگر مقدار معتبر نداری، آن را اندازه‌گیری یا از متخصص سامانه دریافت کن." data-en="At 90% efficiency, 100 L gross delivers 90 L net. If unknown, measure it or ask an irrigation professional.">اگر مقدار معتبر نداری، آن را اندازه‌گیری یا از متخصص سامانه دریافت کن؛ این ابزار عددی را به‌جای تو فرض نمی‌کند.</small>
-          </div>
-
-          <div class="form-divider"></div>
-          <div class="form-section-heading">
-            <span class="section-number">C</span>
-            <div><h3 data-fa="تعداد نخل‌های زون" data-en="Palms in this zone">تعداد نخل‌های زون</h3><p data-fa="تعداد نخل‌هایی که همین زون به‌صورت هم‌زمان آبیاری می‌کند." data-en="Number of palms irrigated simultaneously by this zone.">تعداد نخل‌هایی که همین زون به‌صورت هم‌زمان آبیاری می‌کند.</p></div>
-          </div>
-          <label class="field" for="palmCount">
-            <span data-fa="تعداد نخل در این زون" data-en="Palms in this zone">تعداد نخل در این زون</span>
-            <div class="input-wrap"><input id="palmCount" name="palmCount" type="text" min="1" max="100000" step="1" value="1" data-fa-placeholder="مثلاً ۱۰۰" data-en-placeholder="e.g. 100" maxlength="12" inputmode="numeric" required><span class="unit" data-fa="نخل" data-en="palms">نخل</span></div>
-          </label>
-
-          <p class="form-error" id="formError" role="alert" aria-live="polite"></p>
-          <button class="calculate-button" type="submit"><span data-fa="محاسبه زمان آبیاری" data-en="Calculate irrigation runtime">محاسبه زمان آبیاری</span><span aria-hidden="true">←</span></button>
-          <p class="privacy-note"><span aria-hidden="true">⌑</span><span data-fa="اطلاعات فقط در همین صفحه محاسبه می‌شوند و به سرور ارسال یا ذخیره نمی‌شوند." data-en="Your inputs are calculated in this page only. Nothing is sent to or stored on a server.">اطلاعات فقط در همین صفحه محاسبه می‌شوند و به سرور ارسال یا ذخیره نمی‌شوند.</span></p>
-        </form>
-
-        <section class="result-panel" id="resultPanel" aria-live="polite" aria-labelledby="resultTitle">
-          <div class="result-topline"><span class="step-indicator"><b>02</b><span data-fa="نتیجه محاسبه" data-en="RESULT">نتیجه محاسبه</span></span><span class="result-status" id="resultTitle" data-fa="در انتظار ورودی" data-en="AWAITING INPUT">در انتظار ورودی</span></div>
-          <div class="result-empty" id="resultEmpty">
-            <div class="empty-graphic" aria-hidden="true"><span>◷</span><i></i><b></b></div>
-            <h3 data-fa="زمان کارکرد اینجا نمایش داده می‌شود." data-en="Your runtime will appear here.">زمان کارکرد اینجا نمایش داده می‌شود.</h3>
-            <p data-fa="مشخصات زون را وارد کن تا حجم آب و مدت زمان لازم محاسبه شود." data-en="Enter the zone details to calculate water volume and required runtime.">مشخصات زون را وارد کن تا حجم آب و مدت زمان لازم محاسبه شود.</p>
-          </div>
-          <div class="result-content" id="resultContent" hidden>
-            <p class="result-label" data-fa="زمان محاسبه‌شده برای زون" data-en="Calculated runtime for this zone">زمان کارکرد پیشنهادی برای زون</p>
-            <div class="runtime-display" dir="ltr"><strong id="runtimeClock">—</strong><span data-fa="ساعت" data-en="hours">ساعت</span></div>
-            <p class="runtime-exact"><span data-fa="مدت محاسبه‌شده:" data-en="Calculated duration:">زمان دقیق:</span> <b id="runtimeExact">—</b> <span data-fa="دقیقه" data-en="minutes">دقیقه</span></p>
-            <div class="result-divider"></div>
-            <div class="result-metrics">
-              <div><span data-fa="آب خالص کل زون" data-en="Total net water">آب خالص کل زون</span><strong id="totalNet">—</strong><small data-fa="لیتر" data-en="L">لیتر</small></div>
-              <div><span data-fa="آب ناخالص موردنیاز زون" data-en="Total gross water">آب ناخالص موردنیاز زون</span><strong id="totalGross">—</strong><small data-fa="لیتر" data-en="L">لیتر</small></div>
-              <div><span data-fa="دبی کل زون" data-en="Total zone flow">دبی کل زون</span><strong id="zoneFlow">—</strong><small data-fa="لیتر / ساعت" data-en="L / hour">لیتر / ساعت</small></div>
-              <div><span data-fa="آب ناخالص هر نخل" data-en="Gross water per palm">آب ناخالص هر نخل</span><strong id="grossPerPalm">—</strong><small data-fa="لیتر" data-en="L">لیتر</small></div>
-            </div>
-            <div class="result-explanation"><b data-fa="این عدد چه می‌گوید؟" data-en="What this means">این عدد چه می‌گوید؟</b><p id="resultExplanation">—</p></div>
-            <div class="result-actions">
-              <button type="button" class="secondary-button" id="copyResult" data-fa="کپی نتیجه" data-en="Copy result">کپی نتیجه</button>
-              <button type="button" class="secondary-button" id="printResult" data-fa="چاپ نتیجه" data-en="Print result">چاپ نتیجه</button>
-            </div>
-          </div>
-          <div class="result-foot"><span data-fa="محاسبه شفاف · بدون هوش مصنوعی مولد" data-en="Transparent calculation · no generative AI">محاسبه شفاف · بدون هوش مصنوعی مولد</span><span>VJ / 01</span></div>
-        </section>
-      </div>
-    </section>
-
-    <section class="method-section">
-      <div class="method-heading"><p class="eyebrow"><span class="eyebrow-dot"></span><span data-fa="منطق محاسبه" data-en="HOW IT WORKS">منطق محاسبه</span></p><h2 data-fa="عددها از کجا می‌آیند؟" data-en="Where do the numbers come from?">عددها از کجا می‌آیند؟</h2></div>
-      <div class="formula-grid">
-        <article class="formula-card"><span>01</span><h3 data-fa="حجم ناخالص هر نخل" data-en="Gross volume per palm">حجم ناخالص هر نخل</h3><p dir="ltr">Net target ÷ Application efficiency</p></article>
-        <article class="formula-card"><span>02</span><h3 data-fa="دبی هر نخل" data-en="Flow per palm">دبی هر نخل</h3><p dir="ltr">Emitters per palm × Measured flow</p></article>
-        <article class="formula-card"><span>03</span><h3 data-fa="زمان کارکرد" data-en="Runtime">زمان کارکرد</h3><p dir="ltr">Gross volume per palm ÷ Flow per palm</p></article>
-      </div>
-    </section>
-
-    <section class="boundary-section">
-      <div class="boundary-icon" aria-hidden="true">i</div>
-      <div>
-        <h2 data-fa="یک مرز مهم" data-en="An important boundary">یک مرز مهم</h2>
-        <p data-fa="VariaJarvis زمان لازم برای رساندن مقدار آبِ از قبل تعیین‌شده را محاسبه می‌کند؛ تعیین اینکه چه زمانی و چه مقدار آب باید به نخل داده شود، به وضعیت خاک، مرحله رشد، هوا و ارزیابی متخصص نیاز دارد و در این ابزار انجام نمی‌شود. نتیجه بر اساس دبی واردشده و فرض کارکرد هم‌زمان قطره‌چکان‌های زون است. برای زون‌هایی با مشخصات متفاوت، هر زون را جداگانه محاسبه کن." data-en="VariaJarvis calculates the runtime needed to deliver a water target that has already been determined. It does not decide when or how much to irrigate; that requires soil, crop-stage and weather information plus qualified judgement. Results assume the entered emitter flow is representative and all emitters in the zone operate simultaneously. Calculate zones with different setups separately.">VariaJarvis زمان لازم برای رساندن مقدار آبِ از قبل تعیین‌شده را محاسبه می‌کند؛ تعیین اینکه چه زمانی و چه مقدار آب باید به نخل داده شود، به وضعیت خاک، مرحله رشد، هوا و ارزیابی متخصص نیاز دارد و در این ابزار انجام نمی‌شود. نتیجه بر اساس دبی واردشده و فرض کارکرد هم‌زمان قطره‌چکان‌های زون است. برای زون‌هایی با مشخصات متفاوت، هر زون را جداگانه محاسبه کن.</p>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer"><span>© 2026 Varia Studio · VariaJarvis</span><span data-fa="ساخته‌شده برای تصمیم‌های روشن‌تر در مزرعه" data-en="Built for clearer decisions on the farm">ساخته‌شده برای تصمیم‌های روشن‌تر در مزرعه</span></footer>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-</body>
-</html>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar"><a class="brand" href="#" aria-label="AgriCost home"><span class="brand-mark">A</span><span>AgriCost<small>BY VARIA STUDIO</small></span></a><div class="top-actions"><span class="local-badge"><i></i><span data-i18n="local">Your data stays on this device</span></span><button id="languageToggle" class="ghost" type="button">فارسی</button></div></header>
+<main id="main">
+<section class="hero"><div><p class="eyebrow" data-i18n="eyebrow">FARM ECONOMICS, MADE CLEAR</p><h1 data-i18n="headline">Know your costs.<br><em>Grow your profit.</em></h1><p class="lead" data-i18n="lead">A practical crop-cost and profitability workspace for independent farms and growing businesses.</p><div class="hero-points"><span>✓ <b data-i18n="point1">No spreadsheets required</b></span><span>✓ <b data-i18n="point2">Works in your currency</b></span><span>✓ <b data-i18n="point3">Built for real farm costs</b></span></div></div><div class="hero-card"><div class="hero-card-top"><span data-i18n="snapshot">SEASON SNAPSHOT</span><span class="live-dot"></span></div><div class="hero-stat"><small data-i18n="netProfit">Net profit</small><strong id="heroProfit">—</strong><span id="heroSeason" data-i18n="noSeason">Create a season to begin</span></div><div class="mini-bars"><i style="height:34%"></i><i style="height:51%"></i><i style="height:43%"></i><i style="height:68%"></i><i style="height:57%"></i><i style="height:88%"></i><i style="height:74%"></i><i style="height:100%"></i></div><div class="hero-card-foot"><span data-i18n="privateNote">Private by design</span><b>AGR / 01</b></div></div></section>
+<div class="app-layout">
+<aside class="sidebar"><div class="side-label" data-i18n="workspace">WORKSPACE</div><button class="nav-item active" data-tab="overview"><span>◫</span><span data-i18n="overview">Overview</span></button><button class="nav-item" data-tab="seasons"><span>▦</span><span data-i18n="seasons">Farms & seasons</span></button><button class="nav-item" data-tab="costs"><span>＋</span><span data-i18n="costs">Cost entries</span></button><button class="nav-item" data-tab="analysis"><span>⌁</span><span data-i18n="analysis">Profit analysis</span></button><div class="side-bottom"><div class="side-label" data-i18n="yourData">YOUR DATA</div><button id="exportBackup" class="side-action">↓ <span data-i18n="backup">Download backup</span></button><label class="side-action upload-label">↑ <span data-i18n="restore">Restore backup</span><input id="importBackup" type="file" accept="application/json"></label><p data-i18n="privacy">Your farm records are stored locally in this browser. Export a backup to keep them safe.</p></div></aside>
+<div class="content">
+<section class="tab-panel active" id="tab-overview"><div class="page-heading"><div><p class="eyebrow" data-i18n="overviewEyebrow">YOUR FARM, AT A GLANCE</p><h2 data-i18n="overviewTitle">Season overview</h2><p data-i18n="overviewSub">A clear view of the economics behind your crop.</p></div><button class="primary" data-open="seasonModal" data-i18n="newSeason">＋ New season</button></div>
+<div class="filter-row"><label><span data-i18n="activeSeason">Active season</span><select id="seasonSelect"><option value="">—</option></select></label><span id="seasonMeta" class="muted"></span></div>
+<div class="metric-grid"><article class="metric"><span data-i18n="totalCosts">Total costs</span><strong id="metricCosts">—</strong><small data-i18n="allRecorded">All recorded expenses</small></article><article class="metric"><span data-i18n="revenue">Revenue</span><strong id="metricRevenue">—</strong><small data-i18n="harvestSales">Based on yield × sale price</small></article><article class="metric accent"><span data-i18n="netProfit">Net profit</span><strong id="metricProfit">—</strong><small id="profitCaption" data-i18n="afterCosts">Revenue minus recorded costs</small></article><article class="metric"><span data-i18n="costPerKg">Cost per kg</span><strong id="metricUnitCost">—</strong><small data-i18n="breakEven">Your break-even price</small></article></div>
+<div class="panel-grid"><article class="panel"><div class="panel-head"><div><h3 data-i18n="costStructure">Cost structure</h3><p data-i18n="costStructureSub">Where your money is going</p></div><span class="panel-tag" data-i18n="byCategory">BY CATEGORY</span></div><div id="costBreakdown" class="breakdown empty-state" data-i18n="noCosts">Add costs to see your breakdown.</div></article><article class="panel"><div class="panel-head"><div><h3 data-i18n="productionEconomics">Production economics</h3><p data-i18n="productionSub">The numbers behind this season</p></div></div><div class="economics-list"><div><span data-i18n="harvestQuantity">Harvest quantity</span><b id="econYield">—</b></div><div><span data-i18n="averageSalePrice">Average sale price</span><b id="econPrice">—</b></div><div><span data-i18n="grossMargin">Gross margin*</span><b id="econGross">—</b></div><div><span data-i18n="profitMargin">Net profit margin</span><b id="econMargin">—</b></div></div><p class="footnote" data-i18n="grossFootnote">*Gross margin subtracts costs marked as variable only.</p></article></div>
+<div class="bottom-actions"><button class="secondary" data-tab-go="costs" data-i18n="addCost">＋ Add a cost</button><button class="secondary" data-tab-go="analysis" data-i18n="fullAnalysis">View full analysis →</button></div>
+</section>
+<section class="tab-panel" id="tab-seasons"><div class="page-heading"><div><p class="eyebrow" data-i18n="management">FARM MANAGEMENT</p><h2 data-i18n="farmSeasonsTitle">Farms & seasons</h2><p data-i18n="farmSeasonsSub">Keep each crop cycle and its financial records separate.</p></div><button class="primary" data-open="seasonModal" data-i18n="newSeason">＋ New season</button></div><div id="seasonList" class="season-list empty-state" data-i18n="noSeasons">No seasons yet. Create your first season to get started.</div></section>
+<section class="tab-panel" id="tab-costs"><div class="page-heading"><div><p class="eyebrow" data-i18n="expenseLedger">EXPENSE LEDGER</p><h2 data-i18n="costEntriesTitle">Cost entries</h2><p data-i18n="costEntriesSub">Record every input and operation against a crop season.</p></div><button class="primary" data-open="costModal" data-i18n="addCost">＋ Add a cost</button></div><div class="filter-row"><label><span data-i18n="activeSeason">Active season</span><select id="costSeasonSelect"></select></label><span class="muted" id="costCount"></span></div><div class="table-wrap"><table><thead><tr><th data-i18n="date">Date</th><th data-i18n="category">Category</th><th data-i18n="description">Description</th><th data-i18n="costType">Cost type</th><th data-i18n="amount">Amount</th><th></th></tr></thead><tbody id="costTable"></tbody></table><div id="costEmpty" class="empty-state" data-i18n="noCostRows">No cost entries for this season yet.</div></div></section>
+<section class="tab-panel" id="tab-analysis"><div class="page-heading"><div><p class="eyebrow" data-i18n="decisionSupport">DECISION SUPPORT</p><h2 data-i18n="analysisTitle">Profitability analysis</h2><p data-i18n="analysisSub">Understand your break-even point and what drives your result.</p></div><button class="secondary" id="printReport" data-i18n="printReport">Print report</button></div><div class="filter-row"><label><span data-i18n="activeSeason">Active season</span><select id="analysisSeasonSelect"></select></label><button class="secondary" id="exportCsv" data-i18n="exportCsv">Export costs (CSV)</button></div><div class="analysis-cards"><article class="panel"><span data-i18n="breakEvenPrice">Break-even selling price</span><strong id="analysisBreakEven">—</strong><small data-i18n="perKg">per kg of harvested product</small></article><article class="panel"><span data-i18n="profitPerKg">Profit per kg</span><strong id="analysisPerKg">—</strong><small data-i18n="afterAllCosts">After all recorded costs</small></article><article class="panel"><span data-i18n="returnOnCosts">Return on costs</span><strong id="analysisRoi">—</strong><small data-i18n="profitVsCost">Net profit ÷ total costs</small></article></div><div class="panel analysis-panel"><div class="panel-head"><div><h3 data-i18n="financialSummary">Financial summary</h3><p data-i18n="transparentMath">Transparent calculations, no black-box estimates.</p></div></div><div id="analysisDetails" class="economics-list"></div><div class="callout" data-i18n="analysisCaveat">This analysis uses only the quantities and costs you enter. It does not estimate yield, market prices, taxes, financing costs or unrecorded expenses.</div></div><div class="panel compare-panel"><div class="panel-head"><div><h3 data-i18n="seasonCompare">Season comparison</h3><p data-i18n="seasonCompareSub">Compare net results across your recorded seasons.</p></div></div><div id="comparisonTable"></div></div></section>
+</div></div>
+</main>
+<footer><span>© <span id="year"></span> Varia Studio · AgriCost</span><span data-i18n="footerNote">Practical farm economics. Clear decisions.</span></footer>
+<dialog id="seasonModal" class="modal"><form id="seasonForm" method="dialog"><input type="hidden" name="id"><div class="modal-head"><div><p class="eyebrow" data-i18n="newRecord">NEW RECORD</p><h2 data-i18n="createSeason">Create a farm season</h2></div><button type="button" class="close" data-close>×</button></div><div class="form-grid"><label><span data-i18n="farmName">Farm / business name</span><input name="farm" maxlength="80" required placeholder="e.g. Green Valley Farm"></label><label><span data-i18n="crop">Crop</span><input name="crop" maxlength="60" required placeholder="e.g. Wheat, pistachio"></label><label><span data-i18n="variety">Variety (optional)</span><input name="variety" maxlength="60"></label><label><span data-i18n="seasonName">Season label</span><input name="season" maxlength="40" required placeholder="e.g. 2026"></label><label><span data-i18n="area">Cultivated area</span><input name="area" type="text" inputmode="decimal" min="0.0001" required><select name="areaUnit"><option value="ha">ha</option><option value="acre">acre</option><option value="m2">m²</option></select></label><label><span data-i18n="currency">Currency</span><select name="currency"><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — Pound</option><option value="IRR">IRR — Iranian Rial</option><option value="IRT">IRT — Iranian Toman</option><option value="AED">AED — UAE Dirham</option><option value="TRY">TRY — Turkish Lira</option><option value="INR">INR — Indian Rupee</option><option value="BRL">BRL — Brazilian Real</option><option value="AUD">AUD — Australian Dollar</option><option value="CAD">CAD — Canadian Dollar</option><option value="CHF">CHF — Swiss Franc</option><option value="JPY">JPY — Japanese Yen</option><option value="CNY">CNY — Chinese Yuan</option><option value="SAR">SAR — Saudi Riyal</option><option value="QAR">QAR — Qatari Riyal</option><option value="KWD">KWD — Kuwaiti Dinar</option><option value="OMR">OMR — Omani Rial</option><option value="BHD">BHD — Bahraini Dinar</option><option value="PKR">PKR — Pakistani Rupee</option><option value="BDT">BDT — Bangladeshi Taka</option><option value="IDR">IDR — Indonesian Rupiah</option><option value="MYR">MYR — Malaysian Ringgit</option><option value="ZAR">ZAR — South African Rand</option><option value="NZD">NZD — New Zealand Dollar</option><option value="MXN">MXN — Mexican Peso</option><option value="ARS">ARS — Argentine Peso</option><option value="EGP">EGP — Egyptian Pound</option><option value="NGN">NGN — Nigerian Naira</option><option value="KES">KES — Kenyan Shilling</option><option value="RUB">RUB — Russian Ruble</option><option value="SEK">SEK — Swedish Krona</option><option value="NOK">NOK — Norwegian Krone</option><option value="DKK">DKK — Danish Krone</option><option value="PLN">PLN — Polish Złoty</option><option value="SGD">SGD — Singapore Dollar</option><option value="HKD">HKD — Hong Kong Dollar</option><option value="KRW">KRW — South Korean Won</option></select></label><label><span data-i18n="harvest">Harvest quantity</span><input name="yield" type="text" inputmode="decimal" min="0" value="0"><select name="yieldUnit"><option value="kg">kg</option><option value="tonne">tonne</option><option value="quintal">quintal (100 kg)</option><option value="lb">lb</option></select></label><label><span data-i18n="salePrice">Average sale price per kg</span><input name="price" type="text" inputmode="decimal" min="0" step="any" value="0"></label></div><p class="form-hint" data-i18n="seasonHint">You can update harvest and sales figures as the season progresses. No currency conversion is performed.</p><div class="modal-actions"><button type="button" class="secondary" data-close data-i18n="cancel">Cancel</button><button class="primary" type="submit" data-i18n="saveSeason">Save season</button></div></form></dialog>
+<dialog id="costModal" class="modal"><form id="costForm" method="dialog"><div class="modal-head"><div><p class="eyebrow" data-i18n="newRecord">NEW RECORD</p><h2 data-i18n="recordCost">Record a cost</h2></div><button type="button" class="close" data-close>×</button></div><div class="form-grid"><label><span data-i18n="season">Season</span><select name="seasonId" id="modalSeason" required></select></label><label><span data-i18n="date">Date</span><input name="date" type="date" required></label><label><span data-i18n="category">Category</span><select name="category" id="costCategory" required></select></label><label><span data-i18n="description">Description</span><input name="description" maxlength="120" required placeholder="e.g. Urea fertilizer"></label><label><span data-i18n="amount">Amount</span><input name="amount" type="text" inputmode="decimal" min="0.01" step="any" required></label><label><span data-i18n="costType">Cost type</span><select name="type"><option value="variable" data-i18n="variable">Variable</option><option value="fixed" data-i18n="fixed">Fixed / overhead</option></select></label></div><div class="modal-actions"><button type="button" class="secondary" data-close data-i18n="cancel">Cancel</button><button class="primary" type="submit" data-i18n="saveCost">Save cost</button></div></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body></html>

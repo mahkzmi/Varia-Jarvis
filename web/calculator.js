@@ -1,73 +1,13 @@
-(function (root, factory) {
-  const api = factory();
-  if (typeof module === "object" && module.exports) module.exports = api;
-  if (root) root.VariaCalculator = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
-  "use strict";
-
-  function positiveNumber(name, value) {
-    const number = Number(value);
-    if (!Number.isFinite(number) || number <= 0) {
-      throw new RangeError(name + " must be a finite number greater than zero.");
-    }
-    return number;
-  }
-
-  function positiveInteger(name, value) {
-    const number = positiveNumber(name, value);
-    if (!Number.isInteger(number)) {
-      throw new RangeError(name + " must be a whole number.");
-    }
-    return number;
-  }
-
-  function calculateIrrigation(input) {
-    const netLitersPerPalm = positiveNumber("Net target", input.netLitersPerPalm);
-    const emittersPerPalm = positiveInteger("Emitters per palm", input.emittersPerPalm);
-    const measuredFlowLph = positiveNumber("Measured emitter flow", input.measuredFlowLph);
-    const efficiencyPercent = positiveNumber("Application efficiency", input.efficiencyPercent);
-    const palmsInZone = positiveInteger("Palms in zone", input.palmsInZone);
-
-    if (efficiencyPercent > 100) {
-      throw new RangeError("Application efficiency cannot exceed 100%.");
-    }
-    if (netLitersPerPalm > 100000 || emittersPerPalm > 100 ||
-        measuredFlowLph > 1000 || palmsInZone > 100000) {
-      throw new RangeError("An input exceeds the supported operating range.");
-    }
-
-    const efficiency = efficiencyPercent / 100;
-    const grossLitersPerPalm = netLitersPerPalm / efficiency;
-    const flowPerPalmLph = emittersPerPalm * measuredFlowLph;
-    const runtimeHours = grossLitersPerPalm / flowPerPalmLph;
-    const runtimeMinutes = runtimeHours * 60;
-    const roundedRuntimeMinutes = Math.ceil(runtimeMinutes - 1e-10);
-    const totalNetLiters = netLitersPerPalm * palmsInZone;
-    const totalGrossLiters = grossLitersPerPalm * palmsInZone;
-    const totalEmitters = emittersPerPalm * palmsInZone;
-
-    const result = {
-      netLitersPerPalm,
-      grossLitersPerPalm,
-      flowPerPalmLph,
-      runtimeHours,
-      runtimeMinutes,
-      roundedRuntimeMinutes,
-      totalNetLiters,
-      totalGrossLiters,
-      totalEmitters,
-      zoneFlowLph: totalEmitters * measuredFlowLph,
-      palmsInZone,
-      emittersPerPalm,
-      measuredFlowLph,
-      efficiencyPercent
-    };
-
-    if (!Object.values(result).every(Number.isFinite)) {
-      throw new RangeError("The calculation produced a non-finite result.");
-    }
-    return Object.freeze(result);
-  }
-
-  return Object.freeze({ calculateIrrigation });
-});
+(function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;if(root)root.AgriCost=api;})(typeof globalThis!=="undefined"?globalThis:this,function(){"use strict";
+const AREA_TO_M2={ha:10000,acre:4046.8564224,m2:1};
+const YIELD_TO_KG={kg:1,tonne:1000,quintal:100,lb:0.45359237};
+function finiteNonNegative(name,value){const n=Number(value);if(!Number.isFinite(n)||n<0)throw new RangeError(name+" must be a finite non-negative number");return n;}
+function positive(name,value){const n=Number(value);if(!Number.isFinite(n)||n<=0)throw new RangeError(name+" must be a finite positive number");return n;}
+function normalizeSeason(s){if(!s||typeof s!=="object")throw new TypeError("Season is required");const area=positive("Area",s.area);if(!AREA_TO_M2[s.areaUnit])throw new RangeError("Unsupported area unit");if(!YIELD_TO_KG[s.yieldUnit])throw new RangeError("Unsupported yield unit");const currency=String(s.currency||"").toUpperCase();if(!/^[A-Z]{3}$/.test(currency))throw new RangeError("Currency must be a 3-letter code");return {...s,areaM2:area*AREA_TO_M2[s.areaUnit],yieldKg:finiteNonNegative("Yield",s.yield)*YIELD_TO_KG[s.yieldUnit],salePrice:finiteNonNegative("Sale price",s.salePrice),currency};}
+function analyzeSeason(season,costs){const s=normalizeSeason(season);if(!Array.isArray(costs))throw new TypeError("Costs must be an array");let totalCosts=0,variableCosts=0,fixedCosts=0;const byCategory={};for(const c of costs){if(c.seasonId!==s.id)continue;const amount=positive("Cost amount",c.amount);if(c.currency&&c.currency!==s.currency)throw new RangeError("All costs in a season must use the season currency");totalCosts+=amount;byCategory[c.category]=(byCategory[c.category]||0)+amount;if(c.type==="variable")variableCosts+=amount;else if(c.type==="fixed")fixedCosts+=amount;else throw new RangeError("Cost type must be variable or fixed");}
+const revenue=s.yieldKg*s.salePrice,netProfit=revenue-totalCosts,grossMargin=revenue-variableCosts,unitCost=s.yieldKg>0?totalCosts/s.yieldKg:null,profitPerKg=s.yieldKg>0?netProfit/s.yieldKg:null,breakEvenPrice=s.yieldKg>0?unitCost:null,profitMargin=revenue>0?netProfit/revenue*100:null,roi=totalCosts>0?netProfit/totalCosts*100:null;
+return Object.freeze({seasonId:s.id,currency:s.currency,areaM2:s.areaM2,yieldKg:s.yieldKg,totalCosts,variableCosts,fixedCosts,revenue,netProfit,grossMargin,unitCost,profitPerKg,breakEvenPrice,profitMargin,roi,byCategory:Object.freeze(byCategory),costCount:costs.filter(c=>c.seasonId===s.id).length});}
+function parseLocalizedNumber(value){let s=String(value??"").trim().replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[٫]/g,".").replace(/[٬]/g,"").replace(/[’\u2019]/g,"").replace(/\s/g,"");const comma=s.lastIndexOf(","),dot=s.lastIndexOf(".");if(comma>=0&&dot>=0){if(comma>dot)s=s.replace(/\./g,"").replace(",",".");else s=s.replace(/,/g,"");}else if(comma>=0){const tail=s.length-comma-1;s=tail===3?s.replace(/,/g,""):s.replace(",",".");}const n=Number(s);return Number.isFinite(n)?n:NaN;}
+function formatMoney(value,currency,locale="en-US"){if(!Number.isFinite(value))return "—";try{return new Intl.NumberFormat(locale,{style:"currency",currency,maximumFractionDigits:2}).format(value);}catch{return new Intl.NumberFormat(locale,{maximumFractionDigits:2}).format(value)+" "+currency;}}
+function csvEscape(v){const s=String(v??"");return '"'+s.replace(/"/g,'""')+'"';}
+return Object.freeze({analyzeSeason,formatMoney,normalizeSeason,parseLocalizedNumber,AREA_TO_M2,YIELD_TO_KG,csvEscape});});

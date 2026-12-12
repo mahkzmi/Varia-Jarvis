@@ -1,173 +1,45 @@
-(() => {
-  "use strict";
-
-  const $ = (selector) => document.querySelector(selector);
-  const form = $("#calculatorForm");
-  const error = $("#formError");
-  const resultPanel = $("#resultPanel");
-  const resultEmpty = $("#resultEmpty");
-  const resultContent = $("#resultContent");
-  const languageButton = $("#languageToggle");
-  const toast = $("#toast");
-  let language = "fa";
-  let latestResult = null;
-  let toastTimer = null;
-
-  const messages = {
-    fa: {
-      invalid: "لطفاً همه مقادیر را با عدد معتبر و در بازه مجاز وارد کن.",
-      success: "محاسبه انجام شد.",
-      copied: "نتیجه کپی شد.",
-      copyFailed: "کپی خودکار ممکن نیست؛ از گزینه چاپ استفاده کن.",
-      explanation: (r) => "برای هر نخل " + format(r.grossLitersPerPalm, "fa") +
-        " لیتر آب ناخالص لازم است. با " + r.emittersPerPalm + " قطره‌چکان و دبی " +
-        format(r.measuredFlowLph, "fa") + " لیتر بر ساعت برای هر قطره‌چکان، زمان کارکرد زون " +
-        format(r.palmsInZone, "fa") + " نخل حدود " + format(r.roundedRuntimeMinutes, "fa") +
-        " دقیقه است. زمان به دقیقه رو به بالا گرد شده است.",
-      copyText: (r) => "VariaJarvis | محاسبه زمان آبیاری قطره‌ای\n" +
-        "تعداد نخل در زون: " + r.palmsInZone + "\n" +
-        "آب خالص هدف هر نخل: " + r.netLitersPerPalm.toFixed(2) + " L\n" +
-        "آب ناخالص هر نخل: " + r.grossLitersPerPalm.toFixed(2) + " L\n" +
-        "تعداد قطره‌چکان هر نخل: " + r.emittersPerPalm + "\n" +
-        "دبی اندازه‌گیری‌شده هر قطره‌چکان: " + r.measuredFlowLph + " L/h\n" +
-        "راندمان کاربرد: " + r.efficiencyPercent + "%\n" +
-        "آب خالص کل زون: " + r.totalNetLiters.toFixed(2) + " L\n" +
-        "آب ناخالص کل زون: " + r.totalGrossLiters.toFixed(2) + " L\n" +
-        "دبی کل زون: " + r.zoneFlowLph.toFixed(2) + " L/h\n" +
-        "زمان کارکرد: " + r.roundedRuntimeMinutes + " minutes (rounded up)\n" +
-        "این ابزار مقدار آب هدف را تعیین نمی‌کند."
-    },
-    en: {
-      invalid: "Enter valid numbers in every required field and stay within the allowed ranges.",
-      success: "Calculation complete.",
-      copied: "Result copied.",
-      copyFailed: "Automatic copy is unavailable. Use Print instead.",
-      explanation: (r) => "Each palm requires " + format(r.grossLitersPerPalm, "en") +
-        " L gross. With " + r.emittersPerPalm + " emitters per palm at " +
-        format(r.measuredFlowLph, "en") + " L/h each, the zone runtime for " +
-        format(r.palmsInZone, "en") + " palms is about " +
-        format(r.roundedRuntimeMinutes, "en") + " minutes. Runtime is rounded up to the next whole minute.",
-      copyText: (r) => "VariaJarvis | Drip irrigation runtime\n" +
-        "Palms in zone: " + r.palmsInZone + "\n" +
-        "Net target per palm: " + r.netLitersPerPalm.toFixed(2) + " L\n" +
-        "Gross volume per palm: " + r.grossLitersPerPalm.toFixed(2) + " L\n" +
-        "Emitters per palm: " + r.emittersPerPalm + "\n" +
-        "Measured emitter flow: " + r.measuredFlowLph + " L/h\n" +
-        "Application efficiency: " + r.efficiencyPercent + "%\n" +
-        "Total net zone volume: " + r.totalNetLiters.toFixed(2) + " L\n" +
-        "Total gross zone volume: " + r.totalGrossLiters.toFixed(2) + " L\n" +
-        "Total zone flow: " + r.zoneFlowLph.toFixed(2) + " L/h\n" +
-        "Runtime: " + r.roundedRuntimeMinutes + " minutes (rounded up)\n" +
-        "This tool does not determine the irrigation target."
-    }
-  };
-
-  function format(value, locale) {
-    return new Intl.NumberFormat(locale === "fa" ? "fa-IR" : "en-US", {
-      maximumFractionDigits: 1
-    }).format(value);
-  }
-
-  function showToast(message) {
-    toast.textContent = message;
-    toast.classList.add("show");
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2600);
-  }
-
-  function setLanguage(next) {
-    language = next;
-    document.documentElement.lang = next;
-    document.documentElement.dir = next === "fa" ? "rtl" : "ltr";
-    document.querySelectorAll("[data-fa][data-en]").forEach((element) => {
-      element.textContent = element.getAttribute("data-" + next);
-    });
-    document.querySelectorAll("[data-fa-placeholder][data-en-placeholder]").forEach((element) => {
-      element.placeholder = element.getAttribute("data-" + next + "-placeholder");
-    });
-    languageButton.textContent = next === "fa" ? "EN" : "فا";
-    languageButton.setAttribute("aria-label", next === "fa" ? "Switch to English" : "تغییر زبان به فارسی");
-    if (latestResult) renderResult(latestResult);
-    if (error.textContent) error.textContent = messages[next].invalid;
-  }
-
-  function normalizeNumericInput(value) {
-    return String(value).trim()
-      .replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
-      .replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
-      .replace(/[٫،,]/g, ".");
-  }
-
-  function readInput() {
-    return {
-      netLitersPerPalm: normalizeNumericInput($("#netLiters").value),
-      emittersPerPalm: normalizeNumericInput($("#emittersPerPalm").value),
-      measuredFlowLph: normalizeNumericInput($("#flowLph").value),
-      efficiencyPercent: normalizeNumericInput($("#efficiency").value),
-      palmsInZone: normalizeNumericInput($("#palmCount").value)
-    };
-  }
-
-  function renderResult(result) {
-    const rounded = result.roundedRuntimeMinutes;
-    const hours = Math.floor(rounded / 60);
-    const minutes = rounded % 60;
-    $("#runtimeClock").textContent =
-      String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
-    $("#runtimeExact").textContent = format(result.runtimeMinutes, language);
-    $("#totalNet").textContent = format(result.totalNetLiters, language);
-    $("#totalGross").textContent = format(result.totalGrossLiters, language);
-    $("#zoneFlow").textContent = format(result.zoneFlowLph, language);
-    $("#grossPerPalm").textContent = format(result.grossLitersPerPalm, language);
-    $("#resultExplanation").textContent = messages[language].explanation(result);
-    $("#resultStatus").textContent = language === "fa" ? "محاسبه شد" : "CALCULATED";
-    resultEmpty.hidden = true;
-    resultContent.hidden = false;
-    resultPanel.classList.add("has-result");
-  }
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    error.textContent = "";
-    if (!form.reportValidity()) return;
-    try {
-      latestResult = window.VariaCalculator.calculateIrrigation(readInput());
-      renderResult(latestResult);
-      showToast(messages[language].success);
-    } catch (exception) {
-      error.textContent = messages[language].invalid;
-      resultEmpty.hidden = false;
-      resultContent.hidden = true;
-      resultPanel.classList.remove("has-result");
-    }
-  });
-
-  languageButton.addEventListener("click", () => setLanguage(language === "fa" ? "en" : "fa"));
-
-  $("#copyResult").addEventListener("click", async () => {
-    if (!latestResult) return;
-    try {
-      await navigator.clipboard.writeText(messages[language].copyText(latestResult));
-      showToast(messages[language].copied);
-    } catch (_) {
-      showToast(messages[language].copyFailed);
-    }
-  });
-
-  $("#printResult").addEventListener("click", () => {
-    if (latestResult) window.print();
-  });
-
-  form.addEventListener("input", () => {
-    if (error.textContent) error.textContent = "";
-    if (latestResult) {
-      latestResult = null;
-      resultEmpty.hidden = false;
-      resultContent.hidden = true;
-      resultPanel.classList.remove("has-result");
-      $("#resultStatus").textContent = language === "fa" ? "در انتظار ورودی" : "AWAITING INPUT";
-    }
-  });
-
-  setLanguage("fa");
+(()=>{"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY="agricost:v1:data",LANG="agricost:v1:language";
+const categories=["seeds","fertilizer","cropProtection","waterEnergy","labor","machinery","fuel","landRent","harvest","packaging","transport","irrigation","maintenance","depreciation","other"];
+const dict={
+en:{local:"Your data stays on this device",eyebrow:"FARM ECONOMICS, MADE CLEAR",headline:"Know your costs.<br><em>Grow your profit.</em>",lead:"A practical crop-cost and profitability workspace for independent farms and growing businesses.",point1:"No spreadsheets required",point2:"Works in your currency",point3:"Built for real farm costs",snapshot:"SEASON SNAPSHOT",netProfit:"Net profit",noSeason:"Create a season to begin",privateNote:"Private by design",workspace:"WORKSPACE",overview:"Overview",seasons:"Farms & seasons",costs:"Cost entries",analysis:"Profit analysis",yourData:"YOUR DATA",backup:"Download backup",restore:"Restore backup",privacy:"Your farm records are stored locally in this browser. Export a backup to keep them safe.",overviewEyebrow:"YOUR FARM, AT A GLANCE",overviewTitle:"Season overview",overviewSub:"A clear view of the economics behind your crop.",newSeason:"＋ New season",activeSeason:"Active season",totalCosts:"Total costs",allRecorded:"All recorded expenses",revenue:"Revenue",harvestSales:"Based on yield × sale price",afterCosts:"Revenue minus recorded costs",costPerKg:"Cost per kg",breakEven:"Your break-even price",costStructure:"Cost structure",costStructureSub:"Where your money is going",byCategory:"BY CATEGORY",noCosts:"Add costs to see your breakdown.",productionEconomics:"Production economics",productionSub:"The numbers behind this season",harvestQuantity:"Harvest quantity",averageSalePrice:"Average sale price",grossMargin:"Gross margin*",profitMargin:"Net profit margin",grossFootnote:"*Gross margin subtracts costs marked as variable only.",addCost:"＋ Add a cost",fullAnalysis:"View full analysis →",management:"FARM MANAGEMENT",farmSeasonsTitle:"Farms & seasons",farmSeasonsSub:"Keep each crop cycle and its financial records separate.",noSeasons:"No seasons yet. Create your first season to get started.",expenseLedger:"EXPENSE LEDGER",costEntriesTitle:"Cost entries",costEntriesSub:"Record every input and operation against a crop season.",date:"Date",category:"Category",description:"Description",costType:"Cost type",amount:"Amount",noCostRows:"No cost entries for this season yet.",decisionSupport:"DECISION SUPPORT",analysisTitle:"Profitability analysis",analysisSub:"Understand your break-even point and what drives your result.",printReport:"Print report",exportCsv:"Export costs (CSV)",breakEvenPrice:"Break-even selling price",perKg:"per kg of harvested product",profitPerKg:"Profit per kg",afterAllCosts:"After all recorded costs",returnOnCosts:"Return on costs",profitVsCost:"Net profit ÷ total costs",financialSummary:"Financial summary",transparentMath:"Transparent calculations, no black-box estimates.",analysisCaveat:"This analysis uses only the quantities and costs you enter. It does not estimate yield, market prices, taxes, financing costs or unrecorded expenses.",seasonCompare:"Season comparison",seasonCompareSub:"Compare net results across your recorded seasons.",newRecord:"NEW RECORD",createSeason:"Create a farm season",farmName:"Farm / business name",crop:"Crop",variety:"Variety (optional)",seasonName:"Season label",area:"Cultivated area",currency:"Currency",harvest:"Harvest quantity",salePrice:"Average sale price per kg",seasonHint:"You can update harvest and sales figures as the season progresses. No currency conversion is performed.",cancel:"Cancel",saveSeason:"Save season",edit:"Edit",editSeason:"Edit farm season",seasonUpdated:"Season updated.",confirmRestore:"Restoring will replace the current data on this device. Continue?",season:"Season",recordCost:"Record a cost",variable:"Variable",fixed:"Fixed / overhead",saveCost:"Save cost",footerNote:"Practical farm economics. Clear decisions.",management:"FARM MANAGEMENT",seeds:"Seeds & planting",fertilizer:"Fertilizers",cropProtection:"Crop protection",waterEnergy:"Water & electricity",labor:"Labor",machinery:"Machinery",fuel:"Fuel",landRent:"Land rent",harvest:"Harvesting",packaging:"Packaging",transport:"Transport",irrigation:"Irrigation",maintenance:"Repairs & maintenance",depreciation:"Depreciation",other:"Other",empty:"—",profit:"Profit",loss:"Loss",noHarvest:"Add harvest quantity and price to calculate revenue.",noSeasonSelected:"Select or create a season first.",saved:"Saved",deleted:"Deleted",backupDone:"Backup downloaded.",restoreDone:"Backup restored.",badBackup:"This backup file is invalid.",csvDone:"CSV exported.",seasonCreated:"Season created.",costSaved:"Cost saved.",confirmDelete:"Delete this record?",perArea:"per hectare",farm:"Farm",cropLabel:"Crop",areaLabel:"Area",yieldLabel:"Yield",costLabel:"Costs",revenueLabel:"Revenue",profitLabel:"Net profit",typeVariable:"Variable",typeFixed:"Fixed",noComparison:"Create at least two seasons to compare.",remove:"Delete",seasonStatus:"ACTIVE",costsCount:"cost entries",all:"All categories",reportTitle:"AgriCost financial report",total:"Total",costShare:"Share",costPerHectare:"Cost per hectare",notAvailable:"Not available",selectSeason:"Select a season",currencyWarning:"Each season uses one currency. No automatic exchange-rate conversion is applied."},
+fa:{local:"اطلاعات شما روی همین دستگاه می‌ماند",eyebrow:"اقتصاد مزرعه، شفاف و قابل فهم",headline:"هزینه‌هایت را بشناس.<br><em>سودت را بیشتر کن.</em>",lead:"فضایی کاربردی برای ثبت هزینه‌های تولید و تحلیل سودآوری مزارع و کسب‌وکارهای کشاورزی.",point1:"بدون نیاز به صفحه‌گسترده",point2:"با واحد پولی دلخواه",point3:"متناسب با هزینه‌های واقعی مزرعه",snapshot:"خلاصه فصل زراعی",netProfit:"سود خالص",noSeason:"برای شروع یک فصل بسازید",privateNote:"حریم خصوصی از ابتدا",workspace:"فضای کاری",overview:"نمای کلی",seasons:"مزارع و فصل‌ها",costs:"ثبت هزینه‌ها",analysis:"تحلیل سودآوری",yourData:"اطلاعات شما",backup:"دریافت نسخه پشتیبان",restore:"بازیابی نسخه پشتیبان",privacy:"سوابق مزرعه در همین مرورگر ذخیره می‌شوند. برای نگهداری امن، نسخه پشتیبان بگیرید.",overviewEyebrow:"نمای کلی مزرعه",overviewTitle:"خلاصه فصل زراعی",overviewSub:"نمایی روشن از اقتصاد تولید محصول شما.",newSeason:"＋ فصل جدید",activeSeason:"فصل فعال",totalCosts:"کل هزینه‌ها",allRecorded:"تمام هزینه‌های ثبت‌شده",revenue:"درآمد فروش",harvestSales:"بر اساس مقدار محصول × قیمت فروش",afterCosts:"درآمد منهای هزینه‌های ثبت‌شده",costPerKg:"هزینه هر کیلو",breakEven:"قیمت سربه‌سر شما",costStructure:"ساختار هزینه‌ها",costStructureSub:"هزینه‌ها در چه بخش‌هایی مصرف شده‌اند",byCategory:"بر اساس دسته",noCosts:"برای مشاهده نمودار، هزینه ثبت کنید.",productionEconomics:"اقتصاد تولید",productionSub:"اعداد کلیدی این فصل",harvestQuantity:"مقدار برداشت",averageSalePrice:"میانگین قیمت فروش",grossMargin:"حاشیه سود ناخالص*",profitMargin:"حاشیه سود خالص",grossFootnote:"*حاشیه سود ناخالص فقط هزینه‌های متغیر را کسر می‌کند.",addCost:"＋ ثبت هزینه",fullAnalysis:"مشاهده تحلیل کامل ←",management:"مدیریت مزرعه",farmSeasonsTitle:"مزارع و فصل‌ها",farmSeasonsSub:"هر چرخه کشت و سوابق مالی آن را جداگانه نگه دارید.",noSeasons:"هنوز فصلی ثبت نشده است. اولین فصل را ایجاد کنید.",expenseLedger:"دفتر هزینه‌ها",costEntriesTitle:"ثبت هزینه‌ها",costEntriesSub:"هر نهاده و عملیات را در فصل مربوط ثبت کنید.",date:"تاریخ",category:"دسته‌بندی",description:"شرح",costType:"نوع هزینه",amount:"مبلغ",noCostRows:"برای این فصل هزینه‌ای ثبت نشده است.",decisionSupport:"پشتیبان تصمیم‌گیری",analysisTitle:"تحلیل سودآوری",analysisSub:"قیمت سربه‌سر و عوامل مؤثر بر نتیجه را بشناسید.",printReport:"چاپ گزارش",exportCsv:"خروجی هزینه‌ها (CSV)",breakEvenPrice:"قیمت فروش سربه‌سر",perKg:"به ازای هر کیلو محصول برداشت‌شده",profitPerKg:"سود هر کیلو",afterAllCosts:"پس از کسر تمام هزینه‌های ثبت‌شده",returnOnCosts:"بازده هزینه",profitVsCost:"سود خالص ÷ کل هزینه‌ها",financialSummary:"خلاصه مالی",transparentMath:"محاسبات شفاف، بدون تخمین پنهان.",analysisCaveat:"این تحلیل فقط از مقادیر و هزینه‌هایی استفاده می‌کند که شما وارد کرده‌اید. محصول، قیمت بازار، مالیات، هزینه تأمین مالی یا هزینه‌های ثبت‌نشده تخمین زده نمی‌شوند.",seasonCompare:"مقایسه فصل‌ها",seasonCompareSub:"نتایج خالص فصل‌های ثبت‌شده را مقایسه کنید.",newRecord:"ثبت اطلاعات",createSeason:"ایجاد فصل زراعی",farmName:"نام مزرعه / کسب‌وکار",crop:"محصول",variety:"رقم (اختیاری)",seasonName:"عنوان فصل",area:"سطح زیر کشت",currency:"واحد پول",harvest:"مقدار برداشت",salePrice:"میانگین قیمت فروش هر کیلو",seasonHint:"مقدار برداشت و قیمت فروش را می‌توانید در طول فصل به‌روزرسانی کنید. تبدیل خودکار ارز انجام نمی‌شود.",cancel:"انصراف",saveSeason:"ذخیره فصل",edit:"ویرایش",editSeason:"ویرایش فصل زراعی",seasonUpdated:"فصل به‌روزرسانی شد.",confirmRestore:"بازیابی، اطلاعات فعلی این دستگاه را جایگزین می‌کند. ادامه می‌دهید؟",season:"فصل",recordCost:"ثبت هزینه",variable:"متغیر",fixed:"ثابت / سربار",saveCost:"ذخیره هزینه",footerNote:"اقتصاد کاربردی مزرعه؛ تصمیم‌های روشن.",seeds:"بذر و کاشت",fertilizer:"کودها",cropProtection:"سموم و حفاظت گیاه",waterEnergy:"آب و برق",labor:"نیروی انسانی",machinery:"ماشین‌آلات",fuel:"سوخت",landRent:"اجاره زمین",harvest:"برداشت",packaging:"بسته‌بندی",transport:"حمل‌ونقل",irrigation:"آبیاری",maintenance:"تعمیر و نگهداری",depreciation:"استهلاک",other:"سایر",empty:"—",profit:"سود",loss:"زیان",noHarvest:"برای محاسبه درآمد، مقدار برداشت و قیمت فروش را وارد کنید.",noSeasonSelected:"ابتدا یک فصل انتخاب یا ایجاد کنید.",saved:"ذخیره شد",deleted:"حذف شد",backupDone:"نسخه پشتیبان دریافت شد.",restoreDone:"نسخه پشتیبان بازیابی شد.",badBackup:"فایل پشتیبان معتبر نیست.",csvDone:"فایل CSV آماده شد.",seasonCreated:"فصل ایجاد شد.",costSaved:"هزینه ذخیره شد.",confirmDelete:"این مورد حذف شود؟",perArea:"به ازای هر هکتار",farm:"مزرعه",cropLabel:"محصول",areaLabel:"سطح",yieldLabel:"برداشت",costLabel:"هزینه",revenueLabel:"درآمد",profitLabel:"سود خالص",typeVariable:"متغیر",typeFixed:"ثابت",noComparison:"برای مقایسه، دست‌کم دو فصل ایجاد کنید.",remove:"حذف",seasonStatus:"فعال",costsCount:"ردیف هزینه",all:"همه دسته‌ها",reportTitle:"گزارش مالی AgriCost",total:"جمع",costShare:"سهم",costPerHectare:"هزینه به ازای هکتار",notAvailable:"قابل محاسبه نیست",selectSeason:"انتخاب فصل",currencyWarning:"هر فصل یک واحد پولی دارد. تبدیل خودکار نرخ ارز انجام نمی‌شود."}
+};
+let lang=localStorage.getItem(LANG)||"en";if(!dict[lang])lang="en";
+let state=load();let activeId=state.activeSeasonId||state.seasons[0]?.id||"";
+function t(k){return dict[lang][k]??dict.en[k]??k;}function id(){return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.seasons)&&Array.isArray(x.costs))return x;}catch{}return{version:1,seasons:[],costs:[]};}
+function persist(){state.activeSeasonId=activeId;localStorage.setItem(KEY,JSON.stringify(state));}
+function season(idv=activeId){return state.seasons.find(s=>s.id===idv)||null;}
+function costs(idv=activeId){return state.costs.filter(c=>c.seasonId===idv);}
+function fmt(n,c=season()?.currency||"USD"){return AgriCost.formatMoney(n,c,lang==="fa"?"fa-IR":"en-US");}
+function num(n){return new Intl.NumberFormat(lang==="fa"?"fa-IR":"en-US",{maximumFractionDigits:2}).format(n);}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function parseLocalizedNumber(value){return AgriCost.parseLocalizedNumber(value);}
+function dateNow(){return new Date().toISOString().slice(0,10);}
+function setLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="fa"?"rtl":"ltr";$$("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(dict[lang][key]){if(el.tagName==="OPTION")el.textContent=t(key);else if(el.tagName==="H1")el.innerHTML=t(key);else el.textContent=t(key);}});$("#languageToggle").textContent=lang==="fa"?"English":"فارسی";render();}
+function openModal(idv){if(idv==="seasonModal"){$("#seasonForm").reset();$("#seasonModal h2").textContent=t("createSeason");}if(!state.seasons.length&&idv==="costModal"){showToast(t("noSeasonSelected"));$("#seasonModal").showModal();return;}if(idv==="costModal"){populateSeasonOptions($("#modalSeason"));$("#costForm").elements.date.value=dateNow();}$("#"+idv).showModal();}
+function showToast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400);}
+function populateSeasonOptions(select){select.innerHTML=state.seasons.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.farm+" · "+s.crop+" · "+s.season)+'</option>').join("");}
+function renderSelects(){for(const sel of [$("#seasonSelect"),$("#costSeasonSelect"),$("#analysisSeasonSelect")]){const old=sel.value||activeId;sel.innerHTML=state.seasons.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.farm+" · "+s.crop+" · "+s.season)+'</option>').join("")||'<option value="">'+t("selectSeason")+'</option>';sel.value=state.seasons.some(s=>s.id===old)?old:activeId;}populateSeasonOptions($("#modalSeason"));$("#costCategory").innerHTML=categories.map(c=>'<option value="'+c+'">'+t(c)+'</option>').join("");}
+function render(){renderSelects();const s=season(),c=costs(),a=s?AgriCost.analyzeSeason(s,state.costs):null;$("#heroProfit").textContent=a?fmt(a.netProfit):"—";$("#heroSeason").textContent=s?s.farm+" · "+s.crop+" · "+s.season:t("noSeason");$("#metricCosts").textContent=a?fmt(a.totalCosts):"—";$("#metricRevenue").textContent=a?fmt(a.revenue):"—";$("#metricProfit").textContent=a?fmt(a.netProfit):"—";$("#metricUnitCost").textContent=a&&a.unitCost!==null?fmt(a.unitCost):"—";$("#profitCaption").textContent=a?(a.netProfit>=0?t("profit"):t("loss")):t("afterCosts");$("#seasonMeta").textContent=s?s.area+" "+s.areaUnit+" · "+s.currency:"";$("#econYield").textContent=s?num(s.yieldKg)+" kg":"—";$("#econPrice").textContent=s?fmt(s.salePrice):"—";$("#econGross").textContent=a?fmt(a.grossMargin):"—";$("#econMargin").textContent=a&&a.profitMargin!==null?num(a.profitMargin)+"%":"—";renderBreakdown(a);renderSeasons();renderCosts();renderAnalysis();}
+function renderBreakdown(a){const el=$("#costBreakdown");if(!a||!Object.keys(a.byCategory).length){el.className="breakdown empty-state";el.textContent=t("noCosts");return;}el.className="breakdown";const sorted=Object.entries(a.byCategory).sort((x,y)=>y[1]-x[1]);el.innerHTML=sorted.map(([key,val])=>'<div class="break-row"><div class="break-label"><span>'+esc(t(key))+'</span><b>'+fmt(val,a.currency)+'</b></div><div class="bar-track"><i style="width:'+Math.max(1,val/a.totalCosts*100)+'%"></i></div></div>').join("");}
+function renderSeasons(){const el=$("#seasonList");if(!state.seasons.length){el.className="season-list empty-state";el.textContent=t("noSeasons");return;}el.className="season-list";el.innerHTML=state.seasons.map(s=>{const a=AgriCost.analyzeSeason(s,state.costs);return '<article class="season-card"><div class="season-card-head"><div><span class="eyebrow">'+esc(s.season)+'</span><h3>'+esc(s.farm)+'</h3><p>'+esc(s.crop)+(s.variety?" · "+esc(s.variety):"")+'</p></div><div><button class="text-button" data-edit-season="'+esc(s.id)+'">'+t("edit")+'</button><button class="text-button" data-delete-season="'+esc(s.id)+'">'+t("remove")+'</button></div></div><div class="season-stats"><span>'+t("areaLabel")+' <b>'+num(s.area)+' '+esc(s.areaUnit)+'</b></span><span>'+t("costLabel")+' <b>'+fmt(a.totalCosts,s.currency)+'</b></span><span>'+t("profitLabel")+' <b>'+fmt(a.netProfit,s.currency)+'</b></span></div><button class="secondary small" data-activate="'+esc(s.id)+'">'+t("overview")+' →</button></article>';}).join("");}
+function renderCosts(){const idv=$("#costSeasonSelect").value||activeId,rows=costs(idv).sort((a,b)=>b.date.localeCompare(a.date));$("#costCount").textContent=rows.length+" "+t("costsCount");$("#costTable").innerHTML=rows.map(c=>'<tr><td>'+esc(c.date)+'</td><td>'+esc(t(c.category))+'</td><td>'+esc(c.description)+'</td><td><span class="type-pill">'+t(c.type==="variable"?"typeVariable":"typeFixed")+'</span></td><td class="amount">'+fmt(c.amount,c.currency)+'</td><td><button class="delete-button" aria-label="'+t("remove")+'" data-delete-cost="'+esc(c.id)+'">×</button></td></tr>').join("");$("#costEmpty").hidden=rows.length>0;}
+function renderAnalysis(){const idv=$("#analysisSeasonSelect").value||activeId,s=season(idv),a=s?AgriCost.analyzeSeason(s,state.costs):null;$("#analysisBreakEven").textContent=a&&a.breakEvenPrice!==null?fmt(a.breakEvenPrice,a.currency):"—";$("#analysisPerKg").textContent=a&&a.profitPerKg!==null?fmt(a.profitPerKg,a.currency):"—";$("#analysisRoi").textContent=a&&a.roi!==null?num(a.roi)+"%":"—";$("#analysisDetails").innerHTML=a?[[t("farm"),s.farm],[t("cropLabel"),s.crop],[t("areaLabel"),num(s.area)+" "+s.areaUnit],[t("yieldLabel"),num(a.yieldKg)+" kg"],[t("costLabel"),fmt(a.totalCosts,a.currency)],[t("revenueLabel"),fmt(a.revenue,a.currency)],[t("grossMargin"),fmt(a.grossMargin,a.currency)],[t("profitLabel"),fmt(a.netProfit,a.currency)],[t("costPerHectare"),fmt(a.areaM2? a.totalCosts/(a.areaM2/10000):0,a.currency)]].map(([k,v])=>'<div><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>').join(""):"";const all=state.seasons;if(all.length<2){$("#comparisonTable").innerHTML='<p class="empty-state">'+t("noComparison")+'</p>';return;}$("#comparisonTable").innerHTML='<div class="table-wrap"><table><thead><tr><th>'+t("farm")+'</th><th>'+t("cropLabel")+'</th><th>'+t("costLabel")+'</th><th>'+t("revenueLabel")+'</th><th>'+t("profitLabel")+'</th></tr></thead><tbody>'+all.map(x=>{const z=AgriCost.analyzeSeason(x,state.costs);return '<tr><td>'+esc(x.farm)+'</td><td>'+esc(x.crop)+' · '+esc(x.season)+'</td><td>'+fmt(z.totalCosts,x.currency)+'</td><td>'+fmt(z.revenue,x.currency)+'</td><td>'+fmt(z.netProfit,x.currency)+'</td></tr>';}).join("")+'</tbody></table></div>';}
+function switchTab(name){$$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));$$(".tab-panel").forEach(p=>p.classList.toggle("active",p.id==="tab-"+name));if(name==="costs")renderCosts();if(name==="analysis")renderAnalysis();}
+function makeCsv(){const s=season($("#analysisSeasonSelect").value||activeId);if(!s)return showToast(t("noSeasonSelected"));const rows=[["Date","Category","Description","Type","Amount","Currency"],...costs(s.id).map(c=>[c.date,t(c.category),c.description,c.type,c.amount,c.currency])];const csv="\ufeff"+rows.map(r=>r.map(AgriCost.csvEscape).join(",")).join("\r\n");download(csv,"agricost-costs-"+s.season+".csv","text/csv;charset=utf-8");showToast(t("csvDone"));}
+function download(content,name,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+function backup(){download(JSON.stringify({app:"AgriCost",version:1,exportedAt:new Date().toISOString(),data:state},null,2),"agricost-backup-"+dateNow()+".json","application/json");showToast(t("backupDone"));}
+$("#languageToggle").addEventListener("click",()=>{lang=lang==="en"?"fa":"en";localStorage.setItem(LANG,lang);setLang();});
+$$(".nav-item").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));$$("[data-tab-go]").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tabGo)));
+$$("[data-open]").forEach(b=>b.addEventListener("click",()=>openModal(b.dataset.open)));$$("[data-close]").forEach(b=>b.addEventListener("click",()=>b.closest("dialog").close()));
+$("#seasonSelect").addEventListener("change",e=>{activeId=e.target.value;persist();render();});for(const sel of [$("#costSeasonSelect"),$("#analysisSeasonSelect")])sel.addEventListener("change",render);
+$("#seasonForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target),existingId=f.get("id"),s={id:existingId||id(),farm:f.get("farm").trim(),crop:f.get("crop").trim(),variety:f.get("variety").trim(),season:f.get("season").trim(),area:parseLocalizedNumber(f.get("area")),areaUnit:f.get("areaUnit"),currency:f.get("currency"),yield:parseLocalizedNumber(f.get("yield")||0),yieldUnit:f.get("yieldUnit"),salePrice:parseLocalizedNumber(f.get("price")||0)};try{AgriCost.normalizeSeason(s);}catch(err){showToast(err.message);return;}if(existingId){const index=state.seasons.findIndex(x=>x.id===existingId);if(index>=0)state.seasons[index]=s;}else state.seasons.push(s);activeId=s.id;persist();e.target.reset();e.target.closest("dialog").close();render();showToast(t(existingId?"seasonUpdated":"seasonCreated"));});
+$("#costForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target),s=season(f.get("seasonId"));if(!s)return showToast(t("noSeasonSelected"));const amount=parseLocalizedNumber(f.get("amount"));if(!Number.isFinite(amount)||amount<=0)return showToast("Enter a valid positive amount.");const c={id:id(),seasonId:s.id,date:f.get("date"),category:f.get("category"),description:f.get("description").trim(),amount,type:f.get("type"),currency:s.currency};state.costs.push(c);persist();e.target.closest("dialog").close();e.target.reset();render();showToast(t("costSaved"));});
+document.addEventListener("click",e=>{const del=e.target.closest("[data-delete-cost]");if(del){if(!confirm(t("confirmDelete")))return;state.costs=state.costs.filter(c=>c.id!==del.dataset.deleteCost);persist();render();showToast(t("deleted"));}const edit=e.target.closest("[data-edit-season]");if(edit){const s=season(edit.dataset.editSeason);if(!s)return;const form=$("#seasonForm");for(const [key,value] of Object.entries({id:s.id,farm:s.farm,crop:s.crop,variety:s.variety,season:s.season,area:s.area,areaUnit:s.areaUnit,currency:s.currency,yield:s.yield,yieldUnit:s.yieldUnit,price:s.salePrice})){form.elements[key].value=value;}$("#seasonModal h2").textContent=t("editSeason");$("#seasonModal").showModal();}const ds=e.target.closest("[data-delete-season]");if(ds){if(!confirm(t("confirmDelete")))return;const sid=ds.dataset.deleteSeason;state.seasons=state.seasons.filter(s=>s.id!==sid);state.costs=state.costs.filter(c=>c.seasonId!==sid);if(activeId===sid)activeId=state.seasons[0]?.id||"";persist();render();showToast(t("deleted"));}const act=e.target.closest("[data-activate]");if(act){activeId=act.dataset.activate;persist();render();switchTab("overview");}});
+$("#exportBackup").addEventListener("click",backup);$("#importBackup").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=JSON.parse(await file.text()),d=parsed.data;if(parsed.app!=="AgriCost"||parsed.version!==1||!Array.isArray(d.seasons)||!Array.isArray(d.costs))throw Error();for(const s of d.seasons)AgriCost.normalizeSeason(s);for(const c of d.costs){if(!d.seasons.some(s=>s.id===c.seasonId)||!(Number(c.amount)>0))throw Error();}if(!confirm(t("confirmRestore")))return;state=d;activeId=state.activeSeasonId||state.seasons[0]?.id||"";persist();render();showToast(t("restoreDone"));}catch{showToast(t("badBackup"));}finally{e.target.value="";}});
+$("#exportCsv").addEventListener("click",makeCsv);$("#printReport").addEventListener("click",()=>window.print());$("#year").textContent=new Date().getFullYear();
+setLang();
 })();
