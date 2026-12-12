@@ -39,6 +39,7 @@
     for(const k of ["waterPrice","electricityPrice","fuelCost","fertilizerCost","laborCost","otherCost"]){data[k]=Number(raw[k]||0);if(!Number.isFinite(data[k])||data[k]<0)throw new Error("مقادیر هزینه باید عددی و نامنفی باشند.");}
     for(const k of ["targetWater","targetEnergy","targetYield"]){data[k]=raw[k]===""?null:Number(raw[k]);if(data[k]!==null&&(!Number.isFinite(data[k])||data[k]<=0))throw new Error("هدف‌های مقایسه‌ای باید بزرگ‌تر از صفر باشند.");}
     if(!data.farmName?.trim()||!data.location?.trim())throw new Error("نام گلخانه و موقعیت را وارد کن.");
+    if(data.crop!=="خیار"||!/(کرمان|جیرفت|کهنوج|عنبرآباد|قلعه.?گنج|kerman|jiroft)/i.test(data.location))throw new Error("نسخه فعلی از نظر ضرایب و مرجع پژوهشی فقط برای گلخانه خیار در استان کرمان طراحی شده است.");
     if(data.area<=0||data.days<=0||data.production<=0||data.salePrice<0)throw new Error("مساحت، مدت و تولید باید مثبت باشند.");
     data.isDemo=false;return data;
   }
