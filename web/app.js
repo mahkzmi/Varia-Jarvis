@@ -19,8 +19,8 @@
     fertilizerCost:0, laborCost:0, otherCost:0,
     targetWater:null, targetEnergy:null, targetYield:null, isDemo:true
   };
-  function readRecords(){try{const keys=[...window.VariaEnergy.INPUTS.map(x=>x[0]),...window.VariaEnergy.MACHINERY.map(x=>x[0])];return JSON.parse(localStorage.getItem(STORE)||"[]").filter(x=>x&&x.id&&x.inputs&&keys.every(k=>Object.prototype.hasOwnProperty.call(x.inputs,k)))}catch{return []}}
-  function writeRecords(items){try{localStorage.setItem(STORE,JSON.stringify(items));return true}catch{return false}}
+  function readRecords(){return window.VariaCloud?.records || []}
+  function writeRecords(items){return false}
   function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
   function showPage(name){
     $$(".page").forEach(p=>{const on=p.id==="page-"+name;p.classList.toggle("active",on);p.hidden=!on});
@@ -105,11 +105,14 @@
     Object.entries(data).forEach(([k,v])=>{const el=form.elements.namedItem(k);if(el)el.value=v??""});
     showPage("assessment");
   }
-  function saveAnalysis(data){
-    const record={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),createdAt:new Date().toISOString(),inputs:data};
-    const all=readRecords();all.unshift(record);
-    if(!writeRecords(all.slice(0,100)))toast("ذخیره‌سازی مرورگر در دسترس نیست؛ گزارش را دریافت کن.");
-    renderRecord(record);showPage("dashboard");toast("تحلیل محاسبه و در همین مرورگر ذخیره شد.");
+  async function saveAnalysis(data){
+    const record={createdAt:new Date().toISOString(),inputs:data};
+    try {
+      const saved=await window.VariaCloud.save(record);
+      renderRecord(saved);showPage("dashboard");toast("تحلیل با موفقیت در فضای ابری حساب شما ذخیره شد.");
+    } catch(err) {
+      toast("ذخیره‌سازی ناموفق بود: "+(err.message||"خطای ارتباط با سرور"));
+    }
   }
   function renderRecords(){
     const records=readRecords();$("#recordCount").textContent=num(records.length)+" مورد";
@@ -123,7 +126,9 @@
   }
   function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
   function exportRecord(id){const r=readRecords().find(x=>x.id===id);if(!r)return;activeRecord=r;downloadJson()}
-  function init(){
+  async function init(){
+    const cloudReady=await window.VariaCloud.ready;
+    if(!cloudReady)return;
     $$("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
     $("#menuToggle").addEventListener("click",()=>$("#sidebar").classList.toggle("open"));
     $("#loadDemo").addEventListener("click",loadDemo);$("#loadDemoEmpty").addEventListener("click",loadDemo);$("#fillSample").addEventListener("click",()=>formFill(sample));
@@ -131,9 +136,9 @@
     $("#printCurrent").addEventListener("click",()=>window.print());
     $("#downloadCurrent").addEventListener("click",downloadJson);
     $("#viewMethod").addEventListener("click",()=>showPage("method"));
-    $("#recordsList").addEventListener("click",e=>{const open=e.target.closest("[data-open]"),del=e.target.closest("[data-delete]");if(open){const r=readRecords().find(x=>x.id===open.dataset.open);if(r){renderRecord(r);showPage("dashboard")}}if(del){const id=del.dataset.delete;writeRecords(readRecords().filter(x=>x.id!==id));renderRecords();toast("تحلیل حذف شد.")}});
+    $("#recordsList").addEventListener("click",async e=>{const open=e.target.closest("[data-open]"),del=e.target.closest("[data-delete]");if(open){const r=readRecords().find(x=>x.id===open.dataset.open);if(r){renderRecord(r);showPage("dashboard")}}if(del){const id=del.dataset.delete;try{await window.VariaCloud.remove(id);renderRecords();toast("تحلیل از فضای ابری حذف شد.")}catch(err){toast("حذف ناموفق بود: "+(err.message||"خطای سرور"))}}});
     $("#dashboardBadge").addEventListener("click",()=>showPage("records"));
-    let stored=[];try{stored=JSON.parse(localStorage.getItem(STORE)||"[]")}catch{}const records=readRecords();if(stored.length>records.length)toast("تحلیل‌های نسخه قبلی با روش جدید قابل محاسبه نیستند؛ داده‌های قدیمی حذف نشده‌اند.");if(records.length){renderRecord(records[0])}
+    const records=readRecords();if(records.length){renderRecord(records[0])}
     else{$("#dashboardEmpty").hidden=false;$("#dashboardResults").hidden=true;$("#dashboardBadge").textContent="هنوز تحلیلی ثبت نشده"}
   }
   document.addEventListener("DOMContentLoaded",init);
