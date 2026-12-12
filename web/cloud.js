@@ -56,7 +56,10 @@
         setMessage("حساب ساخته شد. ایمیل تأیید را باز کنید، سپس وارد شوید.");
         return;
       }
-      if (result.data.session) await loadWorkspace(result.data.session.user);
+      if (result.data.session) {
+        try { await loadWorkspace(result.data.session.user); }
+        catch (err) { setMessage("ورود انجام شد، اما بارگذاری فضای کاری ناموفق بود: "+(err.message||"خطای سرور"), true); }
+      }
     });
     gate.querySelector("#authReset").addEventListener("click", async () => {
       const email = gate.querySelector("#authEmail").value.trim();
