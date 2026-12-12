@@ -36,7 +36,7 @@ AgriCost is a recordkeeping and arithmetic tool, not accounting, tax, investment
 
 ## Privacy and storage
 
-Version 1 runs entirely in the browser. Farm records are stored in that browser's local storage and are not uploaded to a server. Clearing browser data or switching devices can remove access; use Download backup and keep the JSON file safely. Restoring a backup replaces the current local dataset. Do not use shared/public devices for confidential business records.
+The app supports local-first use and an optional authenticated cloud workspace. Signed-in users can sync one private workspace across devices; Supabase Auth manages identity and Postgres Row Level Security restricts each workspace row to its owner. The browser still keeps a local working copy. Download JSON backups regularly. If you sign in on a device with different local records and an existing cloud workspace, the app asks which copy to keep. Never use shared/public devices for confidential business records.\n\nThe public client contains only a Supabase publishable key. No service-role key or payment secret is shipped to the browser. Cloud sync is not an end-to-end encrypted vault: the service provider stores workspace data in the database, protected by TLS, platform controls and RLS.
 
 ## Run locally
 
@@ -57,4 +57,4 @@ Deploy the `web` directory as the static site root on a static hosting provider 
 
 ## Roadmap beyond v1
 
-A multi-user cloud edition should add authentication, tenant isolation, database-backed records, audit history, encrypted backups and role-based access only after customer validation. Currency conversion, inventory, invoices, taxes, accounting integrations and agronomic recommendations are intentionally outside this lean first release.
+The cloud foundation now includes email/password authentication and a private, database-backed workspace per account. Before public paid launch, complete: (1) configure Supabase Auth Site URL and redirect allowlist for the production domain; (2) verify email confirmation and password recovery end-to-end; (3) run browser-level tests for sign-up, sign-in, sync, conflict handling and account isolation; (4) add a server-verified subscription provider and webhook-driven entitlements; (5) publish privacy, terms, retention and deletion policies; (6) configure monitoring, backups and support. Billing is deliberately not represented as active until merchant eligibility, payment-provider credentials and webhook verification are configured. For Iran, use a compliant domestic merchant account and a separate, legally eligible international merchant arrangement where available; do not route payments through a third party to bypass sanctions or provider restrictions.\n\nCurrency conversion, inventory, invoices, taxes, accounting integrations and agronomic recommendations remain outside the lean core product.
