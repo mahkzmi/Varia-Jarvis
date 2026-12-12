@@ -1,26 +1,17 @@
-# VariaJarvis web preview
+# VariaJarvis Greenhouse Intelligence
 
-A responsive, bilingual (Persian RTL / English LTR) product UI preview for the VariaJarvis irrigation decision-support application.
+Persian-first product for measured energy, water, production and variable-cost accounting for commercial cucumber greenhouse crop cycles, initially scoped to Kerman.
 
-## Important scope notice
+## Production behavior
+- Email/password account creation and sign-in via Supabase Auth.
+- Persistent records in Supabase Postgres; no browser-local-only storage.
+- Row-level security isolates each user's greenhouse assessments.
+- Users can create, view, export and delete their own records.
+- Demo scenario is synthetic and clearly labelled; it is never stored as a real assessment.
+- No service-role key is embedded in the frontend.
 
-- The default screen is a **demo experience**. Its farm, weather, soil, history and irrigation values are illustrative synthetic data.
-- The demo does not issue operational irrigation recommendations or control equipment.
-- Observation and profile form entries are held in browser session storage only in demo mode.
-- Live API connection requires a deployed API, an allowlisted CORS origin, and a valid short-lived bearer token issued by a configured identity provider.
-- The API currently requires a real owner resolver; this preview does not create user accounts or replace identity-provider authentication.
+## Scientific boundaries
+Energy coefficients and descriptive category references are based on the 2024 Kerman cucumber greenhouse study and the separately documented diesel coefficient. The product calculates physical energy accounting metrics; it does not reproduce the study's DEA frontier or assign an individual DEA score. It does not claim certification, carbon footprint, full LCA, agronomic prescriptions or guaranteed savings.
 
-## Preview locally
-
-Open `index.html` in a browser, or serve this directory with any static file server.
-
-## API connection
-
-Use the settings control to provide the API base URL and a short-lived access token. The app attempts to load the authenticated user's farms from `GET /v1/farms`. It never falls back to demo data silently after an API authentication or network error.
-
-## UX and accessibility
-
-- Responsive navigation and forms for mobile and desktop.
-- Keyboard-operable controls, visible focus states, skip link and live status messages.
-- Semantic landmarks, labelled form controls, RTL/LTR switching and reduced-motion support.
-- Explicit source/provenance and synthetic-data notices.
+## Deploy
+Render static site publishes this directory. No build command is required. Supabase URL and publishable key are configured in `cloud.js`; the database schema and RLS policies are tracked in `supabase/migrations/`.
