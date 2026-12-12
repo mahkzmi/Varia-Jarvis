@@ -80,6 +80,12 @@
     const gate = document.getElementById("authGate");
     if (gate) gate.hidden = true;
     document.body.classList.remove("auth-locked");
+    const bar = document.querySelector(".topbar-right");
+    if (bar && !document.getElementById("workspaceIdentity")) {
+      const identity = document.createElement("span"); identity.id="workspaceIdentity"; identity.className="account-identity"; bar.appendChild(identity);
+      const logout = document.createElement("button"); logout.id="workspaceLogout"; logout.className="account-logout"; logout.type="button"; logout.textContent="خروج";
+      logout.addEventListener("click", async()=>{await client.auth.signOut();}); bar.appendChild(logout);
+    }
     const label = document.getElementById("workspaceIdentity");
     if (label) label.textContent = user.email || "حساب کاربری";
     window.dispatchEvent(new CustomEvent("varia:workspace-ready"));
