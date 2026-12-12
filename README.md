@@ -28,7 +28,7 @@ For a season:
 - **Return on costs (ROI)** = net profit ÷ total cost × 100.
 - **Cost per hectare** = total cost ÷ area in hectares.
 
-Area inputs support hectares, acres and square metres. Harvest inputs support kilograms, metric tonnes and pounds. Currency is selected per season from an ISO 4217-style three-letter code list. The product does not convert currencies or silently combine seasons with different currencies. Prices and expense amounts must use the selected season currency and sale price must be entered per kilogram of normalized harvest.
+Area inputs support hectares, acres and square metres. Harvest inputs support kilograms, metric tonnes, quintals (100 kg) and pounds. Currency is selected per season from a broad list of ISO 4217 three-letter codes, including USD, EUR, GBP, CHF, JPY, CNY, AED, SAR, IRR and Iranian toman (IRT). The UI accepts Persian/Arabic digits and common decimal/grouping conventions. The product does not convert currencies or silently combine seasons with different currencies. Prices and expense amounts must use the selected season currency and sale price must be entered per kilogram of normalized harvest.
 
 ## Important boundaries
 
