@@ -8,7 +8,7 @@ const $=s=>document.querySelector(s);
 const localData=()=>{try{const x=JSON.parse(localStorage.getItem(DATA_KEY)||"{}");return x&&Array.isArray(x.seasons)&&Array.isArray(x.costs)?x:{version:1,seasons:[],costs:[]};}catch{return{version:1,seasons:[],costs:[]};}};
 const hasRecords=d=>d.seasons.length>0||d.costs.length>0;
 const notify=(m)=>{const e=$("#cloudMessage");if(e){e.textContent=m;e.hidden=false;}};
-function renderAccount(){const b=$("#accountButton"),s=$("#cloudStatus");if(!b)return;b.textContent=session?(session.user.email||"Account"):"Sign in";s.textContent=session?"Cloud sync enabled":"Local only";s.classList.toggle("connected",!!session);}
+function renderAccount(){const b=$("#accountButton"),s=$("#cloudStatus");if(!b)return;b.textContent=session?(session.user.email||"Account"):"Sign in";s.textContent=session?"Cloud sync enabled":"Local only";s.classList.toggle("connected",!!session);const label=$("#storageLabel");if(label)label.textContent=session?(document.documentElement.lang==="fa"?"همگام‌سازی ابری فعال":"Cloud sync active"):(document.documentElement.lang==="fa"?"اطلاعات روی این دستگاه":"Your data stays on this device");}
 function mount(){const html=`
 <div id="cloudPanel" class="cloud-panel" hidden>
  <div class="cloud-panel-head"><div><b>AgriCost account</b><small id="cloudStatus">Local only</small></div><button type="button" id="cloudClose" aria-label="Close">×</button></div>
@@ -30,7 +30,7 @@ function mount(){const html=`
  $("#cloudSignUp").addEventListener("click",signUp);
  $("#cloudReset").addEventListener("click",resetPassword);
 }
-async function signIn(){const email=$("#cloudEmail").value.trim(),password=$("#cloudPassword").value;notify("Signing in…");const {data,error}=await client.auth.signInWithPassword({email,password});if(error){notify(error.message);return;}session=data.session;await syncOnLogin();renderAccount();}
+async function signIn(){const email=$("#cloudEmail").value.trim(),password=$("#cloudPassword").value;notify("Signing in…");const {data,error}=await client.auth.signInWithPassword({email,password});if(error){notify(error.message);return;}session=data.session;renderAccount();notify('Signed in. Preparing your cloud workspace…');}
 async function signUp(){const email=$("#cloudEmail").value.trim(),password=$("#cloudPassword").value;if(password.length<8){notify("Use a password with at least 8 characters.");return;}notify("Creating your account…");const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});if(error){notify(error.message);return;}if(data.session){session=data.session;await syncOnLogin();renderAccount();}else notify("Account created. Check your email to confirm the address, then sign in.");}
 async function resetPassword(){const email=$("#cloudEmail").value.trim();if(!email){notify("Enter your email address first.");return;}const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});notify(error?error.message:"Password reset email sent if the account exists.");}
 async function syncOnLogin(){if(!session)return;notify("Checking your cloud workspace…");const {data:row,error}=await client.from("agricost_workspaces").select("data_json,updated_at").eq("owner_id",session.user.id).maybeSingle();if(error){notify("Cloud read failed: "+error.message);return;}const local=localData();
