@@ -91,7 +91,7 @@
       auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}
     });
     window.VariaCloud = {
-      records,
+      ready, records,
       get user(){return currentUser;},
       async save(record) {
         if (!currentUser) throw new Error("برای ذخیره تحلیل وارد حساب شوید.");
