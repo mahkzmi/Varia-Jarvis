@@ -1,6 +1,6 @@
 (function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;if(root)root.AgriCost=api;})(typeof globalThis!=="undefined"?globalThis:this,function(){"use strict";
 const AREA_TO_M2={ha:10000,acre:4046.8564224,m2:1};
-const YIELD_TO_KG={kg:1,tonne:1000,lb:0.45359237};
+const YIELD_TO_KG={kg:1,tonne:1000,quintal:100,lb:0.45359237};
 function finiteNonNegative(name,value){const n=Number(value);if(!Number.isFinite(n)||n<0)throw new RangeError(name+" must be a finite non-negative number");return n;}
 function positive(name,value){const n=Number(value);if(!Number.isFinite(n)||n<=0)throw new RangeError(name+" must be a finite positive number");return n;}
 function normalizeSeason(s){if(!s||typeof s!=="object")throw new TypeError("Season is required");const area=positive("Area",s.area);if(!AREA_TO_M2[s.areaUnit])throw new RangeError("Unsupported area unit");if(!YIELD_TO_KG[s.yieldUnit])throw new RangeError("Unsupported yield unit");const currency=String(s.currency||"").toUpperCase();if(!/^[A-Z]{3}$/.test(currency))throw new RangeError("Currency must be a 3-letter code");return {...s,areaM2:area*AREA_TO_M2[s.areaUnit],yieldKg:finiteNonNegative("Yield",s.yield)*YIELD_TO_KG[s.yieldUnit],salePrice:finiteNonNegative("Sale price",s.salePrice),currency};}
