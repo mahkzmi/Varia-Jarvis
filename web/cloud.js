@@ -26,7 +26,7 @@ function mount(){const html=`
  $("#accountButton").addEventListener("click",()=>{p.hidden=!p.hidden;});
  $("#cloudClose").addEventListener("click",()=>p.hidden=true);
  $("#cloudSignOut").addEventListener("click",async()=>{await client.auth.signOut();notify("Signed out. This device's local copy remains available.");});
- $("#cloudAuthForm").addEventListener("submit",async e=>{e.preventDefault();await signIn();});
+ $("#cloudAuthForm").addEventListener("submit",async e=>{e.preventDefault();await signIn();});\n $("#cloudRecoveryForm").addEventListener("submit",async e=>{e.preventDefault();const password=$("#cloudNewPassword").value;const {error}=await client.auth.updateUser({password});if(error){notify(error.message);return;}$("#cloudRecoveryForm").hidden=true;$("#cloudAuthForm").hidden=false;notify("Password updated. You can now sign in with the new password.");});
  $("#cloudSignUp").addEventListener("click",signUp);
  $("#cloudReset").addEventListener("click",resetPassword);
 }
@@ -47,6 +47,6 @@ async function saveCloud(data){if(!session||applyingRemote)return;const safe={ve
 function queueSync(){if(!session||applyingRemote)return;clearTimeout(pushTimer);pushTimer=setTimeout(()=>saveCloud(localData()),900);}
 const originalSet=Storage.prototype.setItem;
 Storage.prototype.setItem=function(key,value){originalSet.call(this,key,value);if(key===DATA_KEY)queueSync();};
-async function init(){mount();renderAccount();const {data}=await client.auth.getSession();session=data.session;if(session){await syncOnLogin();}renderAccount();client.auth.onAuthStateChange((event,next)=>{session=next;if(event==="SIGNED_IN"){setTimeout(()=>syncOnLogin(),0);}if(event==="SIGNED_OUT"){lastSynced=null;notify("Signed out. Local records are still on this device.");}renderAccount();});}
+async function init(){mount();renderAccount();const {data}=await client.auth.getSession();session=data.session;if(session){await syncOnLogin();}renderAccount();client.auth.onAuthStateChange((event,next)=>{session=next;if(event==="PASSWORD_RECOVERY"){$("#cloudPanel").hidden=false;$("#cloudAuthForm").hidden=true;$("#cloudRecoveryForm").hidden=false;notify("Choose a new password for your account.");}if(event==="SIGNED_IN"){setTimeout(()=>syncOnLogin(),0);}if(event==="SIGNED_OUT"){lastSynced=null;notify("Signed out. Local records are still on this device.");}renderAccount();});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
